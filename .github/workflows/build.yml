@@ -42,6 +42,9 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           make browser-tests
 
+      - name: Verify selector
+        run: make verify-selector
+
       - name: Package checked builds
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |

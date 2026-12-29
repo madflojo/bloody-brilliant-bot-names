@@ -3,6 +3,8 @@
 Run `make verify-selector` with the same Blood 0.0.25, WASI toolchain, and
 Node.js as the [usual checks](../README.md#build-from-source). The target
 builds the native CLI and Wasm and runs [three checks](../tests/verify-selector.mjs).
+The [Ubuntu build job](../.github/workflows/build.yml) runs this target after
+the build and test step using the same artifacts.
 The selector and fixtures were reviewed against main
 `80d06e3ccef8155a702f5601d9fba1c3ba0ba8e7`.
 

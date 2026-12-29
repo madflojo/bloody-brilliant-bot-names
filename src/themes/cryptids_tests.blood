@@ -1,0 +1,31 @@
+namespace botnames
+
+test "Cryptids normalizes a matched job and draws from that job pool" {
+    let roll = generate_cryptids(" PrUnE ", 17, 2)
+    assert !roll.fell_back
+    let names = roll.names.lines()
+    assert names.len() == 5
+    let pool = cryptids_cue_names("prune")
+    for name in names {
+        assert pool.contains(name)
+    }
+}
+
+test "Cryptids distinguishes blank, unsupported, and invalid jobs" {
+    let blank = generate_cryptids(" \t", 17, 2)
+    assert !blank.fell_back
+    let names = blank.names.lines()
+    assert names.len() == 5
+    let general = cryptids_general_names()
+    for name in names {
+        assert general.contains(name)
+    }
+
+    let unknown = generate_cryptids("quasar", 17, 2)
+    assert unknown.fell_back
+    assert unknown.names == blank.names
+
+    let invalid = generate_cryptids("two words", 17, 2)
+    assert !invalid.fell_back
+    assert invalid.names.is_empty()
+}

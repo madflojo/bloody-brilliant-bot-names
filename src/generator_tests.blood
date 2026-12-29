@@ -46,3 +46,104 @@ test "fixed Robotics entropy matches the WebAssembly fixture" {
     assert generate_robotics("surprise", 0, 0) ==
         "Sleepy Asimov\nNimble Breazeal\nCurious Brooks\nSteady Čapek\nZippy Devol"
 }
+
+priv fn optional_job_matches(input: [u8], expected: str) -> bool {
+    match optional_job(input) {
+        .Some(cue) => cue == expected
+        .None => false
+    }
+}
+
+priv fn optional_job_is_invalid(input: [u8]) -> bool {
+    match optional_job(input) {
+        .Some(_) => false
+        .None => true
+    }
+}
+
+test "job normalizers trim and fold Unicode letters while retaining ASCII digits" {
+    assert normalized_job(" \tÉTAGE9 ") == "étage9"
+    assert normalized_job(" ſliKe1 ") == "slike1"
+    assert optional_job_matches(" \tÉTAGE9 ", "étage9")
+}
+
+test "job normalizers reject malformed UTF-8 and invalid words" {
+    // C3 starts a two-byte sequence, but 28 is not a continuation byte.
+    let malformed: Vec<u8> = [195, 40]
+    assert normalized_job(malformed.view_of()).is_empty()
+    assert optional_job_is_invalid(malformed.view_of())
+    for input in ["808", "two words", "diff/log", "cue２"] {
+        assert normalized_job(input).is_empty()
+        assert optional_job_is_invalid(input)
+    }
+}
+
+test "job normalizers enforce the 64-byte limit before trimming" {
+    let half = "éééééééééééééééé"
+    let word = "$half$half"
+    assert word.len() == 64
+    assert normalized_job(word) == word
+    assert optional_job_matches(word, word)
+
+    for oversized in ["${word}a", "$word "] {
+        assert oversized.len() == 65
+        assert normalized_job(oversized).is_empty()
+        assert optional_job_is_invalid(oversized)
+    }
+}
+
+test "optional job normalization distinguishes blank input from an oversized blank" {
+    assert normalized_job("").is_empty()
+    assert normalized_job(" \t\n").is_empty()
+    assert optional_job_matches("", "")
+    assert optional_job_matches(" \t\n", "")
+
+    let spaces = Vec.filled<u8>(64, 32)
+    assert optional_job_matches(spaces.view_of(), "")
+    spaces.push(32)
+    assert optional_job_is_invalid(spaces.view_of())
+}
+
+priv fn reviewed_test_pool() -> Vec<str> {
+    ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"]
+}
+
+priv fn check_reviewed_draw(names: Vec<str>) {
+    assert names.len() == 5
+    let pool = reviewed_test_pool()
+    let seen: Vec<str> = []
+    for name in names {
+        assert pool.contains(name)
+        assert !seen.contains(name)
+        seen.push(name.clone())
+    }
+}
+
+test "reviewed pool rerolls keep five distinct picks and introduce four fresh names" {
+    let previous = draw_reviewed_pool(reviewed_test_pool(), 3, 0).lines()
+    check_reviewed_draw(previous)
+
+    for roll in 1..5 {
+        let current = draw_reviewed_pool(reviewed_test_pool(), 3, roll.to_u32()).lines()
+        check_reviewed_draw(current)
+        let fresh: u64 = 0
+        for name in current {
+            if !previous.contains(name) { fresh = fresh + 1 }
+        }
+        assert fresh == 4
+        previous = current
+    }
+}
+
+test "reviewed pool alignment at u32 rollover changes membership, not just order" {
+    // Four steps per roll leave the final and initial starts aligned in ten entries.
+    let last = draw_reviewed_pool(reviewed_test_pool(), 3, 4294967295).lines()
+    let wrapped = draw_reviewed_pool(reviewed_test_pool(), 3, 0).lines()
+    check_reviewed_draw(last)
+    check_reviewed_draw(wrapped)
+    let changed = false
+    for name in wrapped {
+        if !last.contains(name) { changed = true }
+    }
+    assert changed
+}

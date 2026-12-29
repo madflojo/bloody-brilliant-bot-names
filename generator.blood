@@ -54,7 +54,10 @@ priv fn matches(tokens: Vec<str>, terms: str) -> u64 {
 priv fn describe_mood(tokens: Vec<str>) -> Mood {
     if matches(tokens, "hangry hungry cranky") > 0 { return .Hangry }
     if matches(tokens, "urgent urgently emergency frantic immediately") > 0 { return .Urgent }
-    if matches(tokens, "calm calmly slow slowly sleepy overnight gently") > 0 { return .Calm }
+    let phrase = " ${std.text.join(tokens, " ")} "
+    if matches(tokens, "calm calmly slow slowly sleepy overnight gently") > 0 || phrase.contains(" takes its time ") {
+        return .Calm
+    }
     if matches(tokens, "strict strictly fussy meticulous pedantic") > 0 { return .Strict }
     if matches(tokens, "curious curiously explores investigative") > 0 { return .Curious }
     .Neutral

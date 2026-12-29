@@ -84,7 +84,7 @@ test("WebAssembly rejects malformed input and an undersized output span", async 
 // Change a case to regression once the same assertion passes on both targets.
 const namingCases = [
   {
-    phase: "progression",
+    phase: "regression",
     description: "restores backups and takes its time",
     want: ["Restorey McFly", "Sleepy Phoenix", "Restore Stork"],
   },

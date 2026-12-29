@@ -6,7 +6,7 @@ MACOS_ARCHIVE := botnames-macos-arm64.tar.gz
 WEB := web/index.html web/style.css web/app.mjs web/generator.mjs
 SOURCES := $(filter-out %_tests.blood,$(wildcard *.blood))
 
-.PHONY: build cli web check tests browser-tests macos-archive update-reviewed-names verify-selector
+.PHONY: build cli web check tests browser-tests macos-archive update-techbro-names verify-selector
 
 build: cli web
 
@@ -32,11 +32,11 @@ $(SITE)/%: web/%
 	mkdir -p $(SITE)
 	cp $< $@
 
-update-reviewed-names:
-	node scripts/project-reviewed-names.mjs --write
+update-techbro-names:
+	node scripts/project-techbro-names.mjs --write
 
 check:
-	node scripts/project-reviewed-names.mjs --check
+	node scripts/project-techbro-names.mjs --check
 	$(BLOOD) check
 	$(BLOOD) lint
 

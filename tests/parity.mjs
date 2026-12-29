@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { catalogWords, namePools } from "./catalog.mjs";
 import { loadGenerator } from "../build/site/generator.mjs";
 
 const cliPath = process.env.BOTNAMES_CLI || "build/botnames";
@@ -110,6 +111,32 @@ test("every reviewed name appears on initial seeded rolls and across rerolls", (
     assert.notDeepEqual(
       nameSet(generator.names(cue, 0, 0xffffffff)), nameSet(generator.names(cue, 0, 0)), cue,
     );
+  }
+});
+
+test("all catalog entries are reachable in their assigned roles", () => {
+  for (const cue of catalogWords) {
+    const { curated, sound } = namePools(cue);
+    const missingCurated = new Set(curated);
+    const missingSound = new Set(sound);
+    const limit = 16 * Math.max(curated.length, sound.length);
+    for (let roll = 0; roll < limit && (missingCurated.size || missingSound.size); roll++) {
+      const names = generator.names(` ${cue.toUpperCase()} `, 0, roll);
+      nameSet(names);
+      for (const name of names.slice(0, 3)) missingCurated.delete(name);
+      missingSound.delete(names[4]);
+    }
+    assert.deepEqual([...missingCurated, ...missingSound], [], cue);
+  }
+});
+
+test("log and logs share curated names and generate with the caller's word", () => {
+  for (let roll = 0; roll < 16; roll++) {
+    const singular = generator.names("log", 0, roll);
+    const plural = generator.names("logs", 0, roll);
+    assert.deepEqual(singular.slice(0, 3), plural.slice(0, 3));
+    assert.ok(singular.slice(3).every(name => /\bLog\b/.test(name)));
+    assert.ok(plural.slice(3).every(name => /\bLogs\b/.test(name)));
   }
 });
 

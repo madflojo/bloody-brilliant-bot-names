@@ -1,0 +1,496 @@
+{
+  "sources": {
+    "built-in": "Original curated TechBro Rap catalog.",
+    "vetted-sound": "Existing vetted fifth-slot sound-alike catalog.",
+    "reviewed-shortlist": "Historical reviewed shortlist in docs/techbro-name-shortlist.json."
+  },
+  "aliases": {"log": "logs"},
+  "cues": {
+    "access": {
+      "curated": [
+        {"name": "Ring Rubin", "source": "reviewed-shortlist"}
+      ]
+    },
+    "analyze": {
+      "sound": [
+        {"name": "Travis Plot", "source": "vetted-sound"}
+      ],
+      "curated": [
+        {"name": "Statalie Imbruglia", "source": "reviewed-shortlist"},
+        {"name": "Scatter the Ripper", "source": "reviewed-shortlist"}
+      ]
+    },
+    "backlog": {
+      "sound": [
+        {"name": "MF Groom", "source": "vetted-sound"}
+      ]
+    },
+    "backup": {
+      "curated": [
+        {"name": "Big Snapshot", "source": "built-in"},
+        {"name": "Back That App Up", "source": "built-in"},
+        {"name": "Backup Dancer", "source": "built-in"}
+      ],
+      "sound": [
+        {"name": "The Backupstreet Boys", "source": "vetted-sound"}
+      ]
+    },
+    "bash": {
+      "sound": [
+        {"name": "Bash Money", "source": "vetted-sound"}
+      ]
+    },
+    "brief": {
+      "curated": [
+        {"name": "Back That Outline Up", "source": "reviewed-shortlist"},
+        {"name": "The Fresh Prince of Briefing", "source": "reviewed-shortlist"}
+      ]
+    },
+    "build": {
+      "curated": [
+        {"name": "Build Boi", "source": "built-in"},
+        {"name": "Busta Builds", "source": "built-in"},
+        {"name": "Compile E. Coyote", "source": "built-in"},
+        {"name": "Makefile Mike", "source": "built-in"},
+        {"name": "Nate Log", "source": "reviewed-shortlist"},
+        {"name": "Snoop Log", "source": "reviewed-shortlist"}
+      ],
+      "sound": [
+        {"name": "Linkin’ Parts", "source": "vetted-sound"}
+      ]
+    },
+    "cache": {
+      "curated": [
+        {"name": "Cache Money", "source": "built-in"},
+        {"name": "Cache Me Outside", "source": "built-in"},
+        {"name": "The Notorious H.I.T.", "source": "built-in"},
+        {"name": "Ca$he Out", "source": "reviewed-shortlist"},
+        {"name": "Sir Hits-a-Lot", "source": "reviewed-shortlist"},
+        {"name": "Straight Outta Hot Key", "source": "reviewed-shortlist"}
+      ],
+      "sound": [
+        {"name": "J. Cold", "source": "vetted-sound"},
+        {"name": "Grandmaster Cache", "source": "vetted-sound"}
+      ]
+    },
+    "cli": {
+      "sound": [
+        {"name": "Grandmaster Flag", "source": "vetted-sound"}
+      ]
+    },
+    "clip": {
+      "sound": [
+        {"name": "Doja Cut", "source": "vetted-sound"},
+        {"name": "Trim Shady", "source": "vetted-sound"}
+      ]
+    },
+    "cluster": {
+      "sound": [
+        {"name": "Group Dogg", "source": "vetted-sound"}
+      ]
+    },
+    "coach": {
+      "curated": [
+        {"name": "J. Call", "source": "reviewed-shortlist"}
+      ]
+    },
+    "compliance": {
+      "curated": [
+        {"name": "The Real Slim Exceptions", "source": "reviewed-shortlist"}
+      ]
+    },
+    "configure": {
+      "curated": [
+        {"name": "J. Role", "source": "reviewed-shortlist"}
+      ]
+    },
+    "coverage": {
+      "sound": [
+        {"name": "Testlove", "source": "vetted-sound"}
+      ],
+      "curated": [
+        {"name": "2Path", "source": "reviewed-shortlist"},
+        {"name": "Mock Miller", "source": "reviewed-shortlist"}
+      ]
+    },
+    "credit": {
+      "curated": [
+        {"name": "Sir Credit Roll a Lot", "source": "reviewed-shortlist"}
+      ]
+    },
+    "cron": {
+      "curated": [
+        {"name": "Cron Boi", "source": "built-in"},
+        {"name": "Cron the Don", "source": "built-in"},
+        {"name": "Cron Job Marley", "source": "built-in"}
+      ]
+    },
+    "dedupe": {
+      "sound": [
+        {"name": "One-DMC", "source": "vetted-sound"}
+      ]
+    },
+    "dependabot": {
+      "sound": [
+        {"name": "T-Pin", "source": "vetted-sound"}
+      ]
+    },
+    "deploy": {
+      "curated": [
+        {"name": "Dr. Deploy", "source": "built-in"},
+        {"name": "Ship Hop", "source": "built-in"},
+        {"name": "Prod by Dre", "source": "built-in"}
+      ]
+    },
+    "describe": {
+      "curated": [
+        {"name": "Cue-Tip", "source": "reviewed-shortlist"},
+        {"name": "Cue-Tang Clan", "source": "reviewed-shortlist"}
+      ]
+    },
+    "diff": {
+      "curated": [
+        {"name": "Diff Daddy", "source": "built-in"},
+        {"name": "Diff Jam", "source": "built-in"},
+        {"name": "Review-Tang", "source": "built-in"}
+      ],
+      "sound": [
+        {"name": "Diff Leopard", "source": "vetted-sound"}
+      ]
+    },
+    "digest": {
+      "curated": [
+        {"name": "TL;Double Take", "source": "reviewed-shortlist"},
+        {"name": "TLDR Never Sleeps", "source": "reviewed-shortlist"}
+      ]
+    },
+    "direct": {
+      "curated": [
+        {"name": "Busta Shots", "source": "reviewed-shortlist"},
+        {"name": "Travis Shot", "source": "reviewed-shortlist"},
+        {"name": "99 B Roll Problems", "source": "reviewed-shortlist"},
+        {"name": "The Real Slim Shot List", "source": "reviewed-shortlist"}
+      ]
+    },
+    "dock": {
+      "curated": [
+        {"name": "Ice Queue", "source": "reviewed-shortlist"}
+      ]
+    },
+    "draft": {
+      "curated": [
+        {"name": "Draft Punk", "source": "built-in"}
+      ]
+    },
+    "drift": {
+      "curated": [
+        {"name": "Brandmaster Flash", "source": "reviewed-shortlist"}
+      ]
+    },
+    "flag": {
+      "curated": [
+        {"name": "Dash Money", "source": "reviewed-shortlist"},
+        {"name": "Grandmaster Dash", "source": "reviewed-shortlist"}
+      ]
+    },
+    "forecast": {
+      "curated": [
+        {"name": "The Notorious P.I.P.E.", "source": "reviewed-shortlist"},
+        {"name": "Straight Outta Quarter", "source": "reviewed-shortlist"}
+      ]
+    },
+    "ground": {
+      "curated": [
+        {"name": "Groundmaster Flash", "source": "reviewed-shortlist"},
+        {"name": "LL Cool Context", "source": "reviewed-shortlist"},
+        {"name": "A Tribe Called Citation", "source": "reviewed-shortlist"}
+      ]
+    },
+    "guard": {
+      "curated": [
+        {"name": "Guardi B", "source": "reviewed-shortlist"}
+      ]
+    },
+    "hash": {
+      "sound": [
+        {"name": "Hash Money", "source": "vetted-sound"}
+      ]
+    },
+    "lint": {
+      "curated": [
+        {"name": "Lint Bizkit", "source": "built-in"},
+        {"name": "LL Cool Lint", "source": "built-in"},
+        {"name": "Linty Cent", "source": "built-in"},
+        {"name": "The Fresh Prints of CI", "source": "built-in"}
+      ],
+      "sound": [
+        {"name": "Lint Eastwood", "source": "vetted-sound"}
+      ]
+    },
+    "literature": {
+      "sound": [
+        {"name": "Methods Man", "source": "vetted-sound"}
+      ],
+      "curated": [
+        {"name": "PubMed Pusha", "source": "reviewed-shortlist"},
+        {"name": "Back That Preprint Up", "source": "reviewed-shortlist"}
+      ]
+    },
+    "lockfile": {
+      "sound": [
+        {"name": "Grandmaster Hash", "source": "vetted-sound"}
+      ]
+    },
+    "logs": {
+      "curated": [
+        {"name": "Snoop Logg", "source": "built-in"},
+        {"name": "Notorious L.O.G.", "source": "built-in"},
+        {"name": "Ghostface Grepper", "source": "built-in"}
+      ]
+    },
+    "loop": {
+      "sound": [
+        {"name": "Loop Dogg", "source": "vetted-sound"}
+      ]
+    },
+    "map": {
+      "sound": [
+        {"name": "Maplemore", "source": "vetted-sound"}
+      ]
+    },
+    "metrics": {
+      "curated": [
+        {"name": "Sir Delta a Lot", "source": "reviewed-shortlist"}
+      ]
+    },
+    "modernize": {
+      "sound": [
+        {"name": "New-Tang Clan", "source": "vetted-sound"}
+      ]
+    },
+    "monitor": {
+      "sound": [
+        {"name": "Grandmaster Crash", "source": "vetted-sound"}
+      ],
+      "curated": [
+        {"name": "Crash Money", "source": "reviewed-shortlist"}
+      ]
+    },
+    "network": {
+      "sound": [
+        {"name": "Grandmaster Flap", "source": "vetted-sound"},
+        {"name": "Rick Loss", "source": "vetted-sound"},
+        {"name": "LAN Morrison", "source": "vetted-sound"}
+      ]
+    },
+    "pack": {
+      "sound": [
+        {"name": "2Pack", "source": "vetted-sound"}
+      ]
+    },
+    "parallelize": {
+      "sound": [
+        {"name": "Shardi B", "source": "vetted-sound"}
+      ],
+      "curated": [
+        {"name": "Rick Race", "source": "reviewed-shortlist"}
+      ]
+    },
+    "patch": {
+      "curated": [
+        {"name": "Patch Lamar", "source": "built-in"},
+        {"name": "2Patch", "source": "built-in"},
+        {"name": "Patch the Ripper", "source": "built-in"}
+      ],
+      "sound": [
+        {"name": "Patch Benatar", "source": "vetted-sound"}
+      ]
+    },
+    "poetry": {
+      "sound": [
+        {"name": "Busta Rhyme", "source": "vetted-sound"}
+      ],
+      "curated": [
+        {"name": "Meter Tosh", "source": "reviewed-shortlist"},
+        {"name": "The Real Slim Enjambment", "source": "reviewed-shortlist"},
+        {"name": "Back That Enjambment Up", "source": "reviewed-shortlist"}
+      ]
+    },
+    "produce": {
+      "curated": [
+        {"name": "Guestface Killah", "source": "reviewed-shortlist"},
+        {"name": "Kanye Guest", "source": "reviewed-shortlist"},
+        {"name": "MF Room", "source": "reviewed-shortlist"},
+        {"name": "Guestlove", "source": "reviewed-shortlist"}
+      ]
+    },
+    "prospect": {
+      "curated": [
+        {"name": "Cold Open Cole", "source": "reviewed-shortlist"}
+      ]
+    },
+    "prototype": {
+      "curated": [
+        {"name": "Sketchin' Kendrick", "source": "reviewed-shortlist"},
+        {"name": "Wireframe Wayne", "source": "reviewed-shortlist"}
+      ]
+    },
+    "prune": {
+      "curated": [
+        {"name": "Lil Delete Key", "source": "reviewed-shortlist"}
+      ]
+    },
+    "query": {
+      "curated": [
+        {"name": "A Tribe Called Query", "source": "built-in"},
+        {"name": "Join Legend", "source": "built-in"},
+        {"name": "SQL Seagal", "source": "built-in"}
+      ]
+    },
+    "queue": {
+      "curated": [
+        {"name": "Queue-Tip", "source": "built-in"},
+        {"name": "Queue Latifah", "source": "built-in"},
+        {"name": "Queue-Tang Clan", "source": "built-in"}
+      ]
+    },
+    "register": {
+      "curated": [
+        {"name": "Doja Cap", "source": "reviewed-shortlist"}
+      ]
+    },
+    "repair": {
+      "curated": [
+        {"name": "Errata Eazy", "source": "reviewed-shortlist"},
+        {"name": "Grandmaster Wrong Default", "source": "reviewed-shortlist"}
+      ]
+    },
+    "resilience": {
+      "sound": [
+        {"name": "Fault-N-Pepa", "source": "vetted-sound"}
+      ]
+    },
+    "restore": {
+      "curated": [
+        {"name": "Restore the Score", "source": "built-in"}
+      ]
+    },
+    "rollback": {
+      "curated": [
+        {"name": "Rollback Rocky", "source": "built-in"}
+      ]
+    },
+    "schedule": {
+      "sound": [
+        {"name": "Travis Slot", "source": "vetted-sound"}
+      ]
+    },
+    "scope": {
+      "curated": [
+        {"name": "Done-DMC", "source": "reviewed-shortlist"}
+      ]
+    },
+    "slice": {
+      "sound": [
+        {"name": "Slice-T", "source": "vetted-sound"}
+      ]
+    },
+    "slides": {
+      "sound": [
+        {"name": "Slide and the Family Stone", "source": "vetted-sound"}
+      ]
+    },
+    "smoke": {
+      "curated": [
+        {"name": "Click Rubin", "source": "reviewed-shortlist"},
+        {"name": "Slick Click", "source": "reviewed-shortlist"}
+      ]
+    },
+    "source": {
+      "curated": [
+        {"name": "Match Miller", "source": "reviewed-shortlist"},
+        {"name": "Matchlemore", "source": "reviewed-shortlist"}
+      ]
+    },
+    "stack": {
+      "sound": [
+        {"name": "2Stack", "source": "vetted-sound"}
+      ]
+    },
+    "stash": {
+      "sound": [
+        {"name": "Stash Money", "source": "vetted-sound"}
+      ]
+    },
+    "task": {
+      "curated": [
+        {"name": "Task Malone", "source": "built-in"},
+        {"name": "Taskmaster Flash", "source": "built-in"},
+        {"name": "T-Pending", "source": "built-in"},
+        {"name": "Backlog Boyz", "source": "built-in"}
+      ]
+    },
+    "test": {
+      "curated": [
+        {"name": "Run the Tests", "source": "built-in"},
+        {"name": "A Test Called Quest", "source": "built-in"},
+        {"name": "The Test Coast", "source": "built-in"},
+        {"name": "Assert ’Em All", "source": "built-in"}
+      ],
+      "sound": [
+        {"name": "Kanye Test", "source": "vetted-sound"}
+      ]
+    },
+    "testimonial": {
+      "curated": [
+        {"name": "Big Daddy Case", "source": "reviewed-shortlist"}
+      ]
+    },
+    "theme": {
+      "curated": [
+        {"name": "Monospace Mase", "source": "reviewed-shortlist"}
+      ]
+    },
+    "trace": {
+      "curated": [
+        {"name": "Trace Khalifa", "source": "built-in"},
+        {"name": "Traceface Killah", "source": "built-in"},
+        {"name": "Busta Spans", "source": "built-in"},
+        {"name": "MC Hop Count", "source": "built-in"}
+      ]
+    },
+    "triage": {
+      "sound": [
+        {"name": "Young Bug", "source": "vetted-sound"}
+      ]
+    },
+    "visibility": {
+      "curated": [
+        {"name": "Ai Cube", "source": "reviewed-shortlist"},
+        {"name": "Ai-T", "source": "reviewed-shortlist"},
+        {"name": "Vanilla Ai", "source": "reviewed-shortlist"}
+      ]
+    },
+    "water": {
+      "sound": [
+        {"name": "Big Daddy Can", "source": "vetted-sound"},
+        {"name": "Can-DMC", "source": "vetted-sound"}
+      ],
+      "curated": [
+        {"name": "Sproutkast", "source": "reviewed-shortlist"},
+        {"name": "Travis Pot", "source": "reviewed-shortlist"}
+      ]
+    },
+    "wrap": {
+      "curated": [
+        {"name": "Host Malone", "source": "reviewed-shortlist"},
+        {"name": "Hostface Killah", "source": "reviewed-shortlist"}
+      ]
+    },
+    "write": {
+      "sound": [
+        {"name": "Write Said Fred", "source": "vetted-sound"}
+      ]
+    }
+  }
+}

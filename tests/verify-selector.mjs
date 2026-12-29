@@ -2,24 +2,23 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { namePools } from "./catalog.mjs";
 import { loadGenerator } from "../build/site/generator.mjs";
 
 const strides = [1, 3, 5, 7, 9, 11, 13, 15];
 const patternCount = 16;
-const period = 48;
 const maxU32 = 0xffffffff;
 const cases = [
-  { word: "cache", title: "Cache", curated: [
-    "Cache Money", "Cache Me Outside", "The Notorious H.I.T.",
-    "Ca$he Out", "Sir Hits-a-Lot", "Straight Outta Hot Key",
-  ], sound: ["J. Cold", "Grandmaster Cache"] },
-  { word: "deploy", title: "Deploy", curated: ["Dr. Deploy", "Ship Hop", "Prod by Dre"] },
-  { word: "access", title: "Access", curated: ["Ring Rubin"] },
-  { word: "slice", title: "Slice", sound: ["Slice-T"] },
-  { word: "network", title: "Network", sound: ["Grandmaster Flap", "Rick Loss", "LAN Morrison"] },
-  { word: "cache2", title: "Cache2" },
-  { word: "é".repeat(32), title: "É" + "é".repeat(31) },
-];
+  ["cache", "Cache"], ["deploy", "Deploy"], ["access", "Access"], ["slice", "Slice"],
+  ["network", "Network"], ["cache2", "Cache2"], ["é".repeat(32), "É" + "é".repeat(31)],
+].map(([word, title]) => ({ word, title, ...namePools(word) }));
+
+function lcm(left, right) {
+  let a = left;
+  let b = right;
+  while (b) [a, b] = [b, a % b];
+  return left / a * right;
+}
 
 function visit(start, stride) {
   return new Set(Array.from({ length: patternCount }, (_, offset) =>
@@ -70,13 +69,8 @@ test("compiled Wasm satisfies the named cue policies for every entropy class", a
     assert.doesNotThrow(() => { names = generator.names(word, seed, roll); }, context);
     checkNames(names, fixture, context, seed + roll);
   }
-  assert.equal(period % patternCount, 0, "period must cover the generated pool");
   for (const fixture of cases) {
-    for (const pool of [fixture.curated, fixture.sound]) {
-      if (pool?.length) {
-        assert.equal(period % pool.length, 0, `${fixture.word}: period must cover pool of ${pool.length}`);
-      }
-    }
+    const period = lcm(lcm(patternCount, fixture.curated.length || 1), fixture.sound.length || 1);
     // One seed per stride bucket, then consecutive start residues per seed.
     for (let bucket = 0; bucket < strides.length; bucket++) {
       for (let roll = 0; roll < period; roll++) check(fixture, bucket * patternCount, roll);

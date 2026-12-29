@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { access, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const project = fileURLToPath(new URL("../scripts/project-reviewed-names.mjs", import.meta.url));
+const project = fileURLToPath(new URL("../scripts/project-techbro-names.mjs", import.meta.url));
 
 test("the projection check detects a missing or stale compiled pool", async () => {
   const cwd = await mkdtemp(join(tmpdir(), "botnames-projection-"));
@@ -15,30 +15,41 @@ test("the projection check detects a missing or stale compiled pool", async () =
     if (result.error) throw result.error;
     return result;
   };
-  const data = join(cwd, "docs", "techbro-name-shortlist.json");
+  const data = join(cwd, "data", "techbro-names.json");
+  const fixture = names => JSON.stringify({
+    sources: { reviewed: "Test data" },
+    aliases: { log: "cache" },
+    cues: { cache: {
+      curated: names.map(name => ({ name, source: "reviewed" })),
+      sound: [{ name: "Master Cache", source: "reviewed" }],
+    } },
+  });
   try {
-    await mkdir(join(cwd, "docs"));
-    await writeFile(data, JSON.stringify({ pools: { cache: ["Ca$he Out"] } }));
+    await mkdir(join(cwd, "data"));
+    await writeFile(data, fixture(["Ca$he Out"]));
     const missing = run("--check");
     assert.equal(missing.status, 1, missing.stderr);
     assert.match(missing.stderr, /projection is stale/i);
-    await assert.rejects(access(join(cwd, "reviewed_names.blood")), { code: "ENOENT" });
+    await assert.rejects(access(join(cwd, "catalog.blood")), { code: "ENOENT" });
     const write = run("--write");
     assert.equal(write.status, 0, write.stderr);
+    const projection = await readFile(join(cwd, "catalog.blood"), "utf8");
+    assert.match(projection, /"cache" \| "log" => \["Ca\$\$he Out"\]/);
+    assert.match(projection, /"cache" \| "log" => \["Master Cache"\]/);
     const current = run("--check");
     assert.equal(current.status, 0, current.stderr);
-    await writeFile(data, JSON.stringify({ pools: { cache: ["Ca$he Out", "Cache Flow Flo"] } }));
+    await writeFile(data, fixture(["Ca$he Out", "Cache Flow Flo"]));
     const stale = run("--check");
     assert.equal(stale.status, 1, stale.stderr);
     assert.match(stale.stderr, /projection is stale/i);
-    await writeFile(data, JSON.stringify({ pools: { cache: ["é".repeat(102)] } }));
+    await writeFile(data, fixture(["é".repeat(102)]));
     const atLimit = run("--write");
     assert.equal(atLimit.status, 0, atLimit.stderr);
     for (const name of ["Cache\nFlow", "Cache\rFlow", "Cache\u2028Flow", "é".repeat(103)]) {
-      await writeFile(data, JSON.stringify({ pools: { cache: [name] } }));
+      await writeFile(data, fixture([name]));
       const invalid = run("--write");
       assert.equal(invalid.status, 1, invalid.stderr);
-      assert.match(invalid.stderr, /invalid reviewed name/i);
+      assert.match(invalid.stderr, /invalid name/i);
     }
   } finally {
     await rm(cwd, { recursive: true, force: true });

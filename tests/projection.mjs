@@ -16,6 +16,7 @@ test("the projection check detects a missing or stale compiled pool", async () =
     return result;
   };
   const data = join(cwd, "data", "techbro-names.json");
+  const projectedCatalog = join(cwd, "src", "themes", "techbro_catalog.blood");
   const fixture = names => JSON.stringify({
     sources: { reviewed: "Test data" },
     aliases: { log: "cache" },
@@ -28,14 +29,16 @@ test("the projection check detects a missing or stale compiled pool", async () =
   try {
     await mkdir(join(cwd, "data"));
     await mkdir(join(cwd, "web"));
+    await mkdir(join(cwd, "src", "themes"), { recursive: true });
     await writeFile(data, fixture(["Ca$he Out"]));
     const missing = run("--check");
     assert.equal(missing.status, 1, missing.stderr);
     assert.match(missing.stderr, /projection is stale/i);
-    await assert.rejects(access(join(cwd, "catalog.blood")), { code: "ENOENT" });
+    await assert.rejects(access(projectedCatalog), { code: "ENOENT" });
     const write = run("--write");
     assert.equal(write.status, 0, write.stderr);
-    const projection = await readFile(join(cwd, "catalog.blood"), "utf8");
+    await assert.rejects(access(join(cwd, "catalog.blood")), { code: "ENOENT" });
+    const projection = await readFile(projectedCatalog, "utf8");
     assert.match(projection, /"cache" \| "log" => \["Ca\$\$he Out"\]/);
     assert.match(projection, /"cache" \| "log" => \["Master Cache"\]/);
     const index = join(cwd, "web", "techbro-cues.json");

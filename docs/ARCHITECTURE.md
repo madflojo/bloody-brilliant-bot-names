@@ -15,7 +15,9 @@ JavaScript adapter. Job words remain in process memory.
    build but would duplicate ranking and fallback behavior, violating P-001.
 
 Use option 1. Native and WebAssembly builds run the same catalog and
-selector from Blood 0.0.25.
+selector from Blood 0.0.25. The root package builds the [CLI entry point](../src/main.blood)
+and [Wasm adapter](../src/wasm.blood) against the [shared selector](../src/generator.blood)
+and [theme sources](../src/themes).
 
 ```mermaid
 flowchart LR
@@ -68,7 +70,7 @@ flowchart LR
 
 ## Theme and catalog
 
-[TechBro Rap](../theme_techbro.blood) supplies curated, sound-alike, and
+[TechBro Rap](../src/themes/techbro.blood) supplies curated, sound-alike, and
 generated pools to the shared selector. It also supplies the stride that
 visits its generated patterns. The selector owns input validation, ordering,
 uniqueness, fallback, and serialization. Both adapters use this theme.
@@ -76,7 +78,7 @@ uniqueness, fallback, and serialization. Both adapters use this theme.
 The [TechBro name catalog](../data/techbro-names.json) holds ordered curated
 and sound-alike pools, source labels, and aliases. Aliases share entries
 while patterns use the caller's job word. Run `make update-techbro-names`
-to regenerate [catalog.blood](../catalog.blood). `make check` fails when the
+to regenerate [techbro_catalog.blood](../src/themes/techbro_catalog.blood). `make check` fails when the
 projection differs. The same command projects active cues, aliases, and
 search keywords into the bundled browser index. Names are single-line
 strings of at most 204 UTF-8

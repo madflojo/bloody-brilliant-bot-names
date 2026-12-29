@@ -75,7 +75,7 @@ const index = Object.fromEntries([...Object.keys(cues), ...Object.keys(aliases)]
 ));
 
 for (const [output, contents] of [
-  ["catalog.blood", code],
+  ["src/themes/techbro_catalog.blood", code],
   ["web/techbro-cues.json", JSON.stringify(index, null, 2) + "\n"],
 ]) {
   if (mode === "--write") {

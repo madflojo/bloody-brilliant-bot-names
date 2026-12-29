@@ -67,7 +67,7 @@ for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm"]) {
     const status = page.getByRole("status");
     if (asset !== "app.mjs") await status.filter({ hasText: "could not start" }).waitFor();
     assert.match(await status.ariaSnapshot(), /reload/i);
-    assert(await page.getByRole("button").isDisabled());
+    assert(await page.getByRole("button", { name: "Generate names" }).isDisabled());
     await page.unroute(path);
     await page.reload();
     assert(await (await ready(page)).isEnabled());
@@ -87,7 +87,7 @@ test("keyboard-only offline use announces validation and results through the sta
   const status = page.getByRole("status");
   try {
     await status.getByText(/Loading/).waitFor();
-    assert(await page.getByRole("button").isDisabled());
+    assert(await page.getByRole("button", { name: "Generate names" }).isDisabled());
   } finally {
     releaseWasm();
   }
@@ -96,35 +96,53 @@ test("keyboard-only offline use announces validation and results through the sta
   const initial = requests.length;
   await page.context().setOffline(true);
 
-  const input = page.getByRole("textbox", { name: "What does your bot do, and how?" });
+  const input = page.getByRole("textbox", { name: "Job word", exact: true });
+  const reroll = page.getByRole("button", { name: "Reroll names", exact: true });
+  const entries = page.getByRole("listitem");
+  assert.equal(await input.count(), 1, "the form has a labeled single-word input");
+  assert(await reroll.isDisabled());
+
   await page.keyboard.press("Tab");
   assert(await input.evaluate(element => element === document.activeElement));
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
-  assert.match(await status.ariaSnapshot(), /task word/);
+  assert.match(await status.ariaSnapshot(), /one job word/);
   assert(await input.evaluate(element => element === document.activeElement));
 
-  await page.keyboard.type("restores backups and takes its time");
+  await page.keyboard.type("diff");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
-  assert.match(await status.ariaSnapshot(), /Three names ready/);
-  assert.deepEqual(await page.locator("dd").allTextContents(), [
-    "Restorey McFly", "Sleepy Phoenix", "Restore Stork",
-  ]);
+  const first = await entries.allTextContents();
+  assert.equal(new Set(first).size, 5);
+  assert.ok(first.includes("Diff Daddy") && first.includes("Diff Jam"));
   const firstAnnouncement = await status.ariaSnapshot();
-  await input.fill("caches API responses");
-  await button.press("Enter");
-  assert.deepEqual(await page.locator("dd").allTextContents(), [
-    "Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow",
-  ]);
-  const secondAnnouncement = await status.ariaSnapshot();
-  assert.notEqual(secondAnnouncement, firstAnnouncement);
-  assert.match(secondAnnouncement, /Cache Me If You Can.*Cache Cow/s);
+  assert.match(firstAnnouncement, /Five names ready/);
+  assert.equal(await page.getByRole("heading", { name: "Names for diff" }).count(), 1);
 
-  await input.fill("<img src=x onerror=alert(1)>");
+  await input.fill("queue");
+  await reroll.press("Enter");
+  const second = await entries.allTextContents();
+  assert.equal(new Set(second).size, 5);
+  assert.notDeepEqual([...second].sort(), [...first].sort());
+  assert.ok(second.every(name => name.includes("Diff")));
+  assert.equal(await input.inputValue(), "queue");
+  const secondAnnouncement = await status.ariaSnapshot();
+  assert.match(secondAnnouncement, /Five names ready/);
+  assert.notEqual(secondAnnouncement, firstAnnouncement);
+  assert.equal(await page.getByRole("heading", { name: "Names for diff" }).count(), 1);
+
+  await input.fill("two words");
   await button.press("Enter");
-  assert.equal(await page.locator("#results img").count(), 0);
-  assert.equal(await page.locator("#results dd:visible").count(), 3);
+  assert(await reroll.isDisabled());
+  assert.equal(await entries.count(), 0);
+  assert.match(await status.ariaSnapshot(), /one job word/);
+
+  await input.fill("hydrate");
+  await button.press("Enter");
+  const recovered = await entries.allTextContents();
+  assert.equal(new Set(recovered).size, 5);
+  assert.ok(recovered.every(name => name.includes("Hydrate")));
+  assert(await reroll.isEnabled());
   assert.equal(requests.length, initial);
   assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
 }));

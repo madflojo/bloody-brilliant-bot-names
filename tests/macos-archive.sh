@@ -22,16 +22,14 @@ printf 'macOS minimum: %s. Signature: %s.\n' "$minimum" "$signature"
 test "$minimum" = 15.0
 test "$signature" = adhoc
 
-"$scratch/botnames" "Checks for backups" > "$scratch/actual"
-cat > "$scratch/expected" <<'NAMES'
-Restorey McFly
-Steady Phoenix
-Restore Stork
-NAMES
-diff -u "$scratch/expected" "$scratch/actual"
+"$scratch/botnames" diff > "$scratch/actual"
+test "$(wc -l < "$scratch/actual" | tr -d ' ')" = 5
+test "$(LC_ALL=C sort -fu "$scratch/actual" | wc -l | tr -d ' ')" = 5
+grep -Fx 'Diff Daddy' "$scratch/actual"
+grep -Fx 'Diff Jam' "$scratch/actual"
 
 status=0
-"$scratch/botnames" "sleepy" > "$scratch/invalid-out" 2> "$scratch/invalid-err" || status=$?
+"$scratch/botnames" "two words" > "$scratch/invalid-out" 2> "$scratch/invalid-err" || status=$?
 test "$status" = 2
 test ! -s "$scratch/invalid-out"
 test -s "$scratch/invalid-err"

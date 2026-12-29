@@ -23,7 +23,7 @@ h1 {
 fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 label { display: block; margin-block-end: 0.5rem; font-weight: 700; }
 
-textarea {
+input {
   display: block;
   box-sizing: border-box;
   inline-size: 100%;
@@ -33,10 +33,9 @@ textarea {
   color: inherit;
   background: #fff;
   font: inherit;
-  resize: vertical;
 }
 
-textarea[aria-invalid="true"] { border-color: #901b49; }
+input[aria-invalid="true"] { border-color: #901b49; }
 #example { margin: 0.4rem 0 1rem; color: #604969; }
 #status:empty { display: none; }
 
@@ -61,17 +60,20 @@ button {
 }
 
 button:hover { background: #6f1639; }
-button:disabled { opacity: 0.65; cursor: wait; }
+button:disabled { opacity: 0.65; cursor: default; }
 
 :focus-visible { outline: 3px solid #332077; outline-offset: 3px; }
 
-dl { margin-block: 1.5rem 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
 
-dl div {
+#result-word { margin: 1.5rem 0 0.5rem; font-size: 1rem; overflow-wrap: anywhere; }
+
+#result-names { margin: 0; padding: 0; list-style: none; }
+
+#result-names li {
   padding: 0.7rem 0.9rem;
   border-block-end: 1px solid #98bbaa;
   background: #e1f3e9;
+  font: 700 1.4rem/1.3 Georgia, serif;
+  overflow-wrap: anywhere;
 }
-
-dt { color: #384e44; font-size: 0.9rem; }
-dd { margin: 0; font: 700 1.4rem/1.3 Georgia, serif; overflow-wrap: anywhere; }

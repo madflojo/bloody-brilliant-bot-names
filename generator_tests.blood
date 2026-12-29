@@ -1,50 +1,39 @@
 namespace botnames
 
-test "job match selects each theme, with an independent beast mood" {
-    assert generate("restores backups overnight and takes its time") ==
-        "Restorey McFly\nSleepy Phoenix\nRestore Stork"
-    assert generate("restores backups urgently") ==
-        "Raiders of the Lost Backup\nHasty Phoenix\nRestore Stork"
+test "fixed entropy gives the same mixed names and order on every target" {
+    assert generate(" Diff ", 0, 0) == "Diff Daddy\nDiff Jam\nBig Diff\nDiff on Wax\nMC Diff"
+    assert generate("orbit", 0, 0) == "Big Orbit\nOrbit on Wax\nMC Orbit\nOrbit Breaks\nYoung Orbit"
 }
 
-test "strong task cues lead and a shared candidate serves multiple pools" {
-    assert generate("patches dependencies on a schedule").starts_with("Updatimus Prime\n")
-    assert generate("updates dependencies automatically").starts_with("Updatimus Prime\n")
-    assert generate("caches API responses urgently").starts_with("Cache Me If You Can\n")
-}
-
-test "fallback links every theme to the input and yields distinct names" {
-    let names = generate("quietly reconciles rehearsal bookings").lines()
-    assert names.len() == 3
-    assert names[0].contains("Rehearsal")
-    assert names[1].contains("Rehearsal")
-    assert names[2].contains("Rehearsal")
-    assert names[0] != names[1]
-    assert names[0] != names[2]
-    assert names[1] != names[2]
-}
-
-test "validation rejects absent words and inputs beyond the byte limit" {
-    assert generate(" ").is_empty()
-    assert generate("???").is_empty()
-    assert generate("and the").is_empty()
-    let bytes = Vec.filled<u8>(512, 97)
-    let longest = generate(bytes.view_of())
-    assert longest.lines().len() == 3
-    assert longest.len() <= OUTPUT_LIMIT
-    bytes.push(97)
-    assert generate(bytes.view_of()).is_empty()
-}
-
-test "normalizes duplicates and continues when preferred names are taken" {
-    assert !available(["  Cache   Cow  "], "cache cow")
-    assert fallback(.Animal, "Cache", .Neutral, ["Cache Otter", "Cache Fox"]) == "Cache Crow"
-}
-
-test "catalog entries fit the shared byte budget with the longest mood" {
-    for entry in catalog() {
-        assert entry.name.len() <= 70
-        assert entry.name.lines().len() == 1
-        assert !entry.name.trim().is_empty()
+test "one word validation accepts letters and digits and rejects invalid text" {
+    assert generate("répète", 0, 0).lines().len() == 5
+    assert generate("s3", 0, 0).lines().len() == 5
+    for word in ["", " ", "two words", "diff/log", "808", "two\nwords"] {
+        assert generate(word, 0, 0).is_empty()
     }
+    let bytes = Vec.filled<u8>(64, 97)
+    assert generate(bytes.view_of(), 0, 0).lines().len() == 5
+    bytes.push(97)
+    assert generate(bytes.view_of(), 0, 0).is_empty()
+}
+
+test "a reroll changes the set and preserves five distinct results" {
+    for word in ["diff", "queue", "orbit"] {
+        let initial = generate(word, 33, 0).lines()
+        let reroll = generate(word, 33, 1).lines()
+        assert reroll.len() == 5
+        let seen: Vec<str> = []
+        let new_name = false
+        for name in reroll {
+            assert append_unique(mut seen, name)
+            if !initial.contains(name) { new_name = true }
+        }
+        assert new_name
+    }
+}
+
+test "selection excludes duplicates after case and whitespace normalization" {
+    let names: Vec<str> = ["Cache Money"]
+    assert !append_unique(mut names, "  cache   money ")
+    assert names.len() == 1
 }

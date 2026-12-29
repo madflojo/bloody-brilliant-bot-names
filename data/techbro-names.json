@@ -8,7 +8,8 @@
     "user-supplied-reviewed": "Independently reviewed selections from a user-supplied name list.",
     "cue-expansion-review": "Independently reviewed names for migration, reproduction, flaky tests, and handoffs.",
     "expanded-pool-review": "Independent cross-review of additional TechBro names for each active cue.",
-    "ten-name-pool-review": "Independent editorial selection for the ten-name minimum on each existing TechBro cue."
+    "ten-name-pool-review": "Independent editorial selection for the ten-name minimum on each existing TechBro cue.",
+    "principles-catalog-review": "Names selected for job fit, read-aloud quality, and variety in the project principles catalog review."
   },
   "aliases": {"log": "logs"},
   "keywords": {
@@ -28,11 +29,11 @@
         {"name": "Spec Appeal", "source": "expanded-pool-review"},
         {"name": "The Spec-Files", "source": "expanded-pool-review"},
         {"name": "Spec Check One Two", "source": "ten-name-pool-review"},
-        {"name": "Signed Sealed Software", "source": "ten-name-pool-review"},
-        {"name": "Ship It Shawty", "source": "ten-name-pool-review"},
-        {"name": "The Notorious L.G.T.M.", "source": "ten-name-pool-review"},
-        {"name": "The Go Live Gavel", "source": "ten-name-pool-review"},
-        {"name": "Passed the Bar Barry", "source": "ten-name-pool-review"}
+        {"name": "Check the Spec Before You Wreck the Spec", "source": "principles-catalog-review"},
+        {"name": "MC Meets the Criteria", "source": "principles-catalog-review"},
+        {"name": "The Acceptance Testimony", "source": "principles-catalog-review"},
+        {"name": "Specs or It Didn’t Happen", "source": "principles-catalog-review"},
+        {"name": "Bar Exam for the Build", "source": "principles-catalog-review"}
       ]
     },
     "access": {
@@ -46,7 +47,7 @@
         {"name": "A Tribe Called Contrast", "source": "ten-name-pool-review"},
         {"name": "Ramp Against the Machine", "source": "ten-name-pool-review"},
         {"name": "Keyboard Catwalk", "source": "ten-name-pool-review"},
-        {"name": "WCAG the Dog", "source": "ten-name-pool-review"}
+        {"name": "High Contrast High Tops", "source": "principles-catalog-review"}
       ]
     },
     "analyze": {
@@ -55,11 +56,11 @@
         {"name": "Scatter the Ripper", "source": "reviewed-shortlist"},
         {"name": "Pivot Minaj", "source": "independent-library"},
         {"name": "50 Percentile", "source": "user-supplied-reviewed"},
-        {"name": "Post-Mortem Malone", "source": "user-supplied-reviewed"},
         {"name": "Sir Regress a Lot", "source": "expanded-pool-review"},
         {"name": "Plot Hole Pablo", "source": "expanded-pool-review"},
         {"name": "Rows Before Bros", "source": "ten-name-pool-review"},
-        {"name": "Regression in Reeboks", "source": "ten-name-pool-review"}
+        {"name": "Mode Def", "source": "principles-catalog-review"},
+        {"name": "Shapiro with a Sidechain", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "Travis Plot", "source": "vetted-sound"}
@@ -76,7 +77,7 @@
         {"name": "Architectural Review Boardshorts", "source": "ten-name-pool-review"},
         {"name": "Layer Player", "source": "ten-name-pool-review"},
         {"name": "Three-Tier Turtleneck", "source": "ten-name-pool-review"},
-        {"name": "Edge Lord Express", "source": "ten-name-pool-review"}
+        {"name": "Diagram Before Drip", "source": "principles-catalog-review"}
       ]
     },
     "art": {
@@ -89,13 +90,12 @@
         {"name": "Dither Vandross", "source": "expanded-pool-review"},
         {"name": "Ol' Dirty Brushstroke", "source": "expanded-pool-review"},
         {"name": "Click and Drag Dre", "source": "ten-name-pool-review"},
-        {"name": "Frame Rate Frida", "source": "ten-name-pool-review"},
-        {"name": "Screenprint on the Sprint", "source": "ten-name-pool-review"}
+        {"name": "Pencil to Pixel", "source": "principles-catalog-review"},
+        {"name": "Sir Clip That Mask", "source": "principles-catalog-review"}
       ]
     },
     "backlog": {
       "curated": [
-        {"name": "Ticket to Done", "source": "independent-library"},
         {"name": "Parking Lot Papi", "source": "expanded-pool-review"},
         {"name": "Zombie Ticket Zeke", "source": "expanded-pool-review"},
         {"name": "Lil Won't Fix", "source": "expanded-pool-review"},
@@ -103,10 +103,9 @@
         {"name": "The Icebox Emperor", "source": "expanded-pool-review"},
         {"name": "Priority Z Primo", "source": "ten-name-pool-review"},
         {"name": "Ticket Cemetery", "source": "ten-name-pool-review"},
-        {"name": "Every Item Urgent", "source": "ten-name-pool-review"}
-      ],
-      "sound": [
-        {"name": "MF Groom", "source": "vetted-sound"}
+        {"name": "Every Item Urgent", "source": "ten-name-pool-review"},
+        {"name": "Decline to Decline", "source": "principles-catalog-review"},
+        {"name": "Director of Deferred Dreams", "source": "principles-catalog-review"}
       ]
     },
     "backup": {
@@ -116,10 +115,10 @@
         {"name": "Offsite Outkast", "source": "expanded-pool-review"},
         {"name": "Tape Shakur", "source": "expanded-pool-review"},
         {"name": "The Notorious B.A.K.", "source": "expanded-pool-review"},
-        {"name": "Restorative Justice", "source": "expanded-pool-review"},
         {"name": "Missy Copycat", "source": "expanded-pool-review"},
         {"name": "The Offsite Is Right", "source": "ten-name-pool-review"},
-        {"name": "Lord of the Snapshots", "source": "ten-name-pool-review"}
+        {"name": "Lord of the Snapshots", "source": "ten-name-pool-review"},
+        {"name": "Snapshot Tycoon", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "The Backupstreet Boys", "source": "vetted-sound"}
@@ -132,10 +131,10 @@
         {"name": "Bash Ketchum", "source": "expanded-pool-review"},
         {"name": "The Shell Also Rises", "source": "expanded-pool-review"},
         {"name": "Eazy Exit", "source": "expanded-pool-review"},
-        {"name": "Trap Queen Shell", "source": "expanded-pool-review"},
         {"name": "Sed Zeppelin", "source": "ten-name-pool-review"},
         {"name": "Pipe Floyd", "source": "ten-name-pool-review"},
-        {"name": "Bash Sabbath", "source": "ten-name-pool-review"}
+        {"name": "Trap It Like It’s Hot", "source": "principles-catalog-review"},
+        {"name": "Awk This Way", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "Bash Money", "source": "vetted-sound"}
@@ -147,12 +146,12 @@
         {"name": "TL;DR Dre", "source": "user-supplied-reviewed"},
         {"name": "Angle Investor", "source": "expanded-pool-review"},
         {"name": "Brief Case Closed", "source": "expanded-pool-review"},
-        {"name": "The Pre-Read Prince", "source": "expanded-pool-review"},
-        {"name": "One Slide Clyde", "source": "expanded-pool-review"},
         {"name": "Search Shop Boys", "source": "ten-name-pool-review"},
-        {"name": "Brief in a Blazer", "source": "ten-name-pool-review"},
-        {"name": "No Waffle Walt", "source": "ten-name-pool-review"},
-        {"name": "Pitch in a Paragraph", "source": "ten-name-pool-review"}
+        {"name": "Pitch in a Paragraph", "source": "ten-name-pool-review"},
+        {"name": "The Keyword Briefcase", "source": "principles-catalog-review"},
+        {"name": "Once Upon a Search Term", "source": "principles-catalog-review"},
+        {"name": "Search Intent Slim", "source": "principles-catalog-review"},
+        {"name": "Search Term Sheet", "source": "principles-catalog-review"}
       ]
     },
     "build": {
@@ -160,13 +159,13 @@
         {"name": "Busta Builds", "source": "built-in"},
         {"name": "Compile E. Coyote", "source": "built-in"},
         {"name": "Linker Park", "source": "independent-library"},
-        {"name": "CI/CDeez", "source": "user-supplied-reviewed"},
         {"name": "Compile Against the Machine", "source": "expanded-pool-review"},
         {"name": "GCC and the Sunshine Band", "source": "expanded-pool-review"},
         {"name": "Tinker Tailor Toolchain", "source": "expanded-pool-review"},
         {"name": "Young Undefined Reference", "source": "expanded-pool-review"},
         {"name": "Makefile Mafia", "source": "ten-name-pool-review"},
-        {"name": "Transpile and Smile", "source": "ten-name-pool-review"}
+        {"name": "Transpile and Smile", "source": "ten-name-pool-review"},
+        {"name": "On My Build Machine", "source": "principles-catalog-review"}
       ]
     },
     "cache": {
@@ -174,13 +173,13 @@
         {"name": "Cache Money", "source": "built-in"},
         {"name": "Cache Me Outside", "source": "built-in"},
         {"name": "The Notorious H.I.T.", "source": "built-in"},
-        {"name": "Ca$he Out", "source": "reviewed-shortlist"},
         {"name": "Sir Hits-a-Lot", "source": "reviewed-shortlist"},
         {"name": "Missy Cache Miss", "source": "independent-library"},
         {"name": "Cache Flow Positive", "source": "expanded-pool-review"},
         {"name": "Prefill Phil", "source": "expanded-pool-review"},
         {"name": "Stampede in Stilettos", "source": "ten-name-pool-review"},
-        {"name": "Keyspace Karaoke", "source": "ten-name-pool-review"}
+        {"name": "Fetch It If You Must", "source": "principles-catalog-review"},
+        {"name": "LRU Lou", "source": "principles-catalog-review"}
       ]
     },
     "changelog": {
@@ -188,13 +187,13 @@
         {"name": "Biggie Small Fixes", "source": "independent-library"},
         {"name": "Breaking Change Bentley", "source": "expanded-pool-review"},
         {"name": "The Artist Formerly Known as Fixed", "source": "expanded-pool-review"},
-        {"name": "Same Day SamVer", "source": "expanded-pool-review"},
         {"name": "Changelog Chainz", "source": "ten-name-pool-review"},
         {"name": "New Kids on the Log", "source": "ten-name-pool-review"},
         {"name": "Version and Tell", "source": "ten-name-pool-review"},
         {"name": "Added Removed and Improved", "source": "ten-name-pool-review"},
         {"name": "Unreleased Uncle", "source": "ten-name-pool-review"},
-        {"name": "Two Dot Three Theo", "source": "ten-name-pool-review"}
+        {"name": "Tell Me What Shipped", "source": "principles-catalog-review"},
+        {"name": "No Internal Jira Jim", "source": "principles-catalog-review"}
       ]
     },
     "chart": {
@@ -205,10 +204,10 @@
         {"name": "Graphmaster Flash", "source": "expanded-pool-review"},
         {"name": "Britney Scales", "source": "expanded-pool-review"},
         {"name": "Gantt Get You Out of My Head", "source": "expanded-pool-review"},
-        {"name": "Fifty Shades of Heatmap", "source": "expanded-pool-review"},
         {"name": "Pie Slice Picasso", "source": "ten-name-pool-review"},
         {"name": "Dude, Where’s My Axis?", "source": "ten-name-pool-review"},
-        {"name": "Drip in the Legend", "source": "ten-name-pool-review"}
+        {"name": "Drip in the Legend", "source": "ten-name-pool-review"},
+        {"name": "Plot Twist Pete", "source": "principles-catalog-review"}
       ]
     },
     "cli": {
@@ -219,9 +218,9 @@
         {"name": "Short Flag Shady", "source": "expanded-pool-review"},
         {"name": "Exit Code Red", "source": "expanded-pool-review"},
         {"name": "STDOutkast", "source": "ten-name-pool-review"},
-        {"name": "TTY Tracksuit", "source": "ten-name-pool-review"},
         {"name": "Manpage Mack", "source": "ten-name-pool-review"},
-        {"name": "Sir Pipe a Lot", "source": "ten-name-pool-review"}
+        {"name": "Sir Pipe a Lot", "source": "ten-name-pool-review"},
+        {"name": "MC Read the Help", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "Grandmaster Flag", "source": "vetted-sound"}
@@ -235,8 +234,8 @@
         {"name": "The Jump Cut Jumpoff", "source": "expanded-pool-review"},
         {"name": "Cut to the Chase Cam", "source": "expanded-pool-review"},
         {"name": "Reel Big Clip", "source": "ten-name-pool-review"},
-        {"name": "Highlights in Hightops", "source": "ten-name-pool-review"},
-        {"name": "Six Second Sizzle", "source": "ten-name-pool-review"}
+        {"name": "Six Second Sizzle", "source": "ten-name-pool-review"},
+        {"name": "Captain Closed Caption", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "Doja Cut", "source": "vetted-sound"},
@@ -246,7 +245,6 @@
     "cluster": {
       "curated": [
         {"name": "K-Meanz Streets", "source": "independent-library"},
-        {"name": "Group Therapy", "source": "independent-library"},
         {"name": "Affinity and Beyond", "source": "expanded-pool-review"},
         {"name": "Same Bug Different Day", "source": "expanded-pool-review"},
         {"name": "Issue Reunion", "source": "expanded-pool-review"},
@@ -254,21 +252,22 @@
         {"name": "Clump Fiction", "source": "ten-name-pool-review"},
         {"name": "Topic Thunder", "source": "ten-name-pool-review"},
         {"name": "Birds of a Feature", "source": "ten-name-pool-review"},
-        {"name": "Affinity Stones", "source": "ten-name-pool-review"}
+        {"name": "Issue Clique", "source": "principles-catalog-review"},
+        {"name": "Ctrl-F Found a Pattern", "source": "principles-catalog-review"}
       ]
     },
     "coach": {
       "curated": [
-        {"name": "J. Call", "source": "reviewed-shortlist"},
-        {"name": "Pip-Master Flex", "source": "user-supplied-reviewed"},
         {"name": "Pitch Perfected", "source": "expanded-pool-review"},
         {"name": "Close Encounters of the Sales Kind", "source": "expanded-pool-review"},
         {"name": "Talkback Tupac", "source": "expanded-pool-review"},
         {"name": "Glengarry Glen Replay", "source": "ten-name-pool-review"},
         {"name": "The Pitch Is Back", "source": "ten-name-pool-review"},
         {"name": "The Follow-Up Fugees", "source": "ten-name-pool-review"},
-        {"name": "Coach in Coach", "source": "ten-name-pool-review"},
-        {"name": "Feedback in Fila", "source": "ten-name-pool-review"}
+        {"name": "Unmute the Sales Coach", "source": "principles-catalog-review"},
+        {"name": "Replay It Like a Sales Call", "source": "principles-catalog-review"},
+        {"name": "Cold Call, Warm Notes", "source": "principles-catalog-review"},
+        {"name": "That Was the Buying Signal", "source": "principles-catalog-review"}
       ]
     },
     "compatibility": {
@@ -277,12 +276,12 @@
         {"name": "The ABI Alibi", "source": "expanded-pool-review"},
         {"name": "Polyfill Phil", "source": "expanded-pool-review"},
         {"name": "Legacy Gaga", "source": "expanded-pool-review"},
-        {"name": "Dongle Billionaire", "source": "ten-name-pool-review"},
         {"name": "Feature Detect Dre", "source": "ten-name-pool-review"},
         {"name": "Hot Takes Cold Backports", "source": "ten-name-pool-review"},
-        {"name": "The Old Mac Mack", "source": "ten-name-pool-review"},
         {"name": "Version Nine Lives", "source": "ten-name-pool-review"},
-        {"name": "OS One Size Fits None", "source": "ten-name-pool-review"}
+        {"name": "OS One Size Fits None", "source": "ten-name-pool-review"},
+        {"name": "MC Still Runs on XP", "source": "principles-catalog-review"},
+        {"name": "Broken on Safari Again", "source": "principles-catalog-review"}
       ]
     },
     "compliance": {
@@ -293,10 +292,10 @@
         {"name": "Control Freak Certified", "source": "expanded-pool-review"},
         {"name": "Billion Dollar Binder", "source": "expanded-pool-review"},
         {"name": "The Auditor's Favorite Nephew", "source": "ten-name-pool-review"},
-        {"name": "Disclosure Disco", "source": "ten-name-pool-review"},
         {"name": "Attestation Nation", "source": "ten-name-pool-review"},
-        {"name": "Long Arm of the SLA", "source": "ten-name-pool-review"},
-        {"name": "Paper Trail Palace", "source": "ten-name-pool-review"}
+        {"name": "NIST Before Noon", "source": "principles-catalog-review"},
+        {"name": "Mark It Satisfied Mark", "source": "principles-catalog-review"},
+        {"name": "Quarterly Clarence", "source": "principles-catalog-review"}
       ]
     },
     "connect": {
@@ -304,32 +303,31 @@
         {"name": "DJ Handshake", "source": "independent-library"},
         {"name": "Socket to Me", "source": "expanded-pool-review"},
         {"name": "Cross-Platform Crossfade", "source": "expanded-pool-review"},
-        {"name": "Plug Life", "source": "expanded-pool-review"},
         {"name": "MCP Hammer", "source": "ten-name-pool-review"},
         {"name": "Everybody Tool Now", "source": "ten-name-pool-review"},
         {"name": "Port Authority Posse", "source": "ten-name-pool-review"},
         {"name": "Funkshun Call", "source": "ten-name-pool-review"},
-        {"name": "The Sockettes", "source": "ten-name-pool-review"},
-        {"name": "Protocol Papi", "source": "ten-name-pool-review"}
+        {"name": "Ping Them Pong Them", "source": "principles-catalog-review"},
+        {"name": "Meet Me at the Gateway", "source": "principles-catalog-review"},
+        {"name": "Protocol and Response", "source": "principles-catalog-review"}
       ]
     },
     "contract": {
       "curated": [
-        {"name": "Clause Encounters", "source": "independent-library"},
         {"name": "Sign on the Dotted JSON", "source": "expanded-pool-review"},
         {"name": "Version and Conditions", "source": "expanded-pool-review"},
         {"name": "API Do", "source": "expanded-pool-review"},
-        {"name": "Read the Fine PRint", "source": "expanded-pool-review"},
         {"name": "Pact in the Cadillac", "source": "ten-name-pool-review"},
-        {"name": "Endpoint of No Return", "source": "ten-name-pool-review"},
         {"name": "Precondition Papi", "source": "ten-name-pool-review"},
-        {"name": "Small Print Stylist", "source": "ten-name-pool-review"},
-        {"name": "Promise Kept Pac", "source": "ten-name-pool-review"}
+        {"name": "Two Sides Same Signature", "source": "principles-catalog-review"},
+        {"name": "Read the Fine API Print", "source": "principles-catalog-review"},
+        {"name": "MC Don’t Break the Client", "source": "principles-catalog-review"},
+        {"name": "Provider Promise Pusha", "source": "principles-catalog-review"},
+        {"name": "If the Payload Fits", "source": "principles-catalog-review"}
       ]
     },
     "coverage": {
       "curated": [
-        {"name": "Mock Miller", "source": "reviewed-shortlist"},
         {"name": "Branch Streep", "source": "independent-library"},
         {"name": "MC Forgot Else", "source": "expanded-pool-review"},
         {"name": "Cover Me I’m Testing", "source": "expanded-pool-review"},
@@ -337,10 +335,9 @@
         {"name": "One Branch Short", "source": "expanded-pool-review"},
         {"name": "Blank Spot Biggie", "source": "ten-name-pool-review"},
         {"name": "Coverage on the Cobb", "source": "ten-name-pool-review"},
-        {"name": "All Green Everything", "source": "ten-name-pool-review"}
-      ],
-      "sound": [
-        {"name": "Testlove", "source": "vetted-sound"}
+        {"name": "No Line Left Lonely", "source": "principles-catalog-review"},
+        {"name": "The Last Two Percent", "source": "principles-catalog-review"},
+        {"name": "Uncovered Unicorn", "source": "principles-catalog-review"}
       ]
     },
     "critique": {
@@ -351,10 +348,10 @@
         {"name": "Font Size Matters", "source": "expanded-pool-review"},
         {"name": "Deck the Flaws", "source": "expanded-pool-review"},
         {"name": "The Margin Call", "source": "ten-name-pool-review"},
-        {"name": "Professional Side Eye", "source": "ten-name-pool-review"},
-        {"name": "Critics in the Credits", "source": "ten-name-pool-review"},
-        {"name": "Fit Check Feedback", "source": "ten-name-pool-review"},
-        {"name": "Respectfully Royce", "source": "ten-name-pool-review"}
+        {"name": "Alt Text and the City", "source": "principles-catalog-review"},
+        {"name": "The Contrast Critic", "source": "principles-catalog-review"},
+        {"name": "Baseline Side Eye", "source": "principles-catalog-review"},
+        {"name": "I Have One Note About the Grid", "source": "principles-catalog-review"}
       ]
     },
     "cron": {
@@ -365,26 +362,24 @@
         {"name": "DJ On the Dot", "source": "expanded-pool-review"},
         {"name": "Five Stars No Sleep", "source": "expanded-pool-review"},
         {"name": "Lil Once a Minute", "source": "expanded-pool-review"},
-        {"name": "Clock Lobster", "source": "ten-name-pool-review"},
         {"name": "Once Upon a Crontab", "source": "ten-name-pool-review"},
-        {"name": "Time Slot Machine", "source": "ten-name-pool-review"},
-        {"name": "Quarter Past Blast", "source": "ten-name-pool-review"}
+        {"name": "Calendar on the Ones and Twos", "source": "principles-catalog-review"},
+        {"name": "At Midnight and Again at One", "source": "principles-catalog-review"},
+        {"name": "The Crontab Comeback", "source": "principles-catalog-review"}
       ]
     },
     "dedupe": {
       "curated": [
         {"name": "Copy Bye", "source": "independent-library"},
-        {"name": "Sole Copy Soul Train", "source": "expanded-pool-review"},
         {"name": "Drop the Double Bass", "source": "expanded-pool-review"},
         {"name": "Doublemint Condition", "source": "expanded-pool-review"},
         {"name": "Copycat Callback", "source": "expanded-pool-review"},
         {"name": "No Echo Gecko", "source": "ten-name-pool-review"},
         {"name": "Got Twins Got Problems", "source": "ten-name-pool-review"},
-        {"name": "IDK ID Already Exists", "source": "ten-name-pool-review"},
-        {"name": "Cloned and Canceled", "source": "ten-name-pool-review"}
-      ],
-      "sound": [
-        {"name": "One-DMC", "source": "vetted-sound"}
+        {"name": "Cloned and Canceled", "source": "ten-name-pool-review"},
+        {"name": "Merge My Clones", "source": "principles-catalog-review"},
+        {"name": "One Function, One Mic", "source": "principles-catalog-review"},
+        {"name": "Déjà View: Same Function", "source": "principles-catalog-review"}
       ]
     },
     "define": {
@@ -394,11 +389,11 @@
         {"name": "Term of Endearment", "source": "expanded-pool-review"},
         {"name": "Define and Dandy", "source": "expanded-pool-review"},
         {"name": "Term and Jerry", "source": "ten-name-pool-review"},
-        {"name": "On My Terms", "source": "ten-name-pool-review"},
         {"name": "Def and Order", "source": "ten-name-pool-review"},
-        {"name": "Diction in Dior", "source": "ten-name-pool-review"},
         {"name": "Meaning Before Merch", "source": "ten-name-pool-review"},
-        {"name": "TERM in a Turtleneck", "source": "ten-name-pool-review"}
+        {"name": "Def Jam Docs", "source": "principles-catalog-review"},
+        {"name": "What We Mean by That", "source": "principles-catalog-review"},
+        {"name": "MC Meaning in the Margins", "source": "principles-catalog-review"}
       ]
     },
     "dependabot": {
@@ -406,15 +401,13 @@
         {"name": "Semver's Witness", "source": "independent-library"},
         {"name": "Go Modest Mouse", "source": "expanded-pool-review"},
         {"name": "Tidy Bumpkins", "source": "expanded-pool-review"},
-        {"name": "The Bump and Merge", "source": "expanded-pool-review"},
         {"name": "Dependapop", "source": "ten-name-pool-review"},
-        {"name": "Upgrade Uptown", "source": "ten-name-pool-review"},
         {"name": "CVE in a Cardigan", "source": "ten-name-pool-review"},
-        {"name": "The Go Version Excursion", "source": "ten-name-pool-review"},
-        {"name": "Curator of Careful Bumps", "source": "ten-name-pool-review"}
-      ],
-      "sound": [
-        {"name": "T-Pin", "source": "vetted-sound"}
+        {"name": "Curator of Careful Bumps", "source": "ten-name-pool-review"},
+        {"name": "Robot with Repo Access", "source": "principles-catalog-review"},
+        {"name": "No Pin No PR", "source": "principles-catalog-review"},
+        {"name": "Hold the Major Moe", "source": "principles-catalog-review"},
+        {"name": "go.mod Got Mail", "source": "principles-catalog-review"}
       ]
     },
     "deploy": {
@@ -427,22 +420,22 @@
         {"name": "Deploy Freeze Fleece", "source": "expanded-pool-review"},
         {"name": "Rollback Mountain", "source": "ten-name-pool-review"},
         {"name": "Straight Outta Skaffold", "source": "ten-name-pool-review"},
-        {"name": "Always Be Deploying", "source": "ten-name-pool-review"},
-        {"name": "Go Live Levi", "source": "ten-name-pool-review"}
+        {"name": "Go Live Levi", "source": "ten-name-pool-review"},
+        {"name": "MC Blue Green", "source": "principles-catalog-review"}
       ]
     },
     "describe": {
       "curated": [
-        {"name": "Cue-Tip", "source": "reviewed-shortlist"},
-        {"name": "Cue-Tang Clan", "source": "reviewed-shortlist"},
         {"name": "Caption Obvious", "source": "independent-library"},
         {"name": "Describe the Drip", "source": "expanded-pool-review"},
         {"name": "Alt Text to the Future", "source": "expanded-pool-review"},
         {"name": "Captions Courageous", "source": "expanded-pool-review"},
         {"name": "Alt and Pepa", "source": "ten-name-pool-review"},
         {"name": "Photo Finish in Words", "source": "ten-name-pool-review"},
-        {"name": "See Also Seymour", "source": "ten-name-pool-review"},
-        {"name": "Description Subscription", "source": "ten-name-pool-review"}
+        {"name": "Alt Text All Stars", "source": "principles-catalog-review"},
+        {"name": "A Thousand Words, Hold the 990", "source": "principles-catalog-review"},
+        {"name": "The Alt Text Whisperer", "source": "principles-catalog-review"},
+        {"name": "Say What’s in the JPEG", "source": "principles-catalog-review"}
       ]
     },
     "diagnose": {
@@ -452,11 +445,11 @@
         {"name": "CI Scene Investigator", "source": "expanded-pool-review"},
         {"name": "Red Build Redemption", "source": "expanded-pool-review"},
         {"name": "Rerun the Suspects", "source": "expanded-pool-review"},
-        {"name": "Root Cause of My Rhymes", "source": "expanded-pool-review"},
         {"name": "CI Hard", "source": "ten-name-pool-review"},
         {"name": "Stack Trace Stethoscope", "source": "ten-name-pool-review"},
         {"name": "Hit the Logs Not the Gym", "source": "ten-name-pool-review"},
-        {"name": "False Lead Felix", "source": "ten-name-pool-review"}
+        {"name": "Only Fails at Night", "source": "principles-catalog-review"},
+        {"name": "Every Stacktrace Has a Story", "source": "principles-catalog-review"}
       ]
     },
     "diff": {
@@ -467,9 +460,9 @@
         {"name": "LL Cool Hunk", "source": "expanded-pool-review"},
         {"name": "Diff of Duty", "source": "expanded-pool-review"},
         {"name": "Hunk Tape", "source": "ten-name-pool-review"},
-        {"name": "The Unified Menace", "source": "ten-name-pool-review"},
         {"name": "Commit Haircut", "source": "ten-name-pool-review"},
-        {"name": "Addy Subtracty", "source": "ten-name-pool-review"}
+        {"name": "Missed a Spot Scott", "source": "principles-catalog-review"},
+        {"name": "Side by Side Syd", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "Diff Leopard", "source": "vetted-sound"}
@@ -480,18 +473,17 @@
         {"name": "TL;Double Take", "source": "reviewed-shortlist"},
         {"name": "TLDR Never Sleeps", "source": "reviewed-shortlist"},
         {"name": "Sum 41 Tabs", "source": "independent-library"},
-        {"name": "Summary Judgement", "source": "expanded-pool-review"},
         {"name": "Spare Me the Scroll", "source": "expanded-pool-review"},
-        {"name": "Skim Milk Mike", "source": "expanded-pool-review"},
-        {"name": "Digestif Dave", "source": "ten-name-pool-review"},
-        {"name": "Chew the News", "source": "ten-name-pool-review"},
-        {"name": "Nut Grafs and Nikes", "source": "ten-name-pool-review"},
-        {"name": "Scope of the Scoop", "source": "ten-name-pool-review"}
+        {"name": "Read All About the Issues", "source": "principles-catalog-review"},
+        {"name": "Last Week in Labels", "source": "principles-catalog-review"},
+        {"name": "Three Tickets and a Takeaway", "source": "principles-catalog-review"},
+        {"name": "What Closed Wednesday", "source": "principles-catalog-review"},
+        {"name": "Previously on Issue Tracker", "source": "principles-catalog-review"},
+        {"name": "Closed Ticket Roll Call", "source": "principles-catalog-review"}
       ]
     },
     "direct": {
       "curated": [
-        {"name": "Busta Shots", "source": "reviewed-shortlist"},
         {"name": "99 B Roll Problems", "source": "reviewed-shortlist"},
         {"name": "The Real Slim Shot List", "source": "reviewed-shortlist"},
         {"name": "Shot Clock Kubrick", "source": "independent-library"},
@@ -500,12 +492,12 @@
         {"name": "Roll Camera Rollie", "source": "expanded-pool-review"},
         {"name": "Slate Before Date", "source": "ten-name-pool-review"},
         {"name": "Dolly Track Dom", "source": "ten-name-pool-review"},
-        {"name": "Call Me Camera One", "source": "ten-name-pool-review"}
+        {"name": "Producer's Favorite Problem", "source": "principles-catalog-review"},
+        {"name": "No More Takes", "source": "principles-catalog-review"}
       ]
     },
     "dispatch": {
       "curated": [
-        {"name": "Router Vandross", "source": "independent-library"},
         {"name": "Central Casting Casey", "source": "expanded-pool-review"},
         {"name": "Divvy Pop", "source": "expanded-pool-review"},
         {"name": "Assign of the Times", "source": "expanded-pool-review"},
@@ -513,36 +505,37 @@
         {"name": "Round Robin Reeboks", "source": "ten-name-pool-review"},
         {"name": "Fanout Fabio", "source": "ten-name-pool-review"},
         {"name": "The Split Decision", "source": "ten-name-pool-review"},
-        {"name": "Event Bus Gus", "source": "ten-name-pool-review"},
-        {"name": "The Delegatin’ Debutantes", "source": "ten-name-pool-review"}
+        {"name": "The Delegatin’ Debutantes", "source": "ten-name-pool-review"},
+        {"name": "Work Split, No Double Dip", "source": "principles-catalog-review"},
+        {"name": "Wake the Worker Walt", "source": "principles-catalog-review"}
       ]
     },
     "dock": {
       "curated": [
         {"name": "Ice Queue", "source": "reviewed-shortlist"},
-        {"name": "Docktor Dre", "source": "independent-library"},
         {"name": "Roomba Service", "source": "independent-library"},
         {"name": "Chore to the Floor", "source": "expanded-pool-review"},
-        {"name": "Queue the Roomba", "source": "expanded-pool-review"},
         {"name": "Remote Control Freak", "source": "ten-name-pool-review"},
         {"name": "Chore-Ographer", "source": "ten-name-pool-review"},
         {"name": "Switch Please", "source": "ten-name-pool-review"},
-        {"name": "Acknowledgment Day", "source": "ten-name-pool-review"},
-        {"name": "Chief Chore Officer", "source": "ten-name-pool-review"}
+        {"name": "Did the Dishwasher Get the Memo", "source": "principles-catalog-review"},
+        {"name": "Turn Down for Watt", "source": "principles-catalog-review"},
+        {"name": "Plug It Like It’s Hot", "source": "principles-catalog-review"},
+        {"name": "Verified by the Vacuum", "source": "principles-catalog-review"}
       ]
     },
     "document": {
       "curated": [
         {"name": "Docs Holiday", "source": "independent-library"},
         {"name": "How-To Malone", "source": "independent-library"},
-        {"name": "Docs or It Never Happened", "source": "expanded-pool-review"},
         {"name": "Zero to Hello World", "source": "expanded-pool-review"},
         {"name": "Grandmaster Manual", "source": "expanded-pool-review"},
         {"name": "Readme and Weep", "source": "ten-name-pool-review"},
         {"name": "Markdown Twain", "source": "ten-name-pool-review"},
         {"name": "Sir Run Book", "source": "ten-name-pool-review"},
         {"name": "Mark Up the Manual", "source": "ten-name-pool-review"},
-        {"name": "FAQ Fit Check", "source": "ten-name-pool-review"}
+        {"name": "Actual command Alan", "source": "principles-catalog-review"},
+        {"name": "Examples or Else", "source": "principles-catalog-review"}
       ]
     },
     "draft": {
@@ -552,25 +545,25 @@
         {"name": "Rough Draft Riders", "source": "expanded-pool-review"},
         {"name": "Write Club", "source": "expanded-pool-review"},
         {"name": "Outliner Notes", "source": "expanded-pool-review"},
-        {"name": "Blank Page Rage", "source": "expanded-pool-review"},
         {"name": "Zero Draft Thirty", "source": "ten-name-pool-review"},
         {"name": "Rough Around the Edits", "source": "ten-name-pool-review"},
         {"name": "The First Passengers", "source": "ten-name-pool-review"},
-        {"name": "Two Draft Minimum", "source": "ten-name-pool-review"}
+        {"name": "MC Working Title", "source": "principles-catalog-review"},
+        {"name": "Scratch Pad Papi", "source": "principles-catalog-review"}
       ]
     },
     "drift": {
       "curated": [
-        {"name": "Brandmaster Flash", "source": "reviewed-shortlist"},
         {"name": "Off-Brandito", "source": "independent-library"},
         {"name": "Why Is Prod Purple", "source": "expanded-pool-review"},
-        {"name": "Brand Driftwood", "source": "expanded-pool-review"},
         {"name": "Swatch Me Drift", "source": "expanded-pool-review"},
         {"name": "Skate Off Spec", "source": "expanded-pool-review"},
         {"name": "Brand Theft Auto", "source": "ten-name-pool-review"},
         {"name": "The Swatchdog", "source": "ten-name-pool-review"},
-        {"name": "Drip and Drift", "source": "ten-name-pool-review"},
-        {"name": "Deviation Nation", "source": "ten-name-pool-review"}
+        {"name": "Tokyo Drift Detector", "source": "principles-catalog-review"},
+        {"name": "MC Difference Since Tuesday", "source": "principles-catalog-review"},
+        {"name": "The Style Guide Saw That", "source": "principles-catalog-review"},
+        {"name": "Spec Check the Fit", "source": "principles-catalog-review"}
       ]
     },
     "evaluate": {
@@ -582,9 +575,9 @@
         {"name": "Who Put Vibes in the Rubric", "source": "expanded-pool-review"},
         {"name": "Metric Lamar", "source": "expanded-pool-review"},
         {"name": "Score and Tell", "source": "ten-name-pool-review"},
-        {"name": "Compare and Despair", "source": "ten-name-pool-review"},
-        {"name": "No Scope Score", "source": "ten-name-pool-review"},
-        {"name": "The Vibe Verifier", "source": "ten-name-pool-review"}
+        {"name": "MC Prompt Audition", "source": "principles-catalog-review"},
+        {"name": "Call My Tool Maybe", "source": "principles-catalog-review"},
+        {"name": "Tool Call Talent Show", "source": "principles-catalog-review"}
       ]
     },
     "experiment": {
@@ -593,40 +586,40 @@
         {"name": "MC Peaked Too Soon", "source": "expanded-pool-review"},
         {"name": "The Bias Bouncer", "source": "expanded-pool-review"},
         {"name": "P-Value Puffer", "source": "expanded-pool-review"},
-        {"name": "Double Blind Denim", "source": "ten-name-pool-review"},
         {"name": "Placebo Player", "source": "ten-name-pool-review"},
         {"name": "Null Hypothesis Noel", "source": "ten-name-pool-review"},
-        {"name": "Significance Stax", "source": "ten-name-pool-review"},
-        {"name": "Married to the Method", "source": "ten-name-pool-review"},
-        {"name": "A/B in Allbirds", "source": "ten-name-pool-review"}
+        {"name": "Control Group in Crocs", "source": "principles-catalog-review"},
+        {"name": "Show Me the Confidence Interval", "source": "principles-catalog-review"},
+        {"name": "The Winner Needs a Bigger Sample", "source": "principles-catalog-review"},
+        {"name": "Two Groups, One Decision", "source": "principles-catalog-review"}
       ]
     },
     "factcheck": {
       "curated": [
-        {"name": "True Chainz", "source": "independent-library"},
         {"name": "Fact Chance", "source": "expanded-pool-review"},
         {"name": "Receipt and Repeat", "source": "expanded-pool-review"},
         {"name": "Verify the Vibe", "source": "expanded-pool-review"},
         {"name": "Source of Course", "source": "expanded-pool-review"},
-        {"name": "Claim Over Flame", "source": "ten-name-pool-review"},
         {"name": "Misquoted Mase", "source": "ten-name-pool-review"},
-        {"name": "Fact in a Flak Jacket", "source": "ten-name-pool-review"},
         {"name": "Don't Trust the Screenshot", "source": "ten-name-pool-review"},
-        {"name": "The Overclaim Bouncer", "source": "ten-name-pool-review"}
+        {"name": "The Overclaim Bouncer", "source": "ten-name-pool-review"},
+        {"name": "Lil Source Please", "source": "principles-catalog-review"},
+        {"name": "Wrong Date Drake", "source": "principles-catalog-review"},
+        {"name": "Receipts out of Context", "source": "principles-catalog-review"}
       ]
     },
     "flag": {
       "curated": [
         {"name": "Grandmaster Dash", "source": "reviewed-shortlist"},
         {"name": "Dash Gordon", "source": "independent-library"},
-        {"name": "Count Dash", "source": "independent-library-full-review"},
         {"name": "Bool Around and Find Out", "source": "expanded-pool-review"},
-        {"name": "Default Mode Network", "source": "expanded-pool-review"},
         {"name": "Getopt or Get Out", "source": "ten-name-pool-review"},
         {"name": "Disco Default", "source": "ten-name-pool-review"},
         {"name": "No Two Ways About Help", "source": "ten-name-pool-review"},
-        {"name": "Consistent Direction", "source": "ten-name-pool-review"},
-        {"name": "Long Flag Floyd", "source": "ten-name-pool-review"}
+        {"name": "Same Flags Same Rules", "source": "principles-catalog-review"},
+        {"name": "Option A, Option A Again", "source": "principles-catalog-review"},
+        {"name": "Help Text Has a Dress Code", "source": "principles-catalog-review"},
+        {"name": "Default Settings in Matching Tracksuits", "source": "principles-catalog-review"}
       ]
     },
     "flake": {
@@ -640,7 +633,7 @@
         {"name": "Heisenbug Slim", "source": "expanded-pool-review"},
         {"name": "Green on the Remix", "source": "expanded-pool-review"},
         {"name": "Failin’ Dion", "source": "ten-name-pool-review"},
-        {"name": "The Red Hot Chili Passes", "source": "ten-name-pool-review"}
+        {"name": "MC Fails on Tuesdays", "source": "principles-catalog-review"}
       ]
     },
     "followup": {
@@ -652,9 +645,9 @@
         {"name": "Nudge Next Tuesday", "source": "expanded-pool-review"},
         {"name": "In Case It Got Buried", "source": "ten-name-pool-review"},
         {"name": "Sir Bump This", "source": "ten-name-pool-review"},
-        {"name": "As Promised Apollo", "source": "ten-name-pool-review"},
         {"name": "Nudge Against the Machine", "source": "ten-name-pool-review"},
-        {"name": "Return of the Ask", "source": "ten-name-pool-review"}
+        {"name": "Been a Week Walt", "source": "principles-catalog-review"},
+        {"name": "No Update Is an Update", "source": "principles-catalog-review"}
       ]
     },
     "forecast": {
@@ -668,7 +661,7 @@
         {"name": "Monte Carlo in Moncler", "source": "ten-name-pool-review"},
         {"name": "Sir Subject to Change", "source": "ten-name-pool-review"},
         {"name": "Forecast with Footnotes", "source": "ten-name-pool-review"},
-        {"name": "Sales Against the Odds", "source": "ten-name-pool-review"}
+        {"name": "Magic Eight Forecast", "source": "principles-catalog-review"}
       ]
     },
     "ground": {
@@ -679,10 +672,10 @@
         {"name": "No Source No Sauce", "source": "expanded-pool-review"},
         {"name": "Ground Control to Major Prompt", "source": "expanded-pool-review"},
         {"name": "Vibes with a Citation", "source": "expanded-pool-review"},
-        {"name": "Canon Cannon", "source": "ten-name-pool-review"},
         {"name": "Context Crate Digger", "source": "ten-name-pool-review"},
-        {"name": "Footnote Footwork", "source": "ten-name-pool-review"},
-        {"name": "Citation Chain Smoke", "source": "ten-name-pool-review"}
+        {"name": "Citation Chain Smoke", "source": "ten-name-pool-review"},
+        {"name": "MC Receipts Attached", "source": "principles-catalog-review"},
+        {"name": "Ask the Corpus", "source": "principles-catalog-review"}
       ]
     },
     "guard": {
@@ -693,10 +686,10 @@
         {"name": "Assert Before Dessert", "source": "expanded-pool-review"},
         {"name": "Checked at the Door", "source": "expanded-pool-review"},
         {"name": "Who Approved You", "source": "expanded-pool-review"},
-        {"name": "If Then Again", "source": "ten-name-pool-review"},
-        {"name": "Mister Early Return", "source": "ten-name-pool-review"},
         {"name": "Tripwire in Timbs", "source": "ten-name-pool-review"},
-        {"name": "Hard Hat Hype Man", "source": "ten-name-pool-review"}
+        {"name": "The Invariant Intern", "source": "principles-catalog-review"},
+        {"name": "No Token No Turnstile", "source": "principles-catalog-review"},
+        {"name": "No Overrides Oliver", "source": "principles-catalog-review"}
       ]
     },
     "handoff": {
@@ -705,12 +698,12 @@
         {"name": "Shift Happens", "source": "cue-expansion-review"},
         {"name": "Pass the Baton Rouge", "source": "expanded-pool-review"},
         {"name": "Tag You're IT", "source": "expanded-pool-review"},
-        {"name": "Last Known Goodfella", "source": "expanded-pool-review"},
         {"name": "Relay Charles", "source": "ten-name-pool-review"},
         {"name": "Shift Lizzy", "source": "ten-name-pool-review"},
         {"name": "Pagers Without Borders", "source": "ten-name-pool-review"},
         {"name": "Drop It Like It's On Call", "source": "ten-name-pool-review"},
-        {"name": "Baton John", "source": "ten-name-pool-review"}
+        {"name": "Your Pager Now", "source": "principles-catalog-review"},
+        {"name": "Two Shifts One Sticky Note", "source": "principles-catalog-review"}
       ]
     },
     "headline": {
@@ -719,12 +712,12 @@
         {"name": "Lede with the Good Stuff", "source": "expanded-pool-review"},
         {"name": "Cut to the Click", "source": "expanded-pool-review"},
         {"name": "Click Jagger", "source": "expanded-pool-review"},
-        {"name": "Bro Wrote a Thesis", "source": "ten-name-pool-review"},
-        {"name": "Punchline Preface", "source": "ten-name-pool-review"},
         {"name": "No Colon Noel", "source": "ten-name-pool-review"},
-        {"name": "Front Page Fleece", "source": "ten-name-pool-review"},
         {"name": "Above the Fold Fred", "source": "ten-name-pool-review"},
-        {"name": "Headline Hemingway", "source": "ten-name-pool-review"}
+        {"name": "Headline Hemingway", "source": "ten-name-pool-review"},
+        {"name": "Sir Verb First", "source": "principles-catalog-review"},
+        {"name": "Hook Work Hank", "source": "principles-catalog-review"},
+        {"name": "Call to Action Jackson", "source": "principles-catalog-review"}
       ]
     },
     "inbox": {
@@ -736,9 +729,9 @@
         {"name": "Out of Office O.G.", "source": "expanded-pool-review"},
         {"name": "Reply All Rick", "source": "expanded-pool-review"},
         {"name": "Sir As Per My Last Email", "source": "ten-name-pool-review"},
-        {"name": "Unsend in Etnies", "source": "ten-name-pool-review"},
         {"name": "Remove Me from the Thread", "source": "ten-name-pool-review"},
-        {"name": "Sir For Your Awareness", "source": "ten-name-pool-review"}
+        {"name": "Seven Hundred Unreads", "source": "principles-catalog-review"},
+        {"name": "Email Bouncer", "source": "principles-catalog-review"}
       ]
     },
     "incident": {
@@ -748,30 +741,29 @@
         {"name": "Code Red Carpet", "source": "expanded-pool-review"},
         {"name": "Wake Me if It's Worse", "source": "expanded-pool-review"},
         {"name": "Postmortem in Prada", "source": "expanded-pool-review"},
-        {"name": "Started at 3:03", "source": "ten-name-pool-review"},
-        {"name": "Defcon Dapper", "source": "ten-name-pool-review"},
         {"name": "Everything's Down Dave", "source": "ten-name-pool-review"},
         {"name": "Five Whys Fabio", "source": "ten-name-pool-review"},
-        {"name": "The Blame Game Is Cancelled", "source": "ten-name-pool-review"}
+        {"name": "The Blame Game Is Cancelled", "source": "ten-name-pool-review"},
+        {"name": "Bridge Is Open Bruce", "source": "principles-catalog-review"},
+        {"name": "Root Cause Ruckus", "source": "principles-catalog-review"}
       ]
     },
     "inventory": {
       "curated": [
-        {"name": "Stockula", "source": "independent-library"},
         {"name": "Model Citizen", "source": "expanded-pool-review"},
         {"name": "Checkpoint on the Catwalk", "source": "expanded-pool-review"},
-        {"name": "Stock Keeping Kendrick", "source": "expanded-pool-review"},
-        {"name": "Never Stockless Noah", "source": "ten-name-pool-review"},
-        {"name": "Barcoded Baller", "source": "ten-name-pool-review"},
-        {"name": "Forty in the Back", "source": "ten-name-pool-review"},
-        {"name": "Serial Number Supreme", "source": "ten-name-pool-review"},
         {"name": "Version of the Season", "source": "ten-name-pool-review"},
-        {"name": "Model Stock Exchange", "source": "ten-name-pool-review"}
+        {"name": "Model Stock Exchange", "source": "ten-name-pool-review"},
+        {"name": "Model Cards on the Table", "source": "principles-catalog-review"},
+        {"name": "Roll Call of Weights", "source": "principles-catalog-review"},
+        {"name": "Checkpoint on Backorder", "source": "principles-catalog-review"},
+        {"name": "Models on the Milk Carton", "source": "principles-catalog-review"},
+        {"name": "Old Weights New Date", "source": "principles-catalog-review"},
+        {"name": "The Model Census Bureau", "source": "principles-catalog-review"}
       ]
     },
     "license": {
       "curated": [
-        {"name": "Clause Cassidy", "source": "independent-library"},
         {"name": "Copy Righteous", "source": "independent-library"},
         {"name": "GNU With Attitude", "source": "expanded-pool-review"},
         {"name": "Credits Due Crüe", "source": "expanded-pool-review"},
@@ -780,7 +772,8 @@
         {"name": "Fork with a Lawyer", "source": "ten-name-pool-review"},
         {"name": "No Warranty Wayne", "source": "ten-name-pool-review"},
         {"name": "GPL Grillz", "source": "ten-name-pool-review"},
-        {"name": "Forked in Formalwear", "source": "ten-name-pool-review"}
+        {"name": "MC Copyleft", "source": "principles-catalog-review"},
+        {"name": "AGPL Afterparty", "source": "principles-catalog-review"}
       ]
     },
     "lint": {
@@ -788,12 +781,12 @@
         {"name": "Lint Bizkit", "source": "built-in"},
         {"name": "LL Cool Lint", "source": "built-in"},
         {"name": "Linty Cent", "source": "built-in"},
-        {"name": "The Fresh Prints of CI", "source": "built-in"},
         {"name": "The Static Cling", "source": "independent-library"},
         {"name": "Crumbs in the Commit", "source": "expanded-pool-review"},
         {"name": "Lint Me Outside", "source": "expanded-pool-review"},
         {"name": "No Semicolons Sonny", "source": "ten-name-pool-review"},
-        {"name": "Whitespace in White Nikes", "source": "ten-name-pool-review"}
+        {"name": "MC Warning as Error", "source": "principles-catalog-review"},
+        {"name": "Lint Trap Larry", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "Lint Eastwood", "source": "vetted-sound"}
@@ -809,7 +802,7 @@
         {"name": "Study Snitch", "source": "ten-name-pool-review"},
         {"name": "Randomized Control Freak", "source": "ten-name-pool-review"},
         {"name": "Journal Jacket", "source": "ten-name-pool-review"},
-        {"name": "Have I Got Reviews for You", "source": "ten-name-pool-review"}
+        {"name": "Sir What Was the Sample", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "Methods Man", "source": "vetted-sound"}
@@ -819,14 +812,14 @@
       "curated": [
         {"name": "Lockfile and Key", "source": "independent-library"},
         {"name": "Pinned Floyd", "source": "independent-library"},
-        {"name": "Tree Rex", "source": "independent-library-full-review"},
         {"name": "Lockfile Stock and Barrel", "source": "expanded-pool-review"},
-        {"name": "Pin Pal", "source": "expanded-pool-review"},
         {"name": "Hash Chainz", "source": "expanded-pool-review"},
         {"name": "Yarn Baron", "source": "expanded-pool-review"},
         {"name": "Install With the Receipt", "source": "expanded-pool-review"},
-        {"name": "Bump Me Maybe", "source": "ten-name-pool-review"},
-        {"name": "No Version Roulette", "source": "ten-name-pool-review"}
+        {"name": "No Version Roulette", "source": "ten-name-pool-review"},
+        {"name": "One True Dependency Tree", "source": "principles-catalog-review"},
+        {"name": "No Mystery Installs", "source": "principles-catalog-review"},
+        {"name": "Does This Hash Match", "source": "principles-catalog-review"}
       ]
     },
     "logs": {
@@ -840,7 +833,7 @@
         {"name": "DJ Tailspin", "source": "expanded-pool-review"},
         {"name": "Grep Step", "source": "ten-name-pool-review"},
         {"name": "Loggy Stardust", "source": "ten-name-pool-review"},
-        {"name": "System of a Downtime", "source": "ten-name-pool-review"}
+        {"name": "JSON and the Argonauts", "source": "principles-catalog-review"}
       ]
     },
     "map": {
@@ -850,13 +843,11 @@
         {"name": "The Breadcrumb Bandit", "source": "expanded-pool-review"},
         {"name": "Path Finder General", "source": "expanded-pool-review"},
         {"name": "MC You Are Here", "source": "ten-name-pool-review"},
-        {"name": "Mercator Mercenary", "source": "ten-name-pool-review"},
         {"name": "Nodes and Roads", "source": "ten-name-pool-review"},
         {"name": "Root 66", "source": "ten-name-pool-review"},
-        {"name": "Map of the Backstreet Repos", "source": "ten-name-pool-review"}
-      ],
-      "sound": [
-        {"name": "Maplemore", "source": "vetted-sound"}
+        {"name": "Map of the Backstreet Repos", "source": "ten-name-pool-review"},
+        {"name": "Lil Follow the Tree", "source": "principles-catalog-review"},
+        {"name": "Hops to the Root", "source": "principles-catalog-review"}
       ]
     },
     "metrics": {
@@ -868,9 +859,9 @@
         {"name": "Buckets on Buckets", "source": "expanded-pool-review"},
         {"name": "Cardinality Carlton", "source": "ten-name-pool-review"},
         {"name": "Graph Daddy", "source": "ten-name-pool-review"},
-        {"name": "Bent Axis Alex", "source": "ten-name-pool-review"},
-        {"name": "Vanity Metric Vito", "source": "ten-name-pool-review"},
-        {"name": "Histogram Hov", "source": "ten-name-pool-review"}
+        {"name": "Histogram Hov", "source": "ten-name-pool-review"},
+        {"name": "MC Why Is It Flat", "source": "principles-catalog-review"},
+        {"name": "Those Look Like Units", "source": "principles-catalog-review"}
       ]
     },
     "migrate": {
@@ -882,9 +873,9 @@
         {"name": "Boyz II V2", "source": "expanded-pool-review"},
         {"name": "The Great EscAPI", "source": "expanded-pool-review"},
         {"name": "Cutover in the Clutch", "source": "expanded-pool-review"},
-        {"name": "Movin' on Upstream", "source": "ten-name-pool-review"},
         {"name": "Roll Forward Rollins", "source": "ten-name-pool-review"},
-        {"name": "Data by U-Haul", "source": "ten-name-pool-review"}
+        {"name": "Data by U-Haul", "source": "ten-name-pool-review"},
+        {"name": "Schema Now or Never", "source": "principles-catalog-review"}
       ]
     },
     "modernize": {
@@ -894,13 +885,11 @@
         {"name": "Legacy Lemon Law", "source": "expanded-pool-review"},
         {"name": "Dependency's Child", "source": "expanded-pool-review"},
         {"name": "The Great Unvendor", "source": "expanded-pool-review"},
-        {"name": "Framework Fashion Week", "source": "ten-name-pool-review"},
-        {"name": "Old Stack, New Trainers", "source": "ten-name-pool-review"},
         {"name": "No Rewrite Needed Neil", "source": "ten-name-pool-review"},
-        {"name": "The LTS Comeback", "source": "ten-name-pool-review"}
-      ],
-      "sound": [
-        {"name": "New-Tang Clan", "source": "vetted-sound"}
+        {"name": "The LTS Comeback", "source": "ten-name-pool-review"},
+        {"name": "Dusty Framework Detox", "source": "principles-catalog-review"},
+        {"name": "Wave Goodbye to Webpack", "source": "principles-catalog-review"},
+        {"name": "Retire the Mainframe", "source": "principles-catalog-review"}
       ]
     },
     "monitor": {
@@ -912,9 +901,9 @@
         {"name": "p99 on a Plane", "source": "ten-name-pool-review"},
         {"name": "The Night Shift Knight", "source": "ten-name-pool-review"},
         {"name": "Stethoscope in the Server", "source": "ten-name-pool-review"},
-        {"name": "Pulse Check Pusher", "source": "ten-name-pool-review"},
         {"name": "Alert Fatigue Fleece", "source": "ten-name-pool-review"},
-        {"name": "Eyes on the Graph", "source": "ten-name-pool-review"}
+        {"name": "Watchdog Waltz", "source": "principles-catalog-review"},
+        {"name": "Here Comes the Spike", "source": "principles-catalog-review"}
       ]
     },
     "network": {
@@ -925,11 +914,12 @@
         {"name": "VLAN Vuitton", "source": "expanded-pool-review"},
         {"name": "Timeout on the Turnpike", "source": "expanded-pool-review"},
         {"name": "NAT King Cole", "source": "ten-name-pool-review"},
-        {"name": "Packet Loss Polo", "source": "ten-name-pool-review"}
+        {"name": "Packet Loss Polo", "source": "ten-name-pool-review"},
+        {"name": "Link Flap Flav", "source": "principles-catalog-review"},
+        {"name": "Traceroute Trey", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "Grandmaster Flap", "source": "vetted-sound"},
-        {"name": "Rick Loss", "source": "vetted-sound"},
         {"name": "LAN Morrison", "source": "vetted-sound"}
       ]
     },
@@ -938,13 +928,13 @@
         {"name": "Facilities in Wonderland", "source": "independent-library"},
         {"name": "Biggie Small Parcels", "source": "expanded-pool-review"},
         {"name": "The Facilities Fugee", "source": "expanded-pool-review"},
-        {"name": "Desk Jockey Chan", "source": "expanded-pool-review"},
         {"name": "Sprinter by the Printer", "source": "ten-name-pool-review"},
         {"name": "CEO of Ergonomics", "source": "ten-name-pool-review"},
-        {"name": "Lil Standing Desk", "source": "ten-name-pool-review"},
-        {"name": "Snack Drawer Slick", "source": "ten-name-pool-review"},
         {"name": "Mailroom in Margiela", "source": "ten-name-pool-review"},
-        {"name": "Printer Jamiroquai", "source": "ten-name-pool-review"}
+        {"name": "Printer Jamiroquai", "source": "ten-name-pool-review"},
+        {"name": "No Zoom Room Zion", "source": "principles-catalog-review"},
+        {"name": "Got Any Whiteboard Markers", "source": "principles-catalog-review"},
+        {"name": "No Chairs No Meeting", "source": "principles-catalog-review"}
       ]
     },
     "onboard": {
@@ -952,19 +942,18 @@
         {"name": "Hello World Tour", "source": "independent-library"},
         {"name": "Doc Tour Detour", "source": "expanded-pool-review"},
         {"name": "Sir Step Two Is Missing", "source": "expanded-pool-review"},
-        {"name": "Step One Wonder", "source": "expanded-pool-review"},
         {"name": "Guided Tour de Force", "source": "expanded-pool-review"},
         {"name": "Your First Build Failed", "source": "ten-name-pool-review"},
         {"name": "Welcome to My Repo", "source": "ten-name-pool-review"},
-        {"name": "Two Sprints Till Root", "source": "ten-name-pool-review"},
         {"name": "Cloney Mitchell", "source": "ten-name-pool-review"},
-        {"name": "No README No Cry", "source": "ten-name-pool-review"}
+        {"name": "No README No Cry", "source": "ten-name-pool-review"},
+        {"name": "Clone and Coffee", "source": "principles-catalog-review"},
+        {"name": "First Commit Cam", "source": "principles-catalog-review"}
       ]
     },
     "optimize": {
       "curated": [
         {"name": "Streamline Dion", "source": "independent-library"},
-        {"name": "Cycles Per Flex", "source": "expanded-pool-review"},
         {"name": "Big O in Balenciaga", "source": "expanded-pool-review"},
         {"name": "Cache Before Cash", "source": "expanded-pool-review"},
         {"name": "First Do No Regress", "source": "ten-name-pool-review"},
@@ -972,7 +961,8 @@
         {"name": "Throughput Thrift", "source": "ten-name-pool-review"},
         {"name": "No More N Plus One", "source": "ten-name-pool-review"},
         {"name": "Zero Copy Zo", "source": "ten-name-pool-review"},
-        {"name": "The Bottleneck Breaker", "source": "ten-name-pool-review"}
+        {"name": "Stop Doing That Twice", "source": "principles-catalog-review"},
+        {"name": "MC Fewer Allocations", "source": "principles-catalog-review"}
       ]
     },
     "pack": {
@@ -984,8 +974,8 @@
         {"name": "Zipney Spears", "source": "ten-name-pool-review"},
         {"name": "Gzip It Real Good", "source": "ten-name-pool-review"},
         {"name": "Bundle of Joy Division", "source": "ten-name-pool-review"},
-        {"name": "The Last of the Unzipped", "source": "ten-name-pool-review"},
-        {"name": "Run-Length DMC", "source": "ten-name-pool-review"}
+        {"name": "Run-Length DMC", "source": "ten-name-pool-review"},
+        {"name": "Extra Baggage Gzip", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "2Pack", "source": "vetted-sound"}
@@ -993,15 +983,15 @@
     },
     "parallelize": {
       "curated": [
-        {"name": "Rick Race", "source": "reviewed-shortlist"},
-        {"name": "Simul Taylor", "source": "independent-library"},
         {"name": "Async-A$AP", "source": "user-supplied-reviewed"},
         {"name": "Chairman of the Thread", "source": "expanded-pool-review"},
         {"name": "Concurrent Affair", "source": "expanded-pool-review"},
         {"name": "Threads With Benefits", "source": "expanded-pool-review"},
         {"name": "Sir Shards a Lot", "source": "ten-name-pool-review"},
         {"name": "Work Steal Willie", "source": "ten-name-pool-review"},
-        {"name": "Young Fan Out", "source": "ten-name-pool-review"}
+        {"name": "Young Fan Out", "source": "ten-name-pool-review"},
+        {"name": "Test Suite Tag Team", "source": "principles-catalog-review"},
+        {"name": "Fork Join Frankie", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "Shardi B", "source": "vetted-sound"}
@@ -1010,14 +1000,14 @@
     "patch": {
       "curated": [
         {"name": "2Patch", "source": "built-in"},
-        {"name": "Patch the Ripper", "source": "built-in"},
-        {"name": "Patch Adams Family", "source": "independent-library"},
         {"name": "Stitch in Time Slim", "source": "expanded-pool-review"},
-        {"name": "Duct Tape in Dunks", "source": "expanded-pool-review"},
-        {"name": "The Band Aid Billionaire", "source": "ten-name-pool-review"},
-        {"name": "No Repro No Patch", "source": "ten-name-pool-review"},
-        {"name": "One Line Wonder", "source": "ten-name-pool-review"},
-        {"name": "The Drop-In Doctor", "source": "ten-name-pool-review"}
+        {"name": "The Drop-In Doctor", "source": "ten-name-pool-review"},
+        {"name": "Backport Big Boi", "source": "principles-catalog-review"},
+        {"name": "Semver and the City", "source": "principles-catalog-review"},
+        {"name": "Breaking Change? Not on My Patch", "source": "principles-catalog-review"},
+        {"name": "Micro Bump Major Drama", "source": "principles-catalog-review"},
+        {"name": "The Changelog Said Compatible", "source": "principles-catalog-review"},
+        {"name": "Peer Dep Pressure", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "Patch Benatar", "source": "vetted-sound"}
@@ -1028,13 +1018,13 @@
         {"name": "ETL Cool J", "source": "independent-library"},
         {"name": "The Fresh Prince of Bel-Airflow", "source": "expanded-pool-review"},
         {"name": "Flowlanta", "source": "expanded-pool-review"},
-        {"name": "Straight Outta Staging", "source": "expanded-pool-review"},
         {"name": "Funk in the Funnel", "source": "ten-name-pool-review"},
         {"name": "Jobs on Jobs", "source": "ten-name-pool-review"},
         {"name": "Duct Tape Data", "source": "ten-name-pool-review"},
-        {"name": "Skate the Stage", "source": "ten-name-pool-review"},
         {"name": "Bad DAG Bunny", "source": "ten-name-pool-review"},
-        {"name": "The Transformers: Rows in Disguise", "source": "ten-name-pool-review"}
+        {"name": "The Transformers: Rows in Disguise", "source": "ten-name-pool-review"},
+        {"name": "Sir Stream a Lot", "source": "principles-catalog-review"},
+        {"name": "Queue in a Coupe", "source": "principles-catalog-review"}
       ]
     },
     "plan": {
@@ -1046,9 +1036,9 @@
         {"name": "Scope Before Champagne", "source": "ten-name-pool-review"},
         {"name": "Bars on a Gantt Chart", "source": "ten-name-pool-review"},
         {"name": "Sir Buffer Time", "source": "ten-name-pool-review"},
-        {"name": "Commitment in Cashmere", "source": "ten-name-pool-review"},
         {"name": "No Plan No Party", "source": "ten-name-pool-review"},
-        {"name": "Scope Dogg", "source": "ten-name-pool-review"}
+        {"name": "Scope Dogg", "source": "ten-name-pool-review"},
+        {"name": "One More Dependency", "source": "principles-catalog-review"}
       ]
     },
     "poetry": {
@@ -1061,7 +1051,8 @@
         {"name": "Verse Control", "source": "expanded-pool-review"},
         {"name": "Metaphor Meta Four", "source": "expanded-pool-review"},
         {"name": "Spondee in a Speedo", "source": "ten-name-pool-review"},
-        {"name": "Pitch Deck Petrarch", "source": "ten-name-pool-review"}
+        {"name": "Poet Laureate of Prod", "source": "principles-catalog-review"},
+        {"name": "Ballad of the Backlog", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "Busta Rhyme", "source": "vetted-sound"}
@@ -1073,26 +1064,26 @@
         {"name": "Comma Chameleon", "source": "expanded-pool-review"},
         {"name": "MC Final Final", "source": "expanded-pool-review"},
         {"name": "Edit Piaf", "source": "expanded-pool-review"},
-        {"name": "Turn It Up a Detail", "source": "ten-name-pool-review"},
-        {"name": "One Tone Tony", "source": "ten-name-pool-review"},
         {"name": "Lint Roll the Letter", "source": "ten-name-pool-review"},
         {"name": "Shine Before Ship", "source": "ten-name-pool-review"},
-        {"name": "Extra Space Eraser", "source": "ten-name-pool-review"},
-        {"name": "Line Edit Iglesias", "source": "ten-name-pool-review"}
+        {"name": "Line Edit Iglesias", "source": "ten-name-pool-review"},
+        {"name": "Don't Change the Voice", "source": "principles-catalog-review"},
+        {"name": "Stray Word Walt", "source": "principles-catalog-review"},
+        {"name": "Fine Tooth Fletch", "source": "principles-catalog-review"}
       ]
     },
     "produce": {
       "curated": [
         {"name": "Guestface Killah", "source": "reviewed-shortlist"},
-        {"name": "Kanye Guest", "source": "reviewed-shortlist"},
         {"name": "MF Room", "source": "reviewed-shortlist"},
         {"name": "Guestlove", "source": "reviewed-shortlist"},
         {"name": "Run of Show Biz", "source": "independent-library"},
         {"name": "Vendor Bender", "source": "expanded-pool-review"},
         {"name": "Soundcheck Checkmate", "source": "expanded-pool-review"},
-        {"name": "Chief Create Officer", "source": "ten-name-pool-review"},
-        {"name": "Yes We Have a Budget", "source": "ten-name-pool-review"},
-        {"name": "Doors at Eight, Deck at Nine", "source": "ten-name-pool-review"}
+        {"name": "Doors at Eight, Deck at Nine", "source": "ten-name-pool-review"},
+        {"name": "MC Where's the Green Room", "source": "principles-catalog-review"},
+        {"name": "Two Mics and a Timeline", "source": "principles-catalog-review"},
+        {"name": "Vendor Check at Soundcheck", "source": "principles-catalog-review"}
       ]
     },
     "profile": {
@@ -1105,8 +1096,8 @@
         {"name": "Fit Check Flame Check", "source": "ten-name-pool-review"},
         {"name": "Sir Spent It Waiting", "source": "ten-name-pool-review"},
         {"name": "Garbage Collection G", "source": "ten-name-pool-review"},
-        {"name": "Drip with a Stopwatch", "source": "ten-name-pool-review"},
-        {"name": "Allocs and Audis", "source": "ten-name-pool-review"}
+        {"name": "Allocs and Audis", "source": "ten-name-pool-review"},
+        {"name": "Trace Me Maybe", "source": "principles-catalog-review"}
       ]
     },
     "prospect": {
@@ -1115,12 +1106,12 @@
         {"name": "Cold Calloway", "source": "independent-library"},
         {"name": "Lead Zeppelin", "source": "independent-library"},
         {"name": "Fishing for Fit", "source": "expanded-pool-review"},
-        {"name": "Discovery Disco", "source": "ten-name-pool-review"},
         {"name": "Cold DM Dan", "source": "ten-name-pool-review"},
         {"name": "Signal Before Selling", "source": "ten-name-pool-review"},
-        {"name": "B2B in Boat Shoes", "source": "ten-name-pool-review"},
         {"name": "Dig for Deals", "source": "ten-name-pool-review"},
-        {"name": "I See a Fit", "source": "ten-name-pool-review"}
+        {"name": "Intro If Interested", "source": "principles-catalog-review"},
+        {"name": "First Touch Troy", "source": "principles-catalog-review"},
+        {"name": "Cold List Casey", "source": "principles-catalog-review"}
       ]
     },
     "prototype": {
@@ -1133,22 +1124,22 @@
         {"name": "Wait That Button Works", "source": "ten-name-pool-review"},
         {"name": "Minimum Lovable Mock", "source": "ten-name-pool-review"},
         {"name": "Figma on a Flip Phone", "source": "ten-name-pool-review"},
-        {"name": "Clickable in Crocs", "source": "ten-name-pool-review"},
-        {"name": "The Demo Day Duct Tape", "source": "ten-name-pool-review"}
+        {"name": "The Demo Day Duct Tape", "source": "ten-name-pool-review"},
+        {"name": "Painted Door Paolo", "source": "principles-catalog-review"}
       ]
     },
     "prune": {
       "curated": [
-        {"name": "Lil Delete Key", "source": "reviewed-shortlist"},
         {"name": "Branch Barber", "source": "independent-library"},
         {"name": "Dead Code LLC", "source": "independent-library"},
         {"name": "Tree & the No Callers", "source": "independent-library-full-review"},
         {"name": "Prune Unit Zappa", "source": "expanded-pool-review"},
-        {"name": "Chainsaw Chainz", "source": "expanded-pool-review"},
-        {"name": "Shears in a Shearling", "source": "ten-name-pool-review"},
         {"name": "Rake the Repo", "source": "ten-name-pool-review"},
-        {"name": "Shear Force One", "source": "ten-name-pool-review"},
-        {"name": "Archive and Arrivederci", "source": "ten-name-pool-review"}
+        {"name": "Sir Nothing Depends on It", "source": "principles-catalog-review"},
+        {"name": "No Dead Weight Nate", "source": "principles-catalog-review"},
+        {"name": "Dead Code Hedge", "source": "principles-catalog-review"},
+        {"name": "Dead Code Pickup Day", "source": "principles-catalog-review"},
+        {"name": "No Callers No Encore", "source": "principles-catalog-review"}
       ]
     },
     "qualify": {
@@ -1159,10 +1150,10 @@
         {"name": "No Budget No Backstage", "source": "expanded-pool-review"},
         {"name": "Check the Boxes No Socks", "source": "ten-name-pool-review"},
         {"name": "Evidence Enough Eddie", "source": "ten-name-pool-review"},
-        {"name": "Budget Window Walt", "source": "ten-name-pool-review"},
         {"name": "Sir Budget Confirmed", "source": "ten-name-pool-review"},
-        {"name": "Bar Pass Baller", "source": "ten-name-pool-review"},
-        {"name": "Criteria Convoy", "source": "ten-name-pool-review"}
+        {"name": "Criteria Convoy", "source": "ten-name-pool-review"},
+        {"name": "MC Meets the Bar", "source": "principles-catalog-review"},
+        {"name": "Show Me the Buying Timeline", "source": "principles-catalog-review"}
       ]
     },
     "query": {
@@ -1171,12 +1162,12 @@
         {"name": "Join Legend", "source": "built-in"},
         {"name": "SQL Seagal", "source": "built-in"},
         {"name": "Group By Nature", "source": "expanded-pool-review"},
-        {"name": "Union Jack the Query", "source": "expanded-pool-review"},
         {"name": "Subquery Shakur", "source": "expanded-pool-review"},
         {"name": "Having Clause Patrol", "source": "ten-name-pool-review"},
         {"name": "Common Table Expressionist", "source": "ten-name-pool-review"},
         {"name": "GROUPer Trooper", "source": "ten-name-pool-review"},
-        {"name": "Count-Distinct Chocula", "source": "ten-name-pool-review"}
+        {"name": "Count-Distinct Chocula", "source": "ten-name-pool-review"},
+        {"name": "Query Me This", "source": "principles-catalog-review"}
       ]
     },
     "queue": {
@@ -1201,10 +1192,10 @@
         {"name": "Slide Show and Tell", "source": "expanded-pool-review"},
         {"name": "Previously on Prod", "source": "ten-name-pool-review"},
         {"name": "Short Version Vernon", "source": "ten-name-pool-review"},
-        {"name": "Takeaways in Timbs", "source": "ten-name-pool-review"},
+        {"name": "From Minutes to Keynote", "source": "principles-catalog-review"},
         {"name": "The Meeting After the Meeting", "source": "ten-name-pool-review"},
         {"name": "Deck in Retrospect", "source": "ten-name-pool-review"},
-        {"name": "The Cliffhanger Cut", "source": "ten-name-pool-review"}
+        {"name": "Last Time on This Deck", "source": "principles-catalog-review"}
       ]
     },
     "refactor": {
@@ -1213,9 +1204,9 @@
         {"name": "Same Output New Outfit", "source": "expanded-pool-review"},
         {"name": "Method Man Extract", "source": "expanded-pool-review"},
         {"name": "Three Functions in a Trench Coat", "source": "expanded-pool-review"},
-        {"name": "Hotspot Haircut", "source": "ten-name-pool-review"},
+        {"name": "Same Tests New Threads", "source": "principles-catalog-review"},
         {"name": "Spaghetti Untangler", "source": "ten-name-pool-review"},
-        {"name": "Extract in Etnies", "source": "ten-name-pool-review"},
+        {"name": "Extract One More Time", "source": "principles-catalog-review"},
         {"name": "Rename and Remain", "source": "ten-name-pool-review"},
         {"name": "Guard Clause Groove", "source": "ten-name-pool-review"},
         {"name": "The De-Nestors", "source": "ten-name-pool-review"}
@@ -1228,8 +1219,8 @@
         {"name": "Tag Team Takeoff", "source": "expanded-pool-review"},
         {"name": "Binary Bundle Bodega", "source": "expanded-pool-review"},
         {"name": "One More RC", "source": "expanded-pool-review"},
-        {"name": "Checksummed in Cashmere", "source": "ten-name-pool-review"},
-        {"name": "Changelog in Champagne", "source": "ten-name-pool-review"},
+        {"name": "Tag Me Before You Go-Go", "source": "principles-catalog-review"},
+        {"name": "Here Comes the Tarball", "source": "principles-catalog-review"},
         {"name": "Chief Ship Officer", "source": "ten-name-pool-review"},
         {"name": "Major Bump Moe", "source": "ten-name-pool-review"},
         {"name": "Release Notes From the Underground", "source": "ten-name-pool-review"}
@@ -1242,11 +1233,11 @@
         {"name": "From Foo to Fabulous", "source": "expanded-pool-review"},
         {"name": "Function Junction Correction", "source": "expanded-pool-review"},
         {"name": "No More DoStuff", "source": "expanded-pool-review"},
-        {"name": "Rebrand Beret", "source": "ten-name-pool-review"},
-        {"name": "Billion Dollar Word Swap", "source": "ten-name-pool-review"},
+        {"name": "Noun of Your Business", "source": "principles-catalog-review"},
+        {"name": "Foo Fighters Anonymous", "source": "principles-catalog-review"},
         {"name": "The Artist Formerly Known as Foo", "source": "ten-name-pool-review"},
         {"name": "Identifier Uzi", "source": "ten-name-pool-review"},
-        {"name": "Formerly Phil", "source": "ten-name-pool-review"}
+        {"name": "Call Me By My New Name", "source": "principles-catalog-review"}
       ]
     },
     "repair": {
@@ -1258,9 +1249,9 @@
         {"name": "Errata Be Better", "source": "expanded-pool-review"},
         {"name": "Read Me Resuscitator", "source": "ten-name-pool-review"},
         {"name": "Broken Link Springsteen", "source": "ten-name-pool-review"},
-        {"name": "Back to Spec Sheldon", "source": "ten-name-pool-review"},
+        {"name": "Docs It Again", "source": "principles-catalog-review"},
         {"name": "Errata Control", "source": "ten-name-pool-review"},
-        {"name": "Mend It Mase", "source": "ten-name-pool-review"}
+        {"name": "The README Mended", "source": "principles-catalog-review"}
       ]
     },
     "repro": {
@@ -1273,7 +1264,7 @@
         {"name": "Run It Back Jack", "source": "expanded-pool-review"},
         {"name": "Bug in a Bottle", "source": "expanded-pool-review"},
         {"name": "Reproducible Ruckus", "source": "ten-name-pool-review"},
-        {"name": "Break It Again Brah", "source": "ten-name-pool-review"},
+        {"name": "Repro and Behold", "source": "principles-catalog-review"},
         {"name": "State of the Glitch", "source": "ten-name-pool-review"}
       ]
     },
@@ -1284,7 +1275,7 @@
         {"name": "Fall Seven Restart Eight", "source": "expanded-pool-review"},
         {"name": "No Single Point of Flex", "source": "expanded-pool-review"},
         {"name": "Microservice Life Jacket", "source": "expanded-pool-review"},
-        {"name": "Degraded Drip", "source": "ten-name-pool-review"},
+        {"name": "A Little Less Failure Mode", "source": "principles-catalog-review"},
         {"name": "Backoff Bentley", "source": "ten-name-pool-review"},
         {"name": "Unbothered by Outages", "source": "ten-name-pool-review"},
         {"name": "Chaos in Khakis", "source": "ten-name-pool-review"}
@@ -1304,7 +1295,7 @@
         {"name": "Two Pages Max", "source": "ten-name-pool-review"},
         {"name": "Fleshed-Out Boy", "source": "ten-name-pool-review"},
         {"name": "Drop the Duties", "source": "ten-name-pool-review"},
-        {"name": "Skills List Stax", "source": "ten-name-pool-review"}
+        {"name": "Bullet Points of Interest", "source": "principles-catalog-review"}
       ]
     },
     "retention": {
@@ -1344,8 +1335,8 @@
         {"name": "Tetris Time Tony", "source": "expanded-pool-review"},
         {"name": "Slots before Shots", "source": "ten-name-pool-review"},
         {"name": "UTC in Uggs", "source": "ten-name-pool-review"},
-        {"name": "Meeting Fitty", "source": "ten-name-pool-review"},
-        {"name": "Adjusted for Daylight", "source": "ten-name-pool-review"}
+        {"name": "You Can't Double Book This", "source": "principles-catalog-review"},
+        {"name": "Interview With a Time Zone", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "Travis Slot", "source": "vetted-sound"}
@@ -1362,7 +1353,7 @@
         {"name": "Tuple Tupac", "source": "expanded-pool-review"},
         {"name": "Many To Many Money", "source": "ten-name-pool-review"},
         {"name": "Constraint Chainz", "source": "ten-name-pool-review"},
-        {"name": "Table in the Trap", "source": "ten-name-pool-review"}
+        {"name": "Columns of the Earth", "source": "principles-catalog-review"}
       ]
     },
     "scope": {
@@ -1374,9 +1365,9 @@
         {"name": "Creep on a Leash", "source": "expanded-pool-review"},
         {"name": "MVPizzle", "source": "expanded-pool-review"},
         {"name": "Non-Goal Noel", "source": "expanded-pool-review"},
-        {"name": "Statement of Swag", "source": "ten-name-pool-review"},
+        {"name": "The Features We Leave Behind", "source": "principles-catalog-review"},
         {"name": "Feature Fence Frank", "source": "ten-name-pool-review"},
-        {"name": "MVP in MCM", "source": "ten-name-pool-review"}
+        {"name": "Scope Creep Show", "source": "principles-catalog-review"}
       ]
     },
     "screen": {
@@ -1388,7 +1379,7 @@
         {"name": "Pass on the Pitch", "source": "expanded-pool-review"},
         {"name": "Swipe Left Sid", "source": "ten-name-pool-review"},
         {"name": "Pitchfork Review", "source": "ten-name-pool-review"},
-        {"name": "No Off-Topic Offers", "source": "ten-name-pool-review"},
+        {"name": "Thanks but No Keynote", "source": "principles-catalog-review"},
         {"name": "Shortlist Shay", "source": "ten-name-pool-review"},
         {"name": "The Keynote Bouncer", "source": "ten-name-pool-review"}
       ]
@@ -1402,9 +1393,9 @@
         {"name": "Least Privileged Intern", "source": "expanded-pool-review"},
         {"name": "Role Model", "source": "expanded-pool-review"},
         {"name": "Rotate Before Brunch", "source": "ten-name-pool-review"},
-        {"name": "Security Blanket Supreme", "source": "ten-name-pool-review"},
+        {"name": "The ACLs of Attraction", "source": "principles-catalog-review"},
         {"name": "Not Your Token", "source": "ten-name-pool-review"},
-        {"name": "Tripwire in the Trap", "source": "ten-name-pool-review"}
+        {"name": "No Country for Old Credentials", "source": "principles-catalog-review"}
       ]
     },
     "slice": {
@@ -1414,10 +1405,10 @@
         {"name": "Section 80/20", "source": "expanded-pool-review"},
         {"name": "Piece by Piece Pusha", "source": "expanded-pool-review"},
         {"name": "The Notorious D.I.C.E.", "source": "ten-name-pool-review"},
-        {"name": "One Slice Crew", "source": "ten-name-pool-review"},
+        {"name": "Slice Slice Baby", "source": "principles-catalog-review"},
         {"name": "Chunkadelic", "source": "ten-name-pool-review"},
         {"name": "A Cut Called Quest", "source": "ten-name-pool-review"},
-        {"name": "Split Different", "source": "ten-name-pool-review"}
+        {"name": "You Get a Chunk", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "Slice-T", "source": "vetted-sound"}
@@ -1426,11 +1417,11 @@
     "slides": {
       "curated": [
         {"name": "Powerpoint Break", "source": "independent-library"},
-        {"name": "PowerPoint Taken", "source": "expanded-pool-review"},
+        {"name": "As Deck Would Have It", "source": "principles-catalog-review"},
         {"name": "Decks and the City", "source": "expanded-pool-review"},
         {"name": "Deck in the DMs", "source": "expanded-pool-review"},
         {"name": "Circle Back Carousel", "source": "ten-name-pool-review"},
-        {"name": "Clicker in a Cardigan", "source": "ten-name-pool-review"},
+        {"name": "Every Deck You Make", "source": "principles-catalog-review"},
         {"name": "Short Deck Shaq", "source": "ten-name-pool-review"},
         {"name": "Laser Pointer Sisters", "source": "ten-name-pool-review"},
         {"name": "No Tiny Text Tex", "source": "ten-name-pool-review"}
@@ -1444,13 +1435,13 @@
         {"name": "Click Rubin", "source": "reviewed-shortlist"},
         {"name": "Slick Click", "source": "reviewed-shortlist"},
         {"name": "Smoke Check Chuck", "source": "independent-library"},
-        {"name": "Puff Daddy Issues", "source": "independent-library"},
+        {"name": "Smells Like Smoke Tests", "source": "principles-catalog-review"},
         {"name": "Sign-In Sinatra", "source": "expanded-pool-review"},
         {"name": "Boot in the Booth", "source": "expanded-pool-review"},
         {"name": "Canary in a Cloud", "source": "expanded-pool-review"},
         {"name": "Not on Fire Yet", "source": "ten-name-pool-review"},
         {"name": "One Ping No Sweat", "source": "ten-name-pool-review"},
-        {"name": "Nginx on a Fog Machine", "source": "ten-name-pool-review"}
+        {"name": "Login Park", "source": "principles-catalog-review"}
       ]
     },
     "source": {
@@ -1460,9 +1451,9 @@
         {"name": "Scoutkast", "source": "independent-library"},
         {"name": "Sourcerer's Apprentice", "source": "independent-library"},
         {"name": "Resume and Juliet", "source": "expanded-pool-review"},
-        {"name": "Matchmaker Mixtape", "source": "expanded-pool-review"},
+        {"name": "There’s a Candidate on the Line", "source": "principles-catalog-review"},
         {"name": "CV Doppelgänger", "source": "expanded-pool-review"},
-        {"name": "Passive Candidate Aggressive Recruiter", "source": "ten-name-pool-review"},
+        {"name": "Passive Candidate Panic", "source": "principles-catalog-review"},
         {"name": "Sir Hires a Lot", "source": "ten-name-pool-review"},
         {"name": "Find Me Maybe", "source": "ten-name-pool-review"}
       ]
@@ -1470,7 +1461,7 @@
     "spend": {
       "curated": [
         {"name": "Cash Burn Notice", "source": "independent-library"},
-        {"name": "Burn Bill", "source": "independent-library-full-review"},
+        {"name": "Bills Bills Billable", "source": "principles-catalog-review"},
         {"name": "API on Amex", "source": "expanded-pool-review"},
         {"name": "Cloud Nine Figures", "source": "expanded-pool-review"},
         {"name": "Chief Overage Officer", "source": "expanded-pool-review"},
@@ -1478,7 +1469,7 @@
         {"name": "GPU on the Gold Card", "source": "ten-name-pool-review"},
         {"name": "Forty Bucks Per Query", "source": "ten-name-pool-review"},
         {"name": "Sir I Expensed It", "source": "ten-name-pool-review"},
-        {"name": "Bill Shock Brian", "source": "ten-name-pool-review"}
+        {"name": "Over Budget and Out", "source": "principles-catalog-review"}
       ]
     },
     "stack": {
@@ -1489,7 +1480,7 @@
         {"name": "Traceback in Black", "source": "expanded-pool-review"},
         {"name": "Call Stack Collect", "source": "expanded-pool-review"},
         {"name": "Stackstreet Calls", "source": "ten-name-pool-review"},
-        {"name": "The Frame Job", "source": "ten-name-pool-review"},
+        {"name": "Frame Against the Machine", "source": "principles-catalog-review"},
         {"name": "Frame Shady", "source": "ten-name-pool-review"},
         {"name": "Unwind and Recline", "source": "ten-name-pool-review"}
       ],
@@ -1506,9 +1497,9 @@
         {"name": "Shady Pines PR Home", "source": "expanded-pool-review"},
         {"name": "The Unmaintained Maintainer", "source": "ten-name-pool-review"},
         {"name": "Close the Ghost", "source": "ten-name-pool-review"},
-        {"name": "Dust on the Dashboard", "source": "ten-name-pool-review"},
+        {"name": "This PR Has Been Dead for Weeks", "source": "principles-catalog-review"},
         {"name": "Past Sell-By Sal", "source": "ten-name-pool-review"},
-        {"name": "Branch Vacuum Sealed", "source": "ten-name-pool-review"}
+        {"name": "Old PR Road", "source": "principles-catalog-review"}
       ]
     },
     "style": {
@@ -1519,9 +1510,9 @@
         {"name": "Style Guide Side Eye", "source": "expanded-pool-review"},
         {"name": "Em Dash Cash", "source": "expanded-pool-review"},
         {"name": "Patch Pocket Prettier", "source": "ten-name-pool-review"},
-        {"name": "CEO of Matching Socks", "source": "ten-name-pool-review"},
+        {"name": "Fifty Shades of Whitespace", "source": "principles-catalog-review"},
         {"name": "The Snake Case Skater", "source": "ten-name-pool-review"},
-        {"name": "Hypebeast Helvetic", "source": "ten-name-pool-review"},
+        {"name": "Indent Like You Mean It", "source": "principles-catalog-review"},
         {"name": "Trailing Comma Tommy", "source": "ten-name-pool-review"}
       ]
     },
@@ -1533,9 +1524,9 @@
         {"name": "MC Three Bullets", "source": "expanded-pool-review"},
         {"name": "Compress the Mess", "source": "expanded-pool-review"},
         {"name": "Detail Diet Dante", "source": "ten-name-pool-review"},
-        {"name": "Say Less Sergio", "source": "ten-name-pool-review"},
+        {"name": "The Brief and the Furious", "source": "principles-catalog-review"},
         {"name": "Takeaway Tuck", "source": "ten-name-pool-review"},
-        {"name": "Pocket-Sized Pulitzer", "source": "ten-name-pool-review"},
+        {"name": "Jump to the PR Highlights", "source": "principles-catalog-review"},
         {"name": "TLDR.E.", "source": "ten-name-pool-review"}
       ]
     },
@@ -1545,11 +1536,11 @@
         {"name": "Branch Manager of the Month", "source": "expanded-pool-review"},
         {"name": "Dashboard Daycare", "source": "expanded-pool-review"},
         {"name": "PRincipal", "source": "expanded-pool-review"},
-        {"name": "Resting Supervisor Face", "source": "ten-name-pool-review"},
+        {"name": "Delegate and Tell", "source": "principles-catalog-review"},
         {"name": "Chief Check-In Officer", "source": "ten-name-pool-review"},
         {"name": "Skip Level Slick", "source": "ten-name-pool-review"},
-        {"name": "Boss of the Bossware", "source": "ten-name-pool-review"},
-        {"name": "The Line Manager Is Online", "source": "ten-name-pool-review"},
+        {"name": "Pull Request Traffic Cop", "source": "principles-catalog-review"},
+        {"name": "Delegation by Committee", "source": "principles-catalog-review"},
         {"name": "Pull Request Principal Skinner", "source": "ten-name-pool-review"}
       ]
     },
@@ -1558,13 +1549,13 @@
         {"name": "Curb Cobain", "source": "independent-library"},
         {"name": "Sweep Dogg", "source": "independent-library"},
         {"name": "Curb Your Parking", "source": "expanded-pool-review"},
-        {"name": "Cron Broom", "source": "expanded-pool-review"},
-        {"name": "Broom Before Brunch", "source": "expanded-pool-review"},
+        {"name": "Everybody Move Your Cars", "source": "principles-catalog-review"},
+        {"name": "No Parking on Broom Street", "source": "principles-catalog-review"},
         {"name": "West Side Sweep Story", "source": "ten-name-pool-review"},
         {"name": "Curbside Calendar Club", "source": "ten-name-pool-review"},
         {"name": "Tow-tal Recall", "source": "ten-name-pool-review"},
         {"name": "Alternate Side Quest", "source": "ten-name-pool-review"},
-        {"name": "Broom with a View", "source": "ten-name-pool-review"}
+        {"name": "Sweep Dreams Are Made of Tow", "source": "principles-catalog-review"}
       ]
     },
     "task": {
@@ -1575,7 +1566,7 @@
         {"name": "Backlog Boyz", "source": "built-in"},
         {"name": "Done Direction", "source": "expanded-pool-review"},
         {"name": "To Do or Not To Do", "source": "expanded-pool-review"},
-        {"name": "Open and Shut Carter", "source": "expanded-pool-review"},
+        {"name": "Checklist Me Maybe", "source": "principles-catalog-review"},
         {"name": "Task and You Shall Receive", "source": "ten-name-pool-review"},
         {"name": "Checkmark the Spot", "source": "ten-name-pool-review"},
         {"name": "Agenda Benda", "source": "ten-name-pool-review"}
@@ -1590,8 +1581,8 @@
         {"name": "One Test More", "source": "expanded-pool-review"},
         {"name": "Mock Boss", "source": "expanded-pool-review"},
         {"name": "Fake Clock Frankie", "source": "expanded-pool-review"},
-        {"name": "Crash Test Cardigan", "source": "ten-name-pool-review"},
-        {"name": "Brittle Test Bentley", "source": "ten-name-pool-review"}
+        {"name": "Regression Against the Machine", "source": "principles-catalog-review"},
+        {"name": "Fail Me Once", "source": "principles-catalog-review"}
       ],
       "sound": [
         {"name": "Kanye Test", "source": "vetted-sound"}
@@ -1607,8 +1598,8 @@
         {"name": "Prompt Couture", "source": "expanded-pool-review"},
         {"name": "Dark Shady", "source": "expanded-pool-review"},
         {"name": "Drip by Default", "source": "ten-name-pool-review"},
-        {"name": "Contrast Collect Call", "source": "ten-name-pool-review"},
-        {"name": "Vibes to Version Control", "source": "ten-name-pool-review"}
+        {"name": "The Terminal Formerly Known as Beige", "source": "principles-catalog-review"},
+        {"name": "True Color Shakur", "source": "principles-catalog-review"}
       ]
     },
     "tokens": {
@@ -1620,9 +1611,9 @@
         {"name": "Token Economy Class", "source": "expanded-pool-review"},
         {"name": "Prompt Expense Account", "source": "expanded-pool-review"},
         {"name": "Subword Shakur", "source": "ten-name-pool-review"},
-        {"name": "Pay per Pair", "source": "ten-name-pool-review"},
+        {"name": "Prompt Too Long Didn’t Read", "source": "principles-catalog-review"},
         {"name": "Truncate Before Takeoff", "source": "ten-name-pool-review"},
-        {"name": "Count Me Inference", "source": "ten-name-pool-review"}
+        {"name": "Every Token You Take", "source": "principles-catalog-review"}
       ]
     },
     "trace": {
@@ -1649,10 +1640,10 @@
         {"name": "Might Be Medium Mike", "source": "ten-name-pool-review"},
         {"name": "Sorting in Scrubs", "source": "ten-name-pool-review"},
         {"name": "Assign and Shine", "source": "ten-name-pool-review"},
-        {"name": "Your Bug Is Normal", "source": "ten-name-pool-review"}
+        {"name": "Triage and Error", "source": "principles-catalog-review"}
       ],
       "sound": [
-        {"name": "Young Bug", "source": "vetted-sound"}
+        {"name": "Label Del Rey", "source": "principles-catalog-review"}
       ]
     },
     "tune": {
@@ -1664,8 +1655,8 @@
         {"name": "Scan Solo", "source": "expanded-pool-review"},
         {"name": "Index Finger on the Fader", "source": "expanded-pool-review"},
         {"name": "Beat per Millis", "source": "expanded-pool-review"},
-        {"name": "Fine Tune Tycoon", "source": "ten-name-pool-review"},
-        {"name": "Tweak Me Maybe", "source": "ten-name-pool-review"},
+        {"name": "Put an Index on It", "source": "principles-catalog-review"},
+        {"name": "Kill the Full Scan", "source": "principles-catalog-review"},
         {"name": "Flamegraph FM", "source": "ten-name-pool-review"}
       ]
     },
@@ -1677,10 +1668,10 @@
         {"name": "Focus Ring Flex", "source": "expanded-pool-review"},
         {"name": "MC Where’s the Button", "source": "expanded-pool-review"},
         {"name": "Scroll Trap Skip", "source": "ten-name-pool-review"},
-        {"name": "Delight and Dismay", "source": "ten-name-pool-review"},
+        {"name": "Can’t Touch That Button", "source": "principles-catalog-review"},
         {"name": "Forgetful Form Finn", "source": "ten-name-pool-review"},
         {"name": "The Mystery Meat Menu", "source": "ten-name-pool-review"},
-        {"name": "Cognitive Load in Crocs", "source": "ten-name-pool-review"}
+        {"name": "Where Did My Form Go", "source": "principles-catalog-review"}
       ]
     },
     "validate": {
@@ -1690,10 +1681,10 @@
         {"name": "Test My Hype", "source": "expanded-pool-review"},
         {"name": "Fail the Premise", "source": "expanded-pool-review"},
         {"name": "Fact Before Feature", "source": "expanded-pool-review"},
-        {"name": "Experimentally Fresh", "source": "expanded-pool-review"},
+        {"name": "Assume and Desist", "source": "principles-catalog-review"},
         {"name": "Reject the Wreck", "source": "ten-name-pool-review"},
         {"name": "Proof of Concept Artist", "source": "ten-name-pool-review"},
-        {"name": "Bet the Backlog", "source": "ten-name-pool-review"},
+        {"name": "One Hypothesis at a Time", "source": "principles-catalog-review"},
         {"name": "The Hypothesis Hype Check", "source": "ten-name-pool-review"}
       ]
     },
@@ -1708,7 +1699,7 @@
         {"name": "The Cross-Examinator", "source": "ten-name-pool-review"},
         {"name": "Signed but Also Tested", "source": "ten-name-pool-review"},
         {"name": "Reality Match Rell", "source": "ten-name-pool-review"},
-        {"name": "Warranted G", "source": "ten-name-pool-review"}
+        {"name": "Bring Your Own Source", "source": "principles-catalog-review"}
       ]
     },
     "visibility": {
@@ -1717,11 +1708,11 @@
         {"name": "Answer Box Office", "source": "expanded-pool-review"},
         {"name": "Search Me Seymour", "source": "expanded-pool-review"},
         {"name": "Keyword Kardashian", "source": "expanded-pool-review"},
-        {"name": "Permission to Be Perceived", "source": "ten-name-pool-review"},
+        {"name": "First Page on a Prayer", "source": "principles-catalog-review"},
         {"name": "The Searchable Showoff", "source": "ten-name-pool-review"},
         {"name": "Keyword Witness", "source": "ten-name-pool-review"},
         {"name": "Sir Ranks a Lot", "source": "ten-name-pool-review"},
-        {"name": "Questionably Famous", "source": "ten-name-pool-review"},
+        {"name": "Who Made the Answer Box", "source": "principles-catalog-review"},
         {"name": "Chatbot Name Drop", "source": "ten-name-pool-review"}
       ]
     },
@@ -1733,7 +1724,7 @@
         {"name": "Do Not Drown Don", "source": "expanded-pool-review"},
         {"name": "Lil Drip System", "source": "expanded-pool-review"},
         {"name": "Plant Dad Pusha", "source": "expanded-pool-review"},
-        {"name": "Flow Rate Flo", "source": "ten-name-pool-review"},
+        {"name": "Fern Gully Drip", "source": "principles-catalog-review"},
         {"name": "Keep My Fern Alive", "source": "ten-name-pool-review"},
         {"name": "Pot Needs a Pour", "source": "ten-name-pool-review"}
       ],
@@ -1751,8 +1742,8 @@
         {"name": "Plug and Playboi", "source": "expanded-pool-review"},
         {"name": "Facade with a Fedora", "source": "expanded-pool-review"},
         {"name": "API Al Pastor", "source": "ten-name-pool-review"},
-        {"name": "Happy Meal Handler", "source": "ten-name-pool-review"},
-        {"name": "Same Call Same Sauce", "source": "ten-name-pool-review"}
+        {"name": "Peel Here for the API", "source": "principles-catalog-review"},
+        {"name": "Wrap It and Ship It", "source": "principles-catalog-review"}
       ]
     },
     "write": {
@@ -1760,9 +1751,9 @@
         {"name": "Prose Malone", "source": "independent-library"},
         {"name": "Types With Wolves", "source": "expanded-pool-review"},
         {"name": "QWERTY Quavo", "source": "expanded-pool-review"},
-        {"name": "Swag per Syllable", "source": "expanded-pool-review"},
+        {"name": "Docs Like These", "source": "principles-catalog-review"},
         {"name": "The Blank Page Bandit", "source": "ten-name-pool-review"},
-        {"name": "Click Clack Cassidy", "source": "ten-name-pool-review"},
+        {"name": "There Will Be Runbooks", "source": "principles-catalog-review"},
         {"name": "Footnote if Known", "source": "ten-name-pool-review"},
         {"name": "Straight Outta Context", "source": "ten-name-pool-review"},
         {"name": "The Onboard Bard", "source": "ten-name-pool-review"}

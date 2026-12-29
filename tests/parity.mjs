@@ -625,22 +625,32 @@ test("Food Wasm leaves the output untouched on errors and recovers", async () =>
   assert.equal(names, generator.food("triage", 0).join("\n"));
 });
 
-test("Cryptids CLI accepts only the cue-free invocation and prints approved names", async () => {
-  const result = cli("--theme", "cryptids");
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stderr, "");
-  assert.match(result.stdout, /\n$/);
-  const names = result.stdout.slice(0, -1).split("\n");
-  nameSet(names);
-  const { general } = JSON.parse(await readFile(new URL("../data/cryptid-names.json", import.meta.url), "utf8"));
-  assert.ok(names.every(name => general.includes(name)));
-  assert.match(cli("--help").stdout, /--theme cryptids(?:\n|$)/);
-  for (const extra of ["", "triage"]) {
-    const rejected = cli("--theme", "cryptids", extra);
-    assert.equal(rejected.status, 2);
-    assert.equal(rejected.stdout, "");
-    assert.match(rejected.stderr, /usage:.*--theme cryptids/is);
+test("Cryptids CLI accepts optional jobs and reports unsupported cue fallback", async () => {
+  const recognized = cli("--theme", "cryptids", " TRIAGE ");
+  assert.equal(recognized.status, 0, recognized.stderr);
+  const { general, cues } = JSON.parse(await readFile(new URL("../data/cryptid-names.json", import.meta.url), "utf8"));
+  for (const [args, pool, note] of [
+    [[], general, ""], [[""], general, ""], [[" ".repeat(64)], general, ""],
+    [[" TRIAGE "], cues.triage, ""],
+    [["orbit"], general, /No Cryptids names for that job.*general/i],
+  ]) {
+    const { status, stdout, stderr } = cli("--theme", "cryptids", ...args);
+    assert.equal(status, 0, stderr);
+    assert.match(stdout, /\n$/);
+    const names = stdout.slice(0, -1).split("\n");
+    nameSet(names);
+    assert.ok(names.every(name => pool.includes(name)));
+    if (note) assert.match(stderr, note);
+    else assert.equal(stderr, "");
   }
+  assert.match(cli("--help").stdout, /--theme cryptids \[job-word\]/);
+  for (const invalid of ["bad cue", "1", "é".repeat(33), " ".repeat(65)]) {
+    const rejected = cli("--theme", "cryptids", invalid);
+    assert.equal(rejected.status, 2, invalid);
+    assert.equal(rejected.stdout, "");
+    assert.match(rejected.stderr, /Enter one job word.*64 UTF-8 bytes/i);
+  }
+  assert.equal(cli("--theme", "cryptids", "triage", "extra").status, 2);
 });
 
 test("Cryptids seeded Wasm rolls reach every approved name and vary across roll wrap", async () => {
@@ -662,23 +672,55 @@ test("Cryptids seeded Wasm rolls reach every approved name and vary across roll 
   }
 });
 
-test("Cryptids Wasm rejects input and undersized output without writing, then recovers", async () => {
+test("Cryptids seeded job pools match, reroll and fall back without changing the general draw", async () => {
+  assert.equal(generator.cryptids(0, 0, "bad cue"), null);
+  assert.equal(generator.cryptids(0, 0, " ".repeat(65)), null);
+  const { general, cues } = JSON.parse(await readFile(new URL("../data/cryptid-names.json", import.meta.url), "utf8"));
+  const index = JSON.parse(await readFile("build/site/cryptid-cues.json", "utf8"));
+  assert.deepEqual(index, Object.keys(cues).sort());
+  for (const seed of [0, 13, 0xffff_ffff]) {
+    for (const roll of [0, 1, 27, 0xffff_ffff]) {
+      const expected = generator.cryptids(seed, roll);
+      assert.ok(expected.every(name => general.includes(name)));
+      for (const job of ["", " ".repeat(64), "orbit"]) assert.deepEqual(generator.cryptids(seed, roll, job), expected);
+    }
+  }
+  for (const [cue, pool] of Object.entries(cues)) {
+    assert.ok(pool.length >= 10, cue);
+    assert.deepEqual(generator.cryptids(0, 0, ` ${cue.toUpperCase()} `), pool.slice(0, 5));
+    const seen = new Set();
+    for (let roll = 0; roll < pool.length; roll++) {
+      const names = generator.cryptids(13, roll, cue);
+      nameSet(names);
+      for (const name of names) seen.add(name);
+    }
+    assert.deepEqual([...seen].sort(), [...pool].sort(), cue);
+    assert.notDeepEqual(nameSet(generator.cryptids(13, 0xffff_ffff, cue)), nameSet(generator.cryptids(13, 0, cue)), cue);
+  }
+});
+
+test("Cryptids Wasm rejects invalid input and undersized output without writing, then recovers", async () => {
   const { instance: { exports: runtime } } = await WebAssembly.instantiate(wasm);
   runtime.__wasm_call_ctors?.();
-  assert.equal(typeof runtime.bot_generate_cryptids, "function");
-  const input = runtime.blood_alloc(runtime.bot_input_limit(), 16) >>> 0;
+  const input = runtime.blood_alloc(65, 16) >>> 0;
   const capacity = runtime.bot_output_limit();
   const output = runtime.blood_alloc(capacity, 16) >>> 0;
   const out = () => new Uint8Array(runtime.memory.buffer, output, capacity);
-  new Uint8Array(runtime.memory.buffer, input, 1)[0] = 0xff;
+  const draw = (bytes, space = capacity) => {
+    new Uint8Array(runtime.memory.buffer, input, bytes.length).set(bytes);
+    return runtime.bot_generate_cryptids(input, bytes.length, output, space, 0, 0);
+  };
   out().fill(0x2a);
-  assert.equal(runtime.bot_generate_cryptids(input, 1, output, capacity, 0, 0), -1);
+  for (const malformed of [Uint8Array.of(0xff), encoder.encode("bad cue"), encoder.encode(" ".repeat(65))]) {
+    assert.equal(draw(malformed), -1);
+    assert.ok(out().every(byte => byte === 0x2a));
+  }
+  const triage = encoder.encode("triage");
+  assert.equal(draw(triage, 1), -2);
   assert.ok(out().every(byte => byte === 0x2a));
-  assert.equal(runtime.bot_generate_cryptids(input, 0, output, 1, 0, 0), -2);
-  assert.ok(out().every(byte => byte === 0x2a));
-  const length = runtime.bot_generate_cryptids(input, 0, output, capacity, 0, 0);
+  const length = draw(triage);
   assert.ok(length > 0 && length <= capacity);
   const decoded = new TextDecoder("utf-8", { fatal: true }).decode(out().slice(0, length));
-  assert.equal(decoded, generator.cryptids(0).join("\n"));
+  assert.equal(decoded, generator.cryptids(0, 0, "triage").join("\n"));
   assert.ok(out().slice(length).every(byte => byte === 0x2a));
 });

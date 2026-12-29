@@ -1,5 +1,16 @@
 namespace botnames
 
-priv fn generate_cryptids(seed: u32, roll: u32) -> str {
-    draw_reviewed_pool(cryptids_general_names(), seed, roll)
+priv struct CryptidsRoll {
+    names: str,
+    fell_back: bool
+}
+
+priv fn generate_cryptids(input: [u8], seed: u32, roll: u32) -> CryptidsRoll {
+    let invalid = CryptidsRoll { names: "", fell_back: false }
+    let .Some(cue) = optional_job(input) else { return invalid }
+
+    let cue_names = cryptids_cue_names(cue)
+    let fell_back = !cue.is_empty() && cue_names.is_empty()
+    let pool = if cue_names.is_empty() { cryptids_general_names() } else { cue_names }
+    CryptidsRoll { names: draw_reviewed_pool(pool, seed, roll), fell_back: fell_back }
 }

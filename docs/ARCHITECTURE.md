@@ -110,12 +110,15 @@ distinct, and each successive roll changes the set, including on counter wrap.
 
 ## Polite Monsters & Cryptids theme
 
-Call `botnames --theme cryptids` or select **Polite Monsters & Cryptids** in
-the browser for a cue-free roll. The additive `bot_generate_cryptids` export
-uses the existing Wasm buffer contract and accepts an empty input slice.
+Call `botnames --theme cryptids` for a general roll or pass a job word to use
+an exact supported cue. The browser exposes the same optional cue list.
+Valid unmatched cues use the general pool and report the fallback. The
+`bot_generate_cryptids` export uses the existing Wasm buffer contract, with
+an empty input slice for general rolls and the same 64-byte limit as Food.
 
 The [reviewed catalog](../data/cryptid-names.json) supplies at least 100
-distinct names. `make update-cryptid-names` projects them into Blood. This
+distinct general names and ten per supported cue. `make update-cryptid-names`
+projects the pools into Blood and the cue index into the bundled site. The
 theme shares the seeded draw and reroll behavior with Food & Beverage.
 
 ## Verification

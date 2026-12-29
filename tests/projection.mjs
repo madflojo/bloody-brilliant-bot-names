@@ -108,7 +108,7 @@ test("Food projection enforces both pool depths and checks the browser cue list"
   }
 });
 
-test("Cryptids projection validates reviewed names and detects stale compiled output", async () => {
+test("Cryptids projection enforces both catalog floors and a deterministic browser cue index", async () => {
   const projectCryptids = fileURLToPath(new URL("../scripts/project-cryptid-names.mjs", import.meta.url));
   const cwd = await mkdtemp(join(tmpdir(), "botnames-cryptids-projection-"));
   const run = mode => {
@@ -118,35 +118,51 @@ test("Cryptids projection validates reviewed names and detects stale compiled ou
   };
   const data = join(cwd, "data", "cryptid-names.json");
   const catalog = join(cwd, "src", "themes", "cryptids_catalog.blood");
+  const index = join(cwd, "web", "cryptid-cues.json");
   const general = ["Ca$h Cryptid", ...Array.from({ length: 99 }, (_, index) => `Desk Cryptid ${index}`)];
-  const write = (names, extra = {}) => writeFile(data, JSON.stringify({ general: names, ...extra }));
+  const triage = Array.from({ length: 10 }, (_, index) => `Triage Cryptid ${index}`);
+  const accessNames = Array.from({ length: 10 }, (_, index) => `Access Cryptid ${index}`);
+  const write = (names, cuePools = { triage, access: accessNames }) =>
+    writeFile(data, JSON.stringify({ general: names, cues: cuePools }));
   try {
     await mkdir(join(cwd, "data"));
+    await mkdir(join(cwd, "web"));
     await mkdir(join(cwd, "src", "themes"), { recursive: true });
-    for (const [names, extra, message] of [
-      [general.slice(1), {}, /at least 100/i],
-      [[...general.slice(0, 99), "Ｄｅｓｋ-Ｃｒｙｐｔｉｄ 0"], {}, /duplicate/i],
-      [[...general.slice(0, 99), "Cryptid\u2028On Call"], {}, /invalid name/i],
-      [[...general.slice(0, 99), "é".repeat(103)], {}, /invalid name/i],
-      [general, { cues: {} }, /only a general pool/i],
+    for (const [names, cuePools, message] of [
+      [general.slice(1), { triage }, /at least 100/i],
+      [general, { triage: triage.slice(1) }, /triage needs at least 10/i],
+      [general, { triage: [...triage.slice(0, 9), "Ｔｒｉａｇｅ-Ｃｒｙｐｔｉｄ 0"] }, /duplicate/i],
+      [[...general.slice(0, 99), "Ｄｅｓｋ-Ｃｒｙｐｔｉｄ 0"], { triage }, /duplicate/i],
+      [[...general.slice(0, 99), "Cryptid\u2028On Call"], { triage }, /invalid name/i],
+      [[...general.slice(0, 99), "é".repeat(103)], { triage }, /invalid name/i],
+      [general, { TRIAGE: triage }, /invalid cryptids cue/i],
+      [general, { ["a".repeat(65)]: triage }, /invalid cryptids cue/i],
     ]) {
-      await write(names, extra);
+      await write(names, cuePools);
       const invalid = run("--write");
       assert.equal(invalid.status, 1, invalid.stderr);
       assert.match(invalid.stderr, message);
       await assert.rejects(access(catalog), { code: "ENOENT" });
+      await assert.rejects(access(index), { code: "ENOENT" });
     }
     await write(general);
     const missing = run("--check");
     assert.equal(missing.status, 1, missing.stderr);
     assert.match(missing.stderr, /projection is stale/i);
-    assert.equal(run("--write").status, 0);
+    const projected = run("--write");
+    assert.equal(projected.status, 0, projected.stderr);
     assert.match(await readFile(catalog, "utf8"), /Ca\$\$h Cryptid/);
+    assert.deepEqual(JSON.parse(await readFile(index, "utf8")), ["access", "triage"]);
     assert.equal(run("--check").status, 0);
+    await writeFile(index, "[]\n");
+    const staleIndex = run("--check");
+    assert.equal(staleIndex.status, 1, staleIndex.stderr);
+    assert.match(staleIndex.stderr, /projection is stale: web\/cryptid-cues\.json/i);
+    assert.equal(run("--write").status, 0);
     await write([...general, "Extra Cryptid"]);
     const stale = run("--check");
     assert.equal(stale.status, 1, stale.stderr);
-    assert.match(stale.stderr, /projection is stale/i);
+    assert.match(stale.stderr, /projection is stale: src\/themes\/cryptids_catalog\.blood/i);
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }

@@ -42,6 +42,6 @@ export async function loadGenerator(source) {
     names: (word, seed, roll = 0) => namesWith(generate, word, seed, roll),
     robotics: (trait, seed, roll = 0) => namesWith(generateRobotics, trait, seed, roll),
     food: (word, seed, roll = 0) => namesWith(generateFood, word, seed, roll),
-    cryptids: (seed, roll = 0) => namesWith(generateCryptids, "", seed, roll),
+    cryptids: (seed, roll = 0, cue = "") => namesWith(generateCryptids, cue, seed, roll),
   };
 }

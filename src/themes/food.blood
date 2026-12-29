@@ -7,12 +7,7 @@ priv struct FoodRoll {
 
 priv fn generate_food(input: [u8], seed: u32, roll: u32) -> FoodRoll {
     let invalid = FoodRoll { names: "", fell_back: false }
-    if input.len() > INPUT_LIMIT { return invalid }
-    let cue = normalized_job(input)
-    if cue.is_empty() {
-        let decoded = std.text.from_utf8_slice(input) catch { std.Malformed { .. } => return invalid }
-        if !decoded.trim().is_empty() { return invalid }
-    }
+    let .Some(cue) = optional_job(input) else { return invalid }
 
     let cue_names = food_cue_names(cue)
     let fell_back = !cue.is_empty() && cue_names.is_empty()

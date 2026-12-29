@@ -16,6 +16,7 @@ const files = {
   "generator.mjs": ["generator.mjs", "text/javascript"],
   "techbro-cues.json": ["techbro-cues.json", "application/json"],
   "food-cues.json": ["food-cues.json", "application/json"],
+  "cryptid-cues.json": ["cryptid-cues.json", "application/json"],
   "style.css": ["style.css", "text/css"],
   "mascot.webp": ["mascot.webp", "image/webp"],
   "social-card.png": ["social-card.png", "image/png"],
@@ -68,7 +69,7 @@ async function ready(page) {
   return button;
 }
 
-for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.json", "food-cues.json"]) {
+for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.json", "food-cues.json", "cryptid-cues.json"]) {
   test(`failed ${asset} gives reload guidance and recovers`, () => withPage(async page => {
     const path = `${url}${asset}`;
     await page.route(path, route => route.fulfill({ status: 404 }));
@@ -811,51 +812,63 @@ test("Food rolls cue-free and supported names offline and rerolls the last selec
   assert.equal(requests.length, requestCount);
 }));
 
-test("Cryptids hides cue controls and rolls five approved names offline", () => withPage(async page => {
+test("Cryptids uses optional job cues, keyboard browse and committed rerolls offline", () => withPage(async page => {
   const requests = [];
   page.on("request", request => requests.push(request.url()));
   await page.goto(url);
   const generate = await ready(page);
   const theme = page.getByRole("combobox", { name: "Theme" });
-  assert.equal(await theme.getByRole("option", { name: "Polite Monsters & Cryptids" }).count(), 1);
-  const input = page.getByRole("textbox", { name: "Job word", exact: true });
   const browse = page.getByText("Browse cues", { exact: true });
   const reroll = page.getByRole("button", { name: "Reroll names" });
   const rows = page.getByRole("listitem");
-  await input.fill("diff");
-  await generate.click();
-  assert.equal(await rows.count(), 5);
-  await browse.click();
+  const names = () => rows.allTextContents();
+  const status = page.getByRole("status");
   const requestCount = requests.length;
   await page.context().setOffline(true);
   await theme.selectOption("cryptids");
-  assert.equal(await input.isVisible(), false);
-  assert.equal(await browse.isVisible(), false);
-  assert.equal(await page.getByRole("combobox", { name: "Bot trait" }).isVisible(), false);
-  assert.equal(await page.getByRole("group", { name: "Suggested job cues" }).isVisible(), false);
-  assert.equal(await rows.count(), 0);
-  assert.ok(await reroll.isDisabled());
-
-  await generate.press("Enter");
-  const heading = page.getByRole("heading", { name: "Polite Monsters & Cryptids names", exact: true });
-  await heading.waitFor();
-  const prior = await rows.allTextContents();
-  const { general } = JSON.parse(await readFile(new URL("../data/cryptid-names.json", import.meta.url), "utf8"));
-  assert.equal(prior.length, 5);
-  assert.equal(new Set(prior).size, 5);
-  assert.ok(prior.every(name => general.includes(name)));
-  assert.match(await page.getByRole("status").ariaSnapshot(), /Five names ready.*Polite Monsters & Cryptids/s);
-  await reroll.press("Enter");
-  const next = await rows.allTextContents();
-  assert.equal(next.length, 5);
-  assert.equal(new Set(next).size, 5);
-  assert.ok(next.every(name => general.includes(name)));
-  assert.equal(next.filter(name => !prior.includes(name)).length, 4);
-
-  await theme.selectOption("techbro");
+  const input = page.getByRole("textbox", { name: "Job word (optional)", exact: true });
   assert.ok(await input.isVisible());
   assert.ok(await browse.isVisible());
+  assert.equal(await page.getByRole("combobox", { name: "Bot trait" }).isVisible(), false);
+  assert.ok(await reroll.isDisabled());
+  const { general, cues } = JSON.parse(await readFile(new URL("../data/cryptid-names.json", import.meta.url), "utf8"));
+  const heading = page.locator("#result-word");
+  const assertNames = async pool => {
+    const picks = await names();
+    assert.equal(picks.length, 5);
+    assert.equal(new Set(picks).size, 5);
+    assert.ok(picks.every(name => pool.includes(name)));
+    return picks;
+  };
+
+  await generate.press("Enter");
+  await heading.filter({ hasText: /^Polite Monsters & Cryptids names$/ }).waitFor();
+  await assertNames(general);
+  await browse.press("Enter");
+  const index = page.getByRole("combobox", { name: "Available job cues" });
+  assert.deepEqual(await index.getByRole("option").allTextContents(), Object.keys(cues).sort());
+  await index.selectOption("triage");
+  await page.getByRole("button", { name: "Use cue" }).press("Enter");
+  await heading.filter({ hasText: "Polite Monsters & Cryptids names for triage" }).waitFor();
+  const prior = await assertNames(cues.triage);
+
+  await input.fill("orbit");
+  await reroll.press("Enter");
+  assert.match(await heading.textContent(), /for triage$/);
+  const next = await assertNames(cues.triage);
+  assert.equal(next.filter(name => !prior.includes(name)).length, 4);
+  await generate.press("Enter");
+  await heading.filter({ hasText: /^Polite Monsters & Cryptids names$/ }).waitFor();
+  await assertNames(general);
+  assert.match(await status.ariaSnapshot(), /No Cryptids names for that job.*general/i);
+
+  await input.fill("bad cue");
+  await generate.press("Enter");
+  assert.equal(await input.getAttribute("aria-invalid"), "true");
   assert.equal(await rows.count(), 0);
+  assert.match(await status.ariaSnapshot(), /Enter one job word/);
+  await theme.selectOption("techbro");
+  assert.ok(await page.getByRole("textbox", { name: "Job word", exact: true }).isVisible());
   assert.ok(await reroll.isDisabled());
   assert.equal(requests.length, requestCount);
 }));

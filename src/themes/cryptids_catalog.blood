@@ -113,3 +113,17 @@ priv fn cryptids_general_names() -> Vec<str> {
         "Motivational Mummy"
     ]
 }
+
+priv fn cryptids_cue_names(word: str) -> Vec<str> {
+    match word {
+        "access" => ["Vampire, By Invitation Only", "Skeleton Keyholder", "Gargoyle at the Turnstile", "Please Badge In, Banshee", "The Poltergeist Has Read-Only", "Single-Sign-Ogre", "Doppelgänger, Second Factor", "No Guest Pass for Nessie", "Role-Based Bogeyman", "Do Not Prop Open the Portal", "The Unicorn Cannot See Payroll"]
+        "backup" => ["The Mummy Kept a Copy", "The Doppelgänger on Cold Standby", "The Crypt From Yesterday", "Hydra With a Spare Head", "The Undead Disk Image", "The Ghost of Files Past", "The Tomb of Last Resort", "Nightly Resurrection Clerk", "The Point-in-Time Poltergeist", "The Coffin Has a Mirror", "Vampire in the Recovery Window", "The Dragon Guards Yesterday"]
+        "incident" => ["Please Replug the Kraken", "The Banshee Called a P1", "The Hydra Is Paging Itself", "The Gargoyle Has the Runbook", "The Swamp Is Operational Again", "A Ghoul in the War Room", "The Gremlin Was Unrelated", "The Lich Knows When It Broke", "The Bridge Troll Is on the Bridge", "The Unicorn Broke Production", "The Outage Ogre Is Mitigated"]
+        "monitor" => ["Gargoyle on the Dashboard", "Banshee, Alerting Only", "Tentacles on the Pulse", "The Heartbeatless Monitor", "The Ghost Sees Dead Processes", "The Mothman Who Cried Outage", "Yeti Has Not Been Observed", "The Dragon Watches the Smoke", "The Bog's Last Known Good", "The Troll Is Within Threshold", "The Poltergeist Counts Blips", "The Wyvern Watches Your P99"]
+        "prune" => ["The Vampire Deletes Stale Branches", "Skeleton Crew, Taking Out the Dead", "The Lich Believes in Expiration", "Tombstone With a Retention Date", "Hydra With Fewer Heads", "The Gremlin Found Seventeen Copies", "Sphinx of the Unused Things", "A Manticore With Garden Shears", "The Banshee Was Not Retained", "The Goblin Eats Orphaned Files", "The Chimera Drops a Component"]
+        "schedule" => ["Werewolf, Pending Moon Availability", "The Sphinx Finds a Time That Works", "The Vampires Declined the Morning Slot", "The Minotaur Booked the Other Room", "The Troll Is Free Under the Bridge", "Skeleton Crew, Standing Meeting", "Tentacles Have a Hard Stop", "The Gargoyle Is Booked Solid", "The Hydra Needs Eight Calendars", "Half Past Hellhound", "Golem Against Daylight Saving", "The Nixie Has a Floating Appointment"]
+        "test" => ["The Gremlin Reproduced It Twice", "It Passes on the Goblin's Machine", "The Chimera Changed One Variable", "The Vampire Fails in Sunlight", "Sphinx With an Unhappy Path", "The Poltergeist Flakes on Tuesdays", "The Mummy Wrapped a Boundary Case", "Minotaur With a Path Coverage Map", "The Dragon Ran a Smoke Test", "The Canary Turned Into a Cockatrice", "No Repro for Nessie", "The Hydra Executes in Parallel"]
+        "triage" => ["One Head Per Queue", "The Ogre Will Route You Now", "The Sphinx Needs One More Detail", "Nessie Handles Submerged Requests", "The Boggart Tagged It Urgent", "The Goblin Found the Owner", "The Minotaur Knows Where This Goes", "The Shared Inbox Is Haunted", "The Werewolf Routes by Moon Phase", "Your Ticket Has Been Devoured"]
+        _ => []
+    }
+}

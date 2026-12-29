@@ -22,6 +22,7 @@ let generator;
 let lastRoll;
 let techbroCues;
 let foodCues;
+let cryptidCues;
 let pendingFallback;
 
 function clearPicker() {
@@ -32,6 +33,7 @@ function clearPicker() {
 }
 
 function indexFor(selectedTheme) {
+  if (selectedTheme === "cryptids") return cryptidCues;
   return selectedTheme === "food" ? foodCues : techbroCues;
 }
 
@@ -50,7 +52,7 @@ function suggestions(query) {
   });
   matches.sort(([left], [right]) => Number(right.startsWith(text)) - Number(left.startsWith(text)));
   if (matches.length) return matches.slice(0, 5).map(([cue]) => cue);
-  if (theme.value === "food") return [];
+  if (theme.value !== "techbro") return [];
   return ["diagnose", "cache", "deploy"].filter(cue => Object.hasOwn(cueIndex, cue));
 }
 
@@ -100,10 +102,9 @@ function showRoll(selectedTheme, word, seed, roll) {
     const food = selectedTheme === "food";
     const cryptids = selectedTheme === "cryptids";
     const draw = robotics ? generator.robotics : food ? generator.food : generator.names;
-    const names = cryptids ? generator.cryptids(entropy, roll) : draw(word, entropy, roll);
-    const field = cryptids ? null : robotics ? trait : input;
+    const names = cryptids ? generator.cryptids(entropy, roll, word) : draw(word, entropy, roll);
+    const field = robotics ? trait : input;
     if (!names) {
-      if (!field) throw new Error("Cryptids generator returned no names");
       clearResults();
       field.setAttribute("aria-invalid", "true");
       status.textContent = robotics ? "Choose a bot trait or Surprise me." :
@@ -114,13 +115,13 @@ function showRoll(selectedTheme, word, seed, roll) {
 
     lastRoll = { theme: selectedTheme, word, seed: entropy, roll };
     reroll.disabled = false;
-    field?.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-invalid");
     const selection = robotics && [...trait.options].find(option => option.value === word).textContent;
-    const foodCue = food ? generator.normalizeJob(word) : null;
-    const matchedFoodCue = foodCue && Object.hasOwn(foodCues, foodCue);
-    heading.textContent = cryptids ? "Polite Monsters & Cryptids names" :
-      robotics ? `Robotics names for ${selection}` :
-      food ? (matchedFoodCue ? `Food & Beverage names for ${foodCue}` : "Food & Beverage names") :
+    const cue = food || cryptids ? generator.normalizeJob(word) : null;
+    const matchedCue = cue && Object.hasOwn(indexFor(selectedTheme), cue);
+    const themeHeading = cryptids ? "Polite Monsters & Cryptids names" : "Food & Beverage names";
+    heading.textContent = robotics ? `Robotics names for ${selection}` :
+      food || cryptids ? (matchedCue ? `${themeHeading} for ${cue}` : themeHeading) :
       `Names for ${word.trim()}`;
     list.replaceChildren(...names.map(name => {
       const entry = document.createElement("li");
@@ -132,8 +133,9 @@ function showRoll(selectedTheme, word, seed, roll) {
     announcement.className = "visually-hidden";
     const context = selectedTheme === "techbro" ? `TechBro Rap. ${heading.textContent}` : heading.textContent;
     announcement.textContent = ` ${context}. ${names.join(". ")}.`;
-    const notice = foodCue && !matchedFoodCue ?
-      "No food names for that job. Using the general food pool. Five names ready." : "Five names ready.";
+    const poolKind = cryptids ? "Cryptids" : "food";
+    const notice = cue && !matchedCue ?
+      `No ${poolKind} names for that job. Using the general ${poolKind} pool. Five names ready.` : "Five names ready.";
     status.replaceChildren(notice, announcement);
   } catch {
     loadError();
@@ -148,14 +150,9 @@ form.addEventListener("submit", event => {
     return;
   }
 
-  if (theme.value === "cryptids") {
-    showRoll("cryptids", "", undefined, 0);
-    return;
-  }
-
   const word = input.value;
-  if (theme.value === "food") {
-    showRoll("food", word, undefined, 0);
+  if (theme.value === "food" || theme.value === "cryptids") {
+    showRoll(theme.value, word, undefined, 0);
     return;
   }
 
@@ -212,16 +209,15 @@ theme.addEventListener("change", () => {
   clearPicker();
   clearResults();
   const robotics = theme.value === "robotics";
-  const food = theme.value === "food";
-  const cryptids = theme.value === "cryptids";
-  jobs.hidden = robotics || cryptids;
+  const optionalJob = theme.value === "food" || theme.value === "cryptids";
+  jobs.hidden = robotics;
   browse.hidden = jobs.hidden;
   browse.open = false;
   traits.hidden = !robotics;
   input.removeAttribute("aria-invalid");
   trait.removeAttribute("aria-invalid");
-  jobLabel.textContent = food ? "Job word (optional)" : "Job word";
-  example.textContent = food ? "Try triage or leave it blank for a mixed roll." :
+  jobLabel.textContent = optionalJob ? "Job word (optional)" : "Job word";
+  example.textContent = optionalJob ? "Try triage or leave it blank for a mixed roll." :
     "Try diff or cache, or search for a cue such as CI doctor.";
   if (!jobs.hidden) showAvailableCues();
   status.textContent = `${theme.selectedOptions[0].textContent} ready.`;
@@ -230,12 +226,15 @@ theme.addEventListener("change", () => {
 status.textContent = "Loading the name generator…";
 try {
   const { loadGenerator } = await import("./generator.mjs");
-  const [response, techbroIndex, foodIndex] = await Promise.all([
-    fetch("./botnames.wasm"), fetch("./techbro-cues.json"), fetch("./food-cues.json"),
+  const [response, techbroIndex, foodIndex, cryptidIndex] = await Promise.all([
+    fetch("./botnames.wasm"), fetch("./techbro-cues.json"), fetch("./food-cues.json"), fetch("./cryptid-cues.json"),
   ]);
-  if (!response.ok || !techbroIndex.ok || !foodIndex.ok) throw new Error("Generator asset is unavailable");
+  if ([response, techbroIndex, foodIndex, cryptidIndex].some(asset => !asset.ok)) {
+    throw new Error("Generator asset is unavailable");
+  }
   techbroCues = await techbroIndex.json();
   foodCues = Object.fromEntries((await foodIndex.json()).map(cue => [cue, []]));
+  cryptidCues = Object.fromEntries((await cryptidIndex.json()).map(cue => [cue, []]));
   showAvailableCues();
   generator = await loadGenerator(await response.arrayBuffer());
   controls.disabled = false;

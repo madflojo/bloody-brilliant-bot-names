@@ -2,7 +2,7 @@ namespace botnames
 
 priv fn usage() -> str {
     let options = robotics_trait_options("|")
-    "Usage: botnames <job-word>\n       botnames --theme robotics [$options|surprise]\n       botnames --theme food [job-word]\n       botnames --theme cryptids"
+    "Usage: botnames <job-word>\n       botnames --theme robotics [$options|surprise]\n       botnames --theme food [job-word]\n       botnames --theme cryptids [job-word]"
 }
 
 pub fn main() -> u8 fails { std.sys.IoError } {
@@ -17,8 +17,7 @@ pub fn main() -> u8 fails { std.sys.IoError } {
         let robotics = theme == "robotics"
         let food = theme == "food"
         let cryptids = theme == "cryptids"
-        if (themed && (args.len() > 3 || (!robotics && !food && !cryptids))) ||
-            (cryptids && args.len() != 2) || (!themed && args.len() != 1) {
+        if (themed && (args.len() > 3 || (!robotics && !food && !cryptids))) || (!themed && args.len() != 1) {
             std.sys.Stdio.eprintln(usage())
             return 2
         }
@@ -39,7 +38,10 @@ pub fn main() -> u8 fails { std.sys.IoError } {
             if result.fell_back { std.sys.Stdio.eprintln("No food names for that job. Using the general food pool.") }
             result.names
         } else if cryptids {
-            generate_cryptids(seed, 0)
+            let result = if args.len() == 3 { generate_cryptids(args[2].view_of(), seed, 0) }
+            else { generate_cryptids("", seed, 0) }
+            if result.fell_back { std.sys.Stdio.eprintln("No Cryptids names for that job. Using the general Cryptids pool.") }
+            result.names
         } else {
             generate(args[0].view_of(), seed, 0)
         }

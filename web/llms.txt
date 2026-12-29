@@ -2,6 +2,6 @@
 
 > A browser-based bot name generator by Benjamin Cane. It returns five names per roll and runs locally in the browser after the page loads.
 
-- [Bot name generator](https://madflojo.github.io/bloody-brilliant-bot-names/): TechBro Rap makes stage names from a job word. Robotics pairs traits with surnames of robotics figures. Food & Beverage draws reviewed food names with or without a job cue. Polite Monsters & Cryptids pairs folklore creatures with office life and takes no input.
+- [Bot name generator](https://madflojo.github.io/bloody-brilliant-bot-names/): TechBro Rap makes stage names from a job word. Robotics pairs traits with surnames of robotics figures. Food & Beverage draws reviewed food names with or without a job cue. Polite Monsters & Cryptids pairs folklore creatures with office life, with an optional job cue.
 - [Source code and CLI instructions](https://github.com/madflojo/bloody-brilliant-bot-names): The website and CLI share the same name generator.
 - [Benjamin Cane](https://bencane.com): Project creator.

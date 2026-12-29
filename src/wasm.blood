@@ -29,8 +29,8 @@ pub fn generate_food_wasm(input: [u8], mut output: [u8], seed: u32, roll: u32) -
 
 @export("bot_generate_cryptids")
 pub fn generate_cryptids_wasm(input: [u8], mut output: [u8], seed: u32, roll: u32) -> i32 {
-    if !input.is_empty() { return -1 }
-    write_text(generate_cryptids(seed, roll), mut output)
+    let result = generate_cryptids(input, seed, roll)
+    write_text(result.names, mut output)
 }
 
 priv fn write_text(names: str, mut output: [u8]) -> i32 {

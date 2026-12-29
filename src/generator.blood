@@ -27,6 +27,16 @@ priv fn normalized_job(input: [u8]) -> str {
     if has_letter { word } else { "" }
 }
 
+priv fn optional_job(input: [u8]) -> Option<str> {
+    if input.len() > INPUT_LIMIT { return .None }
+    let cue = normalized_job(input)
+    if cue.is_empty() {
+        let decoded = std.text.from_utf8_slice(input) catch { std.Malformed { .. } => return .None }
+        if !decoded.trim().is_empty() { return .None }
+    }
+    .Some(cue)
+}
+
 priv fn title_job(word: str) -> str {
     let first = std.text.decode_char(word, 0)
     let title = ""

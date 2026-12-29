@@ -165,14 +165,15 @@ test("the offline browser reaches retained shortlist names through real rerolls"
   const reroll = page.getByRole("button", { name: "Reroll names", exact: true });
   const entries = page.getByRole("listitem");
 
-  for (const [cue, original] of Object.entries(pools)) {
-    const choices = original.filter(name => namePools(cue).curated.includes(name));
-    if (!choices.length) continue;
+  for (const [cue, original] of Object.entries({ ...pools, cache: namePools("cache").curated })) {
+    const { curated } = namePools(cue);
+    const expected = original.filter(name => curated.includes(name));
+    if (!expected.length) continue;
     await input.fill(` ${cue.toUpperCase()} `);
     await generate.press("Enter");
-    const missing = new Set(choices);
+    const missing = new Set(expected);
     let previous;
-    for (let roll = 0; roll < 16 && missing.size; roll++) {
+    for (let roll = 0; roll < curated.length && missing.size; roll++) {
       if (roll) await reroll.press("Enter");
       const names = await entries.allTextContents();
       const keys = names.map(name => name.trim().toLowerCase().replace(/\s+/gu, " "));
@@ -261,7 +262,10 @@ test("TechBro cue search and explicit fallback work offline with keyboard", () =
   assert.equal((await results.allTextContents())[4], "Slice-T");
   await input.fill("log");
   await generate.press("Enter");
-  assert.ok((await results.allTextContents()).includes("Snoop Logg"));
+  const logNames = await results.allTextContents();
+  const logPool = namePools("logs").curated;
+  assert.ok(logNames.slice(0, 3).every(name => logPool.includes(name)));
+  assert.ok(logNames.slice(3).every(name => /\bLog\b/.test(name)));
 
   await input.fill("CI doctor");
   assert.match(await status.ariaSnapshot(), /suggested job cues: diagnose/i);

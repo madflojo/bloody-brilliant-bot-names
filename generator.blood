@@ -83,6 +83,18 @@ priv fn title_word(word: str) -> str {
     title[..end].clone()
 }
 
+priv fn explicit_job_start(input: str, tokens: Vec<str>) -> u64 {
+    if tokens.is_empty() || tokens[0] != "for" { return 0 }
+    let comma = input.find(",") catch { std.NotFound { .. } => input.len() }
+    let boundary = if comma < input.len() { words(input[..comma]).len() } else { tokens.len() }
+    for index in 1..boundary {
+        if index + 1 < boundary && tokens[index] == "the" && tokens[index + 1] == "bot" {
+            return index + 2
+        }
+    }
+    if comma < input.len() { boundary } else { 0 }
+}
+
 priv fn job_tokens(tokens: Vec<str>, catalog_actions: Vec<str>) -> Vec<str> {
     let filler = FILLER.split(" ")
     let style = STYLE.split(" ")
@@ -196,7 +208,9 @@ pub fn generate(description: [u8]) -> str {
     if description.len() > INPUT_LIMIT { return "" }
     let input = std.text.from_utf8_slice(description) catch { std.Malformed { .. } => return "" }
     let tokens = words(input)
-    let task_words = " ${std.text.join(tokens, " ")} "
+    let job_start = explicit_job_start(input, tokens)
+    let scoped = tokens.slice(job_start, tokens.len())
+    let task_words = " ${std.text.join(scoped, " ")} "
     let calm_phrase = task_words.contains(CALM_PHRASE)
     while task_words.contains(CALM_PHRASE) {
         task_words = task_words.replace(CALM_PHRASE, " ")

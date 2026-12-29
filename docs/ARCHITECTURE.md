@@ -37,9 +37,10 @@ flowchart LR
   filler. Treat “for” as the start of a trailing audience after a subject
   word or an action that already identifies a catalog job. “Caching for
   volunteers” retains “caching.” A generic verb such as “checks” still needs
-  a job word, so “checks for backups” retains “backups.” For descriptions
-  introduced by “for” or “helps,” skip the audience when followed by a verb
-  from the short general or catalog-action lists. For unfamiliar clause
+  a job word, so “checks for backups” retains “backups.” A leading “for”
+  clause ends at its first comma or explicit “the bot” marker. Without
+  either boundary, use the short general and catalog-action lists to locate
+  the job after “for” or “helps.” For unfamiliar clause
   structures, the token-based heuristic can retain audience words. Common modifiers such
   as “overlapping” do not become the topic. A description containing only
   filler, style cues, or general verbs prompts for a job.

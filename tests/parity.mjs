@@ -135,6 +135,12 @@ const namingCases = [
   },
 ];
 
+namingCases.push({
+  phase: "regression",
+  description: "For upgrade staff, the bot caches images",
+  want: ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"],
+});
+
 const actionCases = [
   { actions: ["cache", "caches", "caching"], want: ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"] },
   { actions: ["lint", "lints", "linting"], want: ["Lint Eastwood", "Steady Brownie", "Lint Lynx"] },
@@ -151,6 +157,17 @@ const actionCases = [
 for (const { actions, audience = "database volunteers", want } of actionCases) {
   for (const action of actions) {
     namingCases.push({ phase: "regression", description: `${action} for ${audience}`, want });
+    const task = actions[0] === "cache" ? "lints code" : "caches images";
+    const taskNames = actions[0] === "cache" ?
+      ["Lint Eastwood", "Steady Brownie", "Lint Lynx"] :
+      ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"];
+    for (const delimiter of [", ", " the bot "]) {
+      namingCases.push({
+        phase: "regression",
+        description: `For ${action} staff${delimiter}${task}`,
+        want: taskNames,
+      });
+    }
   }
 }
 

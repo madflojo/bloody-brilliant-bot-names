@@ -568,7 +568,7 @@ test("Food Wasm draws curated names with a general fallback and varied rerolls",
   assert.deepEqual(generator.food("", 0), generator.food(" ".repeat(64), 0));
   const triage = generator.food(" TRIAGE ", 0);
   nameSet(triage);
-  assert.ok(triage.includes("Maydayonnaise"));
+  assert.ok(triage.includes("Sort and Pepper"));
   const general = generator.food("", 0);
   nameSet(general);
   assert.ok(general.includes("Big Dill"));

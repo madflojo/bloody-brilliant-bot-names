@@ -95,7 +95,8 @@ python3 -m http.server --directory build/site --bind 127.0.0.1 8000
 ```
 
 Run `npm ci --ignore-scripts` and `make browser-tests` to test the built page
-in an installed Google Chrome. Playwright is a development dependency only.
+in an installed Google Chrome. The Bloodwright runner requires Node.js 24.11
+or a later 24 release, or Node.js 25.9 or later. It is used only for browser tests.
 
 Edit [the TechBro name catalog](data/techbro-names.json) to add curated
 names or vetted sound-alikes. Run `make update-techbro-names` to regenerate

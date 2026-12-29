@@ -123,11 +123,6 @@ const namingCases = [
     description: "For database volunteers, the bot caches images",
     want: ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"],
   },
-  ...["Cache", "Caches", "Caching"].map(action => ({
-    phase: "regression",
-    description: `${action} for database volunteers`,
-    want: ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"],
-  })),
   {
     phase: "regression",
     description: "Tracks time",
@@ -139,6 +134,25 @@ const namingCases = [
     want: ["Restorey McFly", "Sleepy Phoenix", "Restore Stork"],
   },
 ];
+
+const actionCases = [
+  { actions: ["cache", "caches", "caching"], want: ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"] },
+  { actions: ["lint", "lints", "linting"], want: ["Lint Eastwood", "Steady Brownie", "Lint Lynx"] },
+  { actions: ["patch", "patches", "patching"], want: ["Updatimus Prime", "Steady Salamander", "Patch Panther"] },
+  { actions: ["restore", "restores", "restoring"], want: ["Restorey McFly", "Steady Phoenix", "Restore Stork"] },
+  { actions: ["schedule", "schedules", "scheduling"], want: ["Cron Swanson", "Steady Hippogriff", "Cron Crane"] },
+  {
+    actions: ["upgrade", "upgrades", "upgrading"],
+    audience: "dependency compatibility",
+    want: ["Updatimus Prime", "Steady Hydra", "Deptuna"],
+  },
+];
+
+for (const { actions, audience = "database volunteers", want } of actionCases) {
+  for (const action of actions) {
+    namingCases.push({ phase: "regression", description: `${action} for ${audience}`, want });
+  }
+}
 
 for (const { phase, description, want } of namingCases) {
   test(`[${phase}] ${description}`, context => {

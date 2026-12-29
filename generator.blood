@@ -5,7 +5,6 @@ priv const OUTPUT_LIMIT: u64 = 256
 priv const WORD_LIMIT: u64 = 24
 priv const FILLER: str = "a an and are as at be bot by for from help helps helping in is it of on or overlapping that the their this to using via with"
 priv const GENERAL: str = "analyzes automates checks collects handles manages monitors processes reconcile reconciles reconciling runs tracks watches"
-priv const CATALOG_ACTIONS: str = "cache caches caching lint lints linting patch patches patching restore restores restoring schedule schedules scheduling upgrade upgrades upgrading"
 priv const CALM_PHRASE: str = " takes its time "
 priv const STYLE: str = "automatically calm calmly cranky curious curiously emergency fast frantic fussy gently hangry hungry immediately investigative meticulous overnight patiently pedantic quiet quietly silently sleepy slow slowly strict strictly urgent urgently"
 
@@ -20,6 +19,7 @@ priv enum Mood { Neutral, Calm, Urgent, Curious, Strict, Hangry }
 
 priv struct Task {
     id: Job
+    actions: str
     strong: str
     weak: str
 }
@@ -83,11 +83,10 @@ priv fn title_word(word: str) -> str {
     title[..end].clone()
 }
 
-priv fn job_tokens(tokens: Vec<str>) -> Vec<str> {
+priv fn job_tokens(tokens: Vec<str>, catalog_actions: Vec<str>) -> Vec<str> {
     let filler = FILLER.split(" ")
     let style = STYLE.split(" ")
     let actions = GENERAL.split(" ")
-    let catalog_actions = CATALOG_ACTIONS.split(" ")
     let start: u64 = 0
     let leading = true
     let audience_first = false
@@ -202,14 +201,20 @@ pub fn generate(description: [u8]) -> str {
     while task_words.contains(CALM_PHRASE) {
         task_words = task_words.replace(CALM_PHRASE, " ")
     }
-    let job = job_tokens(std.text.split_whitespace(task_words))
+    let pools = tasks()
+    let action_words = ""
+    for task in pools {
+        action_words.push(task.actions)
+        action_words.push(" ")
+    }
+    let job = job_tokens(std.text.split_whitespace(task_words), std.text.split_whitespace(action_words))
     let word = topic(job)
     if word.is_empty() { return "" }
 
     let mood = describe_mood(tokens, calm_phrase)
     let scores: Map<Job, u64> = Map.new()
-    for task in tasks() {
-        let strong = matches(job, task.strong)
+    for task in pools {
+        let strong = matches(job, task.strong) + matches(job, task.actions)
         if strong > 0 {
             scores.insert(task.id, strong * 16 + matches(job, task.weak))
         }

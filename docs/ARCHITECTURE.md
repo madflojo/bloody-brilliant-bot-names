@@ -43,8 +43,9 @@ flowchart LR
   structures, the token-based heuristic can retain audience words. Common modifiers such
   as “overlapping” do not become the topic. A description containing only
   filler, style cues, or general verbs prompts for a job.
-- Match complete case-folded words against task cues. Strong cues identify
-  jobs and weak cues count only alongside a strong cue in that category.
+- Match complete case-folded words against task cues. The catalog owns each
+  job's action forms. Each action form also counts as a strong cue for the
+  same job. Weak cues count only alongside a strong cue in that category.
   Rank candidates by strongest task match, breadth of category matches,
   work-style fit, then catalog order. Select beast and mood independently.
 - Return exactly three single-line names in theme order. Normalize case and

@@ -2,15 +2,15 @@ namespace botnames
 
 priv fn tasks() -> Vec<Task> {
     [
-        Task { id: .Restore, strong: "restore restores restoring recovery backup backups", weak: "snapshot snapshots recover rollback" },
-        Task { id: .Expenses, strong: "expense expenses receipts reimburse reimbursement", weak: "money receipt spending costs" },
-        Task { id: .Database, strong: "database databases sql postgres mysql sqlite", weak: "query queries records rows" },
-        Task { id: .Schedule, strong: "schedule schedules scheduling cron calendar", weak: "timer reminders jobs recurring" },
-        Task { id: .Lint, strong: "lint lints linting linter format formatter", weak: "style formatting rules code" },
-        Task { id: .Dependencies, strong: "dependency dependencies dependabot upgrades", weak: "updates update packages versions" },
-        Task { id: .Patch, strong: "patch patches patching hotfix hotfixes", weak: "security vulnerabilities fixes fix" },
-        Task { id: .Cache, strong: "cache caches caching memoizes memoization", weak: "latency responses speedy fast" },
-        Task { id: .Guard, strong: "guard guards guarding watchdog", weak: "watch patrol protects security" }
+        Task { id: .Restore, actions: "restore restores restoring", strong: "recovery backup backups", weak: "snapshot snapshots recover rollback" },
+        Task { id: .Expenses, actions: "", strong: "expense expenses receipts reimburse reimbursement", weak: "money receipt spending costs" },
+        Task { id: .Database, actions: "", strong: "database databases sql postgres mysql sqlite", weak: "query queries records rows" },
+        Task { id: .Schedule, actions: "schedule schedules scheduling", strong: "cron calendar", weak: "timer reminders jobs recurring" },
+        Task { id: .Lint, actions: "lint lints linting", strong: "linter format formatter", weak: "style formatting rules code" },
+        Task { id: .Dependencies, actions: "upgrade upgrades upgrading", strong: "dependency dependencies dependabot", weak: "updates update packages versions" },
+        Task { id: .Patch, actions: "patch patches patching", strong: "hotfix hotfixes", weak: "security vulnerabilities fixes fix" },
+        Task { id: .Cache, actions: "cache caches caching", strong: "memoizes memoization", weak: "latency responses speedy fast" },
+        Task { id: .Guard, actions: "", strong: "guard guards guarding watchdog", weak: "watch patrol protects security" }
     ]
 }
 

@@ -91,7 +91,7 @@ priv fn job_tokens(tokens: Vec<str>) -> Vec<str> {
     let start: u64 = 0
     let leading = true
     let audience_first = false
-    let has_subject = false
+    let has_job = false
     for index in 0..tokens.len() {
         let word = tokens[index]
         if leading {
@@ -103,17 +103,19 @@ priv fn job_tokens(tokens: Vec<str>) -> Vec<str> {
             if filler.contains(word) || style.contains(word) { continue }
             leading = false
         }
-        let is_action = actions.contains(word) || catalog_actions.contains(word)
+        let catalog_action = catalog_actions.contains(word)
+        let is_action = actions.contains(word) || catalog_action
         if audience_first {
             if is_action {
                 start = index
                 audience_first = false
+                has_job = catalog_action
             }
             continue
         }
-        if word == "for" && has_subject { return tokens.slice(start, index) }
-        if !is_action && !filler.contains(word) && !style.contains(word) {
-            has_subject = true
+        if word == "for" && has_job { return tokens.slice(start, index) }
+        if catalog_action || (!is_action && !filler.contains(word) && !style.contains(word)) {
+            has_job = true
         }
     }
     tokens.slice(start, tokens.len())

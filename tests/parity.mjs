@@ -123,6 +123,11 @@ const namingCases = [
     description: "For database volunteers, the bot caches images",
     want: ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"],
   },
+  ...["Cache", "Caches", "Caching"].map(action => ({
+    phase: "regression",
+    description: `${action} for database volunteers`,
+    want: ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"],
+  })),
   {
     phase: "regression",
     description: "Tracks time",

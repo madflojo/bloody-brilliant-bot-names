@@ -48,7 +48,7 @@ errors, and failed required acceptance checks block delivery.
 | Generator and catalog | Known job, overlapping jobs, independent tone cue, unsupported job with a leading style cue or trailing audience, mood-only correction, three distinct names, and bounded output. |
 | CLI | Exact theme order, invalid input error and exit status, UTF-8 boundaries, and success after a corrected invocation. |
 | WebAssembly and browser | Native parity, bounded output, unchanged undersized output buffer followed by success, distinct announcements for successive results, loading and readiness, JavaScript and Wasm load failure with reload recovery, keyboard and screen-reader feedback, corrected input, offline generation, and no storage writes. |
-| Hosted delivery | Required checks on PR head, merged default-branch run, smoke checks of both archives in the single downloaded artifact, and recognized Dependabot configuration. |
+| Hosted delivery | Required checks on PR head, merged default-branch run, smoke checks of both archives in the single downloaded artifact, and recognized Dependabot configuration. Check the native Apple Silicon archive and checksum and the Pages project path. |
 
 As behavior lands, move the same passing case into blocking regression coverage.
 Keep one definition and one active group per case. A failing regression blocks
@@ -65,5 +65,9 @@ against the candidate head, including keyboard behavior and screen-reader
 behavior where a screen reader is available. Record any coverage gap.
 After merge, verify the default-branch SHA and hosted checks, smoke-test both
 archives in the downloaded artifact from that run, and verify Dependabot recognition.
+For public delivery, verify the Pages deployment and a real naming run.
+Download `botnames-macos-arm64-<commit SHA>` from that same main run and
+verify its archive and checksum on Apple Silicon. The release owner attaches
+both files to the release for that commit and verifies the downloads.
 Close the two release work items when their evidence is complete. Catalog
 expansion is ongoing backlog.

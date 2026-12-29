@@ -87,6 +87,18 @@ Exercise task precedence, tone changes, fallback, collisions, UTF-8 limits,
 and invalid-then-valid submissions. Verify keyboard operation, asset-load
 recovery, absence of storage writes, and offline generation in a browser.
 Measure native startup, browser startup and generation, and total asset size.
-CI uses Ubuntu 24.04 on x86-64, checksum-verified tool downloads and
-read-only repository access. Successful main builds publish one commit-scoped artifact containing
-both the Linux x86-64 and static web archives. Pull-request builds run the same checks. A bad revision can be reverted without data migration.
+CI builds the Linux CLI and static site on Ubuntu 24.04 x86-64. Browser
+checks serve the built site under its GitHub Pages project path. The macOS 15
+ARM64 job verifies the pinned compiler download, builds the native CLI,
+and tests the extracted archive and checksum on the runner.
+
+Successful `main` runs upload the Linux and web archives together and
+upload the macOS archive and checksum as a separate, commit-scoped artifact.
+They also deploy the checked static site to GitHub Pages after both build
+jobs pass. Deployments run one at a time, retain queued jobs, and check the live
+`main` ref immediately before publishing. Only the deployment job receives Pages and
+identity-token write access. Pull requests use a read-only token. The release owner publishes
+the verified macOS files from the main run for the release commit.
+
+Revert a bad site revision through Git and deploy the new main build.
+The application has no data migration.

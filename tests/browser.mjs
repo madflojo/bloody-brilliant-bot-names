@@ -7,12 +7,13 @@ import { after, before, test } from "node:test";
 import { chromium } from "playwright";
 
 const site = resolve(process.env.BOTNAMES_WEB_DIR || "build/site");
+const basePath = "/bloody-brilliant-bot-names/";
 const files = {
-  "/": ["index.html", "text/html"],
-  "/app.mjs": ["app.mjs", "text/javascript"],
-  "/generator.mjs": ["generator.mjs", "text/javascript"],
-  "/style.css": ["style.css", "text/css"],
-  "/botnames.wasm": ["botnames.wasm", "application/wasm"],
+  "": ["index.html", "text/html"],
+  "app.mjs": ["app.mjs", "text/javascript"],
+  "generator.mjs": ["generator.mjs", "text/javascript"],
+  "style.css": ["style.css", "text/css"],
+  "botnames.wasm": ["botnames.wasm", "application/wasm"],
 };
 let browser;
 let server;
@@ -21,7 +22,7 @@ let url;
 before(async () => {
   const assets = new Map();
   for (const [path, [file, type]] of Object.entries(files)) {
-    assets.set(path, { body: await readFile(resolve(site, file)), type });
+    assets.set(`${basePath}${path}`, { body: await readFile(resolve(site, file)), type });
   }
   server = createServer((request, response) => {
     const asset = assets.get(request.url);
@@ -30,7 +31,7 @@ before(async () => {
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
-  url = `http://127.0.0.1:${server.address().port}`;
+  url = `http://127.0.0.1:${server.address().port}${basePath}`;
   browser = await chromium.launch({ channel: "chrome" });
 });
 
@@ -60,7 +61,7 @@ async function ready(page) {
 
 for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm"]) {
   test(`failed ${asset} gives reload guidance and recovers`, () => withPage(async page => {
-    const path = `${url}/${asset}`;
+    const path = `${url}${asset}`;
     await page.route(path, route => route.fulfill({ status: 404 }));
     await page.goto(url);
     const status = page.getByRole("status");
@@ -78,7 +79,7 @@ test("keyboard-only offline use announces validation and results through the sta
   page.on("request", request => requests.push(request.url()));
   let releaseWasm;
   const gate = new Promise(release => { releaseWasm = release; });
-  await page.route(`${url}/botnames.wasm`, async route => {
+  await page.route(`${url}botnames.wasm`, async route => {
     await gate;
     await route.continue();
   });

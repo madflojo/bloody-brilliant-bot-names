@@ -5,16 +5,34 @@ a pun, a mythical beast, and an animal pairing. Both interfaces run on-device.
 
 ## Quickstart
 
-From a successful [main build](https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain),
-download the build artifact. Unzip the Actions download, then extract the
-Linux x86-64 CLI or static web `.tar.gz` archive inside it.
+Open the [browser app](https://madflojo.github.io/bloody-brilliant-bot-names/)
+and describe your bot's job and working style. Generation works offline
+after the page loads.
+
+### macOS CLI
+
+For Apple Silicon Macs running macOS 15 or later, download
+`botnames-macos-arm64.tar.gz` and its `.sha256` file from
+[GitHub Releases](https://github.com/madflojo/bloody-brilliant-bot-names/releases).
+In the download directory, verify, extract, and run the archive contents.
 
 ```sh
-./botnames "restores backups overnight and takes its time"
+shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &&
+  tar -xzf botnames-macos-arm64.tar.gz &&
+  ./botnames "restores backups overnight and takes its time"
 ```
 
-For the web bundle, serve the extracted directory over loopback and open
-[localhost on port 8000](http://127.0.0.1:8000/).
+The binary uses an ad hoc signature. This release has no Developer ID
+signature or Apple notarization. If Gatekeeper blocks it, build the CLI
+locally using the instructions below.
+
+### Linux CLI and local web bundle
+
+Download the build artifact from a successful
+[main build](https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain).
+Unzip it, then extract the Linux x86-64 CLI archive and run `./botnames`
+as above. For the static web archive, serve its extracted directory over
+loopback and open [localhost on port 8000](http://127.0.0.1:8000/).
 
 ```sh
 python3 -m http.server --bind 127.0.0.1 8000

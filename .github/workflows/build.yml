@@ -108,6 +108,7 @@ jobs:
     needs: [build, macos-cli]
     runs-on: ubuntu-24.04
     permissions:
+      contents: read
       pages: write
       id-token: write
     concurrency:
@@ -117,6 +118,17 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - name: Verify this run still matches main
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$GITHUB_SHA" != "$main_sha" ]]; then
+            printf 'Refusing stale Pages deployment. Run: %s. Current main: %s.\n' "$GITHUB_SHA" "$main_sha" >&2
+            exit 1
+          fi
+
       - name: Deploy the checked static site
         id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

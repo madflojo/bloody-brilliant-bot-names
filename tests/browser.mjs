@@ -17,6 +17,9 @@ const files = {
   "techbro-cues.json": ["techbro-cues.json", "application/json"],
   "style.css": ["style.css", "text/css"],
   "mascot.webp": ["mascot.webp", "image/webp"],
+  "social-card.png": ["social-card.png", "image/png"],
+  "sitemap.xml": ["sitemap.xml", "application/xml"],
+  "llms.txt": ["llms.txt", "text/plain"],
   "favicon.png": ["favicon.png", "image/png"],
   "botnames.wasm": ["botnames.wasm", "application/wasm"],
 };
@@ -378,4 +381,88 @@ test("the local mascot and generator fit narrow screens", () => withPage(async p
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     await page.context().setOffline(false);
   }
+}));
+
+const publicSite = "https://madflojo.github.io/bloody-brilliant-bot-names/";
+const repository = "https://github.com/madflojo/bloody-brilliant-bot-names";
+const authorWebsite = "https://bencane.com";
+const authorProfiles = ["https://github.com/madflojo", "https://www.linkedin.com/in/bencane/"];
+
+test("the page explains the generator and credits its creator without JavaScript", async () => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto(url);
+    assert.match(await page.title(), /Bot Name Generator/);
+    assert.match(await page.locator(".brand").innerText(), /TechBro Rap.*Robotics/s);
+    const footer = page.getByRole("contentinfo");
+    const links = {
+      "Project on GitHub": repository,
+      "Benjamin Cane": authorWebsite,
+      "GitHub": authorProfiles[0],
+      "LinkedIn": authorProfiles[1],
+    };
+    for (const [name, href] of Object.entries(links)) {
+      assert.equal(await footer.getByRole("link", { name, exact: true }).getAttribute("href"), href);
+    }
+  } finally {
+    await context.close();
+  }
+});
+
+test("the static page publishes consistent social metadata and creator identity", () => withPage(async page => {
+  await page.goto(url);
+  const value = (attribute, name) => page.locator(`meta[${attribute}="${name}"]`).getAttribute("content", { timeout: 500 });
+  const og = name => value("property", `og:${name}`);
+  const twitter = name => value("name", `twitter:${name}`);
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href", { timeout: 500 }), publicSite);
+  assert.equal(await og("url"), publicSite);
+  assert.equal(await og("type"), "website");
+  assert.equal(await og("site_name"), "Bloody Brilliant Bot Names");
+  assert.equal(await og("title"), await twitter("title"));
+  assert.equal(await og("description"), await value("name", "description"));
+  assert.equal(await og("description"), await twitter("description"));
+  assert.equal(await twitter("card"), "summary_large_image");
+  assert.equal(await og("image"), `${publicSite}social-card.png`);
+  assert.equal(await og("image"), await twitter("image"));
+  assert.deepEqual([await og("image:width"), await og("image:height")], ["1200", "630"]);
+  assert.match(await og("image:alt"), /robot/i);
+  assert.equal(await og("image:alt"), await twitter("image:alt"));
+
+  const { "@graph": entities } = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  const application = entities.find(entity => entity["@type"] === "WebApplication");
+  const creator = entities.find(entity => entity["@type"] === "Person");
+  assert.equal(application.url, publicSite);
+  assert.equal(application.creator["@id"], creator["@id"]);
+  assert.equal(creator.name, "Benjamin Cane");
+  assert.equal(creator.url, authorWebsite);
+  assert.deepEqual(creator.sameAs, authorProfiles);
+}));
+
+test("the packaged Pages subpath serves the share image and discovery files", () => withPage(async page => {
+  const card = await page.request.get(`${url}social-card.png`);
+  assert.equal(card.status(), 200, "the share image is packaged");
+  assert.equal(card.headers()["content-type"], "image/png");
+  await page.goto(url);
+  const dimensions = await page.evaluate(async () => {
+    const image = new Image();
+    image.src = "social-card.png";
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  });
+  assert.deepEqual(dimensions, [1200, 630]);
+
+  const sitemap = await page.request.get(`${url}sitemap.xml`);
+  assert.equal(sitemap.status(), 200);
+  const locations = await page.evaluate(xml => {
+    const doc = new DOMParser().parseFromString(xml, "text/xml");
+    return [...doc.getElementsByTagNameNS("http://www.sitemaps.org/schemas/sitemap/0.9", "loc")]
+      .map(node => node.textContent);
+  }, await sitemap.text());
+  assert.deepEqual(locations, [publicSite]);
+  const summary = await page.request.get(`${url}llms.txt`);
+  assert.equal(summary.status(), 200);
+  const text = await summary.text();
+  assert.match(text, /^# Bloody Brilliant Bot Names\n/);
+  for (const term of [publicSite, repository, "TechBro Rap", "Robotics"]) assert.ok(text.includes(term), term);
 }));

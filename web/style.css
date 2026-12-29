@@ -179,3 +179,17 @@ button:disabled { color: var(--muted); box-shadow: none; cursor: default; }
 .site-footer p a + a { margin-inline-start: 0.45em; }
 .site-footer a { color: inherit; font-weight: 720; text-underline-offset: 0.15em; }
 .site-footer a:hover { text-decoration-thickness: 0.15em; }
+
+.analytics-preference {
+  flex-basis: 100%;
+  padding-block-start: 0.65rem;
+  border-block-start: 1px solid var(--muted);
+}
+
+.analytics-preference button {
+  margin-block-end: 0.45rem;
+  background: var(--cream);
+}
+
+.analytics-preference button[aria-pressed="true"] { background: var(--lime); }
+#analytics-status:empty { display: none; }

@@ -32,8 +32,9 @@ flowchart LR
   trimming. It trims surrounding whitespace, applies Unicode case folding,
   and accepts only Unicode letters and digits 0–9, with at least one letter. Malformed
   UTF-8, internal separators, and punctuation are input errors.
-- Return exactly five names in selection order. Known jobs draw up to two
-  curated names first, then fill the set from job-based patterns. Unknown
+- Return exactly five names in selection order. Known jobs draw up to three
+  curated names first, then fill the set from job-based patterns. One
+  pattern uses the job word’s initial letter to choose a sound or rhyme hook. Unknown
   jobs use generated patterns throughout. Ignore case and whitespace when
   comparing names for uniqueness.
 - Both builds run the same deterministic selector given a word, 32-bit seed,

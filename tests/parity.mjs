@@ -7,7 +7,7 @@ import { loadGenerator } from "../build/site/generator.mjs";
 const cliPath = process.env.BOTNAMES_CLI || "build/botnames";
 const wasm = await readFile(process.env.BOTNAMES_WASM || "build/site/botnames.wasm");
 const generator = await loadGenerator(wasm);
-const diffNames = ["Diff Daddy", "Diff Jam", "Big Diff", "Diff on Wax", "MC Diff"];
+const diffNames = ["Diff Daddy", "Diff Jam", "Review-Tang", "Big Diff Energy", "Diff on Wax"];
 const encoder = new TextEncoder();
 
 function cli(...args) {
@@ -31,37 +31,38 @@ test("WebAssembly has no host imports", async () => {
 test("seeded known and unknown words use the shared ordered selector", () => {
   assert.deepEqual(generator.names(" Diff ", 0, 0), diffNames);
   assert.deepEqual(generator.names("orbit", 0, 0), [
-    "Big Orbit", "Orbit on Wax", "MC Orbit", "Orbit Breaks", "Young Orbit",
+    "Big Orbit Energy", "Orbit on Wax", "Ctrl Alt Orbit", "Orbit No Chill", "Drop the Orbit",
   ]);
-  assert.deepEqual(generator.names("queue", 0, 0).slice(0, 2), ["Queue-Tip", "Queue Latifah"]);
+  assert.deepEqual(generator.names("queue", 0, 0).slice(0, 3), ["Queue-Tip", "Queue Latifah", "Queue-Tang Clan"]);
+  assert.ok(generator.names("hydrate", 0, 13).includes("Hydrate Hype"));
 });
 
 test("known jobs mix curated and generated names on every tested roll", () => {
   const choices = {
-    backup: ["Big Snapshot"],
-    build: ["Build Boi", "Busta Builds"],
-    cache: ["Cache Money", "Lil Cache"],
-    cron: ["Cron Boi", "Cron the Don"],
-    deploy: ["Dr. Deploy"],
-    diff: ["Diff Daddy", "Diff Jam"],
+    backup: ["Big Snapshot", "Back That App Up", "Backup Dancer"],
+    build: ["Build Boi", "Busta Builds", "Compile E. Coyote", "Makefile Mike"],
+    cache: ["Cache Money", "Cache Me Outside", "The Notorious H.I.T."],
+    cron: ["Cron Boi", "Cron the Don", "Cron Job Marley"],
+    deploy: ["Dr. Deploy", "Ship Hop", "Prod by Dre"],
+    diff: ["Diff Daddy", "Diff Jam", "Review-Tang"],
     draft: ["Draft Punk"],
-    lint: ["Lint Bizkit", "LL Cool Lint"],
-    logs: ["Snoop Logg", "Notorious L.O.G."],
-    patch: ["Patch Lamar"],
-    query: ["A Tribe Called Query"],
-    queue: ["Queue-Tip", "Queue Latifah"],
+    lint: ["Lint Bizkit", "LL Cool Lint", "Linty Cent", "The Fresh Prints of CI"],
+    logs: ["Snoop Logg", "Notorious L.O.G.", "Ghostface Grepper"],
+    patch: ["Patch Lamar", "2Patch", "Patch the Ripper"],
+    query: ["A Tribe Called Query", "Join Legend", "SQL Seagal"],
+    queue: ["Queue-Tip", "Queue Latifah", "Queue-Tang Clan"],
     restore: ["Restore the Score"],
     rollback: ["Rollback Rocky"],
-    task: ["Task Malone"],
-    test: ["Run the Tests", "A Test Called Quest"],
-    trace: ["Trace Khalifa"],
+    task: ["Task Malone", "Taskmaster Flash", "T-Pending", "Backlog Boyz"],
+    test: ["Run the Tests", "A Test Called Quest", "The Test Coast", "Assert ’Em All"],
+    trace: ["Trace Khalifa", "Traceface Killah", "Busta Spans", "MC Hop Count"],
   };
   for (const [word, curated] of Object.entries(choices)) {
     for (let roll = 0; roll < 16; roll++) {
       const names = generator.names(word, 33, roll);
       nameSet(names);
       const hits = names.filter(name => curated.includes(name)).length;
-      assert.ok(hits > 0 && hits < 5, `expected a mixed roll for ${word}`);
+      assert.equal(hits, Math.min(curated.length, 3), `unexpected curated share for ${word}`);
       assert.notDeepEqual(nameSet(names), nameSet(generator.names(word, 33, roll + 1)), word);
     }
   }
@@ -98,8 +99,8 @@ test("CLI prints five lines and mixes known curated and generated names", () => 
     const names = result.stdout.slice(0, -1).split("\n");
     nameSet(names);
     if (word === "diff") {
-      assert.deepEqual(names.slice(0, 2).sort(), ["Diff Daddy", "Diff Jam"]);
-      assert.ok(names.slice(2).every(name => name.includes("Diff")));
+      assert.deepEqual(names.slice(0, 3).sort(), ["Diff Daddy", "Diff Jam", "Review-Tang"]);
+      assert.ok(names.slice(3).every(name => name.includes("Diff")));
     }
     if (word === "cache") assert.ok(names.includes("Cache Money"));
   }

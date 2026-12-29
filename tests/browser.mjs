@@ -124,7 +124,8 @@ test("keyboard-only offline use announces validation and results through the sta
   const second = await entries.allTextContents();
   assert.equal(new Set(second).size, 5);
   assert.notDeepEqual([...second].sort(), [...first].sort());
-  assert.ok(second.every(name => name.includes("Diff")));
+  assert.deepEqual(second.slice(0, 3).sort(), ["Diff Daddy", "Diff Jam", "Review-Tang"]);
+  assert.ok(second.slice(3).every(name => name.includes("Diff")));
   assert.equal(await input.inputValue(), "queue");
   const secondAnnouncement = await status.ariaSnapshot();
   assert.match(secondAnnouncement, /Five names ready/);

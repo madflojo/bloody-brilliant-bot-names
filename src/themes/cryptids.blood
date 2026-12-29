@@ -1,0 +1,5 @@
+namespace botnames
+
+priv fn generate_cryptids(seed: u32, roll: u32) -> str {
+    draw_reviewed_pool(cryptids_general_names(), seed, roll)
+}

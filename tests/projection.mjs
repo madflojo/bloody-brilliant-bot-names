@@ -107,3 +107,47 @@ test("Food projection enforces both pool depths and checks the browser cue list"
     await rm(cwd, { recursive: true, force: true });
   }
 });
+
+test("Cryptids projection validates reviewed names and detects stale compiled output", async () => {
+  const projectCryptids = fileURLToPath(new URL("../scripts/project-cryptid-names.mjs", import.meta.url));
+  const cwd = await mkdtemp(join(tmpdir(), "botnames-cryptids-projection-"));
+  const run = mode => {
+    const result = spawnSync(process.execPath, [projectCryptids, mode], { cwd, encoding: "utf8" });
+    if (result.error) throw result.error;
+    return result;
+  };
+  const data = join(cwd, "data", "cryptid-names.json");
+  const catalog = join(cwd, "src", "themes", "cryptids_catalog.blood");
+  const general = ["Ca$h Cryptid", ...Array.from({ length: 99 }, (_, index) => `Desk Cryptid ${index}`)];
+  const write = (names, extra = {}) => writeFile(data, JSON.stringify({ general: names, ...extra }));
+  try {
+    await mkdir(join(cwd, "data"));
+    await mkdir(join(cwd, "src", "themes"), { recursive: true });
+    for (const [names, extra, message] of [
+      [general.slice(1), {}, /at least 100/i],
+      [[...general.slice(0, 99), "Ｄｅｓｋ-Ｃｒｙｐｔｉｄ 0"], {}, /duplicate/i],
+      [[...general.slice(0, 99), "Cryptid\u2028On Call"], {}, /invalid name/i],
+      [[...general.slice(0, 99), "é".repeat(103)], {}, /invalid name/i],
+      [general, { cues: {} }, /only a general pool/i],
+    ]) {
+      await write(names, extra);
+      const invalid = run("--write");
+      assert.equal(invalid.status, 1, invalid.stderr);
+      assert.match(invalid.stderr, message);
+      await assert.rejects(access(catalog), { code: "ENOENT" });
+    }
+    await write(general);
+    const missing = run("--check");
+    assert.equal(missing.status, 1, missing.stderr);
+    assert.match(missing.stderr, /projection is stale/i);
+    assert.equal(run("--write").status, 0);
+    assert.match(await readFile(catalog, "utf8"), /Ca\$\$h Cryptid/);
+    assert.equal(run("--check").status, 0);
+    await write([...general, "Extra Cryptid"]);
+    const stale = run("--check");
+    assert.equal(stale.status, 1, stale.stderr);
+    assert.match(stale.stderr, /projection is stale/i);
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});

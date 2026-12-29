@@ -6,7 +6,8 @@ export async function loadGenerator(source) {
   const {
     memory, blood_alloc: allocate, __wasm_call_ctors: initialize,
     bot_input_limit: inputLimit, bot_output_limit: outputLimit, bot_generate: generate,
-    bot_generate_robotics: generateRobotics, bot_generate_food: generateFood, bot_normalize_job: normalizeJob,
+    bot_generate_robotics: generateRobotics, bot_generate_food: generateFood,
+    bot_generate_cryptids: generateCryptids, bot_normalize_job: normalizeJob,
   } = instance.exports;
 
   initialize?.();
@@ -41,5 +42,6 @@ export async function loadGenerator(source) {
     names: (word, seed, roll = 0) => namesWith(generate, word, seed, roll),
     robotics: (trait, seed, roll = 0) => namesWith(generateRobotics, trait, seed, roll),
     food: (word, seed, roll = 0) => namesWith(generateFood, word, seed, roll),
+    cryptids: (seed, roll = 0) => namesWith(generateCryptids, "", seed, roll),
   };
 }

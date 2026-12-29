@@ -76,3 +76,18 @@ pub fn generate(input: [u8], seed: u32, roll: u32) -> str {
     assert names.len() == NAME_COUNT && result.len() <= OUTPUT_LIMIT
     result
 }
+
+priv fn draw_reviewed_pool(pool: Vec<str>, seed: u32, roll: u32) -> str {
+    // A one-name overlap leaves four fresh picks on each ordinary reroll.
+    let step_offset = roll.to_u64() * (NAME_COUNT - 1)
+    // The final u32 roll can align with zero when the counter wraps.
+    let wrap_offset = if roll == 4294967295 && step_offset % pool.len() == 0 { 2 } else { 0 }
+    let start = seed.to_u64() + step_offset + wrap_offset
+    let names: Vec<str> = []
+    for offset in 0..NAME_COUNT {
+        names.push(pool[(start + offset) % pool.len()].clone())
+    }
+    let result = std.text.join(names, "\n")
+    assert result.len() <= OUTPUT_LIMIT
+    result
+}

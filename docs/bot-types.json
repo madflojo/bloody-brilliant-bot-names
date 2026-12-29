@@ -1,0 +1,1611 @@
+{
+  "title": "Bot Type Catalog",
+  "description": "Reusable one-word cues for bot naming. Each role describes a job and links to a public example of that work.",
+  "observed_utc": "2026-12-29",
+  "sources": [
+    {
+      "id": "grok",
+      "name": "Grok Marketplace",
+      "url": "https://grok.com/marketplace",
+      "index_entries": 97,
+      "index_unit": "public bot listings",
+      "sampled_references": 40
+    },
+    {
+      "id": "volt",
+      "name": "VoltAgent Awesome Codex Subagents",
+      "url": "https://github.com/VoltAgent/awesome-codex-subagents",
+      "revision": "89cb1ca1e22d3576f0e995d223c18d40126e2dbc",
+      "index_entries": 178,
+      "index_unit": "linked agent definitions at the recorded revision",
+      "sampled_references": 36
+    },
+    {
+      "id": "pelis",
+      "name": "Peli’s Agent Factory overview",
+      "url": "https://github.github.com/gh-aw/blog/2026-01-12-welcome-to-pelis-agent-factory/",
+      "coverage": "Examples in the overview and its linked workflow articles.",
+      "sampled_references": 10
+    },
+    {
+      "id": "status",
+      "name": "GitHub Agent Factory Status",
+      "url": "https://github.github.com/gh-aw/agent-factory-status/",
+      "index_entries": 384,
+      "index_unit": "linked workflow definitions in the status snapshot",
+      "sampled_references": 36
+    }
+  ],
+  "bot_types": [
+    {
+      "cue": "access",
+      "type": "Accessibility Tester",
+      "category": "assurance",
+      "job": "Checks product interactions for accessibility barriers.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "accessibility-tester",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/04-quality-security/accessibility-tester.toml"
+        }
+      ]
+    },
+    {
+      "cue": "evaluate",
+      "type": "Agent Evaluation Engineer",
+      "category": "assurance",
+      "job": "Designs checks for model prompts, tools and end-to-end workflows.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "eval-engineer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/13-llmops-evals-observability/eval-engineer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "architecture",
+      "type": "Architecture Guard",
+      "category": "assurance",
+      "job": "Checks whether changes respect intended architectural boundaries.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Architecture Guardian",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/architecture-guardian.md"
+        }
+      ]
+    },
+    {
+      "cue": "compatibility",
+      "type": "Breaking Change Checker",
+      "category": "assurance",
+      "job": "Looks for changes that could break existing consumers.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Breaking Change Checker",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/breaking-change-checker.md"
+        }
+      ]
+    },
+    {
+      "cue": "flag",
+      "type": "CLI Consistency Checker",
+      "category": "assurance",
+      "job": "Checks that related commands agree on interface conventions.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "CLI Consistency Checker",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/cli-consistency-checker.md"
+        }
+      ]
+    },
+    {
+      "cue": "diff",
+      "type": "Code Reviewer",
+      "category": "assurance",
+      "job": "Evaluates changes for correctness, clarity and ease of maintenance.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "code-reviewer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/04-quality-security/code-reviewer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "comply",
+      "type": "Compliance Auditor",
+      "category": "assurance",
+      "job": "Reviews evidence against compliance controls and surfaces gaps.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "compliance-auditor",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/04-quality-security/compliance-auditor.toml"
+        }
+      ]
+    },
+    {
+      "cue": "style",
+      "type": "Continuous Style Checker",
+      "category": "assurance",
+      "job": "Keeps implementation consistent with a project's established style.",
+      "references": [
+        {
+          "source": "pelis",
+          "entry": "Introducing Continuous Style",
+          "url": "https://github.github.com/gh-aw/blog/2026-01-13-meet-the-workflows-continuous-style/"
+        }
+      ]
+    },
+    {
+      "cue": "coverage",
+      "type": "Coverage Improvement Agent",
+      "category": "assurance",
+      "job": "Finds important uncovered behavior and proposes tests.",
+      "references": [
+        {
+          "source": "pelis",
+          "entry": "Improve test coverage",
+          "url": "https://github.github.com/gh-aw/blog/2026-01-13-meet-the-workflows-testing-validation/"
+        }
+      ]
+    },
+    {
+      "cue": "secure",
+      "type": "Defensive Security Auditor",
+      "category": "assurance",
+      "job": "Reviews application code and security controls for weaknesses.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "security-auditor",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/04-quality-security/security-auditor.toml"
+        }
+      ]
+    },
+    {
+      "cue": "onboard",
+      "type": "Docs Onboarding Tester",
+      "category": "assurance",
+      "job": "Walks through documentation from a new reader's point of view.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Documentation Noob Tester",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/docs-noob-tester.md"
+        }
+      ]
+    },
+    {
+      "cue": "dedupe",
+      "type": "Duplicate Code Finder",
+      "category": "assurance",
+      "job": "Identifies repeated implementations that may be worth consolidating.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Duplicate Code Detector",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/duplicate-code-detector.md"
+        }
+      ]
+    },
+    {
+      "cue": "ground",
+      "type": "Factuality Investigator",
+      "category": "assurance",
+      "job": "Traces unsupported claims to context or grounding failures.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "hallucination-investigator",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/13-llmops-evals-observability/hallucination-investigator.toml"
+        }
+      ]
+    },
+    {
+      "cue": "usability",
+      "type": "Interaction Tester",
+      "category": "assurance",
+      "job": "Exercises critical user flows and reports interaction defects.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "ui-ux-tester",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/04-quality-security/ui-ux-tester.toml"
+        }
+      ]
+    },
+    {
+      "cue": "license",
+      "type": "License Compliance Reviewer",
+      "category": "assurance",
+      "job": "Reviews software license compatibility and notice requirements.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "license-engineer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/08-business-product/license-engineer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "lint",
+      "type": "Lint Rule Creator",
+      "category": "assurance",
+      "job": "Adds static-check rules for recurring workflow mistakes.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Actions and AW Lint Rule Minter",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/actions-aw-lint-rule-minter.md"
+        }
+      ]
+    },
+    {
+      "cue": "profile",
+      "type": "Performance Engineer",
+      "category": "assurance",
+      "job": "Uses performance observations to find bottlenecks and propose improvements.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "performance-engineer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/04-quality-security/performance-engineer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "guard",
+      "type": "Policy Guardrail Designer",
+      "category": "assurance",
+      "job": "Defines enforceable checks around tools, approvals and actions.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "policy-guardrail-designer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/11-ai-governance-safety/policy-guardrail-designer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "smoke",
+      "type": "Product Smoke Tester",
+      "category": "assurance",
+      "job": "Checks everyday product flows in a test account and reports reproducible breakage.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Startup QA Bot",
+          "url": "https://grok.com/marketplace/bots/startup-qa-bot"
+        }
+      ]
+    },
+    {
+      "cue": "resilience",
+      "type": "Resilience Tester",
+      "category": "assurance",
+      "job": "Runs controlled failure scenarios to assess system recovery.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "chaos-engineer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/04-quality-security/chaos-engineer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "schema",
+      "type": "Schema Consistency Checker",
+      "category": "assurance",
+      "job": "Reviews schemas for discrepancies between definitions and usage.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Daily Schema Consistency Audit",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/daily-schema-audit-cursor.md"
+        }
+      ]
+    },
+    {
+      "cue": "compliance",
+      "type": "Security Compliance Monitor",
+      "category": "assurance",
+      "job": "Checks whether repository security expectations are met over time.",
+      "references": [
+        {
+          "source": "pelis",
+          "entry": "Monitor security compliance",
+          "url": "https://github.github.com/gh-aw/blog/2026-01-13-meet-the-workflows-security-compliance/"
+        }
+      ]
+    },
+    {
+      "cue": "accept",
+      "type": "Specification Conformance Reviewer",
+      "category": "assurance",
+      "job": "Compares proposed implementation with its governing spec.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "PR Specification Reviewer",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/pr-specification-reviewer.md"
+        }
+      ]
+    },
+    {
+      "cue": "test",
+      "type": "Test Automation Engineer",
+      "category": "assurance",
+      "job": "Implements regression tests and maintains the test harness.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "test-automator",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/04-quality-security/test-automator.toml"
+        }
+      ]
+    },
+    {
+      "cue": "parallelize",
+      "type": "Test Parallelizer",
+      "category": "assurance",
+      "job": "Finds tests that can run concurrently to shorten the test suite.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Daily Go Test Parallelizer",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/daily-go-test-parallelizer.md"
+        }
+      ]
+    },
+    {
+      "cue": "visual",
+      "type": "Visual Regression Checker",
+      "category": "assurance",
+      "job": "Looks for unexpected visual changes between product versions.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Visual Regression Checker",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/visual-regression-checker.md"
+        }
+      ]
+    },
+    {
+      "cue": "dispatch",
+      "type": "Agent Dispatcher",
+      "category": "collaboration",
+      "job": "Chooses specialist agents and divides work into independent assignments.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "agent-organizer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/09-meta-orchestration/agent-organizer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "backlog",
+      "type": "Backlog Groomer",
+      "category": "collaboration",
+      "job": "Clarifies issue scope and identifies stale or redundant backlog items.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "backlog-grooming",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/08-business-product/backlog-grooming.toml"
+        }
+      ]
+    },
+    {
+      "cue": "configure",
+      "type": "Bot Designer",
+      "category": "collaboration",
+      "job": "Turns a rough idea into a focused bot with an explicit remit.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "dr eggbot",
+          "url": "https://grok.com/marketplace/bots/dr-eggbot-v2"
+        }
+      ]
+    },
+    {
+      "cue": "credit",
+      "type": "Contributor Credit Updater",
+      "category": "collaboration",
+      "job": "Maintains records that credit project contributors.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Daily Community Attribution Updater",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/daily-community-attribution.md"
+        }
+      ]
+    },
+    {
+      "cue": "supervise",
+      "type": "Engineering Work Supervisor",
+      "category": "collaboration",
+      "job": "Delegates code tasks and reports pull requests that need attention.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Lingxi's Engineer Bot",
+          "url": "https://grok.com/marketplace/bots/engineer-bot"
+        }
+      ]
+    },
+    {
+      "cue": "cluster",
+      "type": "Issue Clusterer",
+      "category": "collaboration",
+      "job": "Groups issues by related topics and recurring problems.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "AW Essential Issue Clustering",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/aw-issue-clustering.md"
+        }
+      ]
+    },
+    {
+      "cue": "digest",
+      "type": "Issue Digest Writer",
+      "category": "collaboration",
+      "job": "Summarizes recent issue activity for maintainers.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Weekly Issue Summary",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/weekly-issue-summary.md"
+        }
+      ]
+    },
+    {
+      "cue": "triage",
+      "type": "Issue Triage Agent",
+      "category": "collaboration",
+      "job": "Reads incoming issues and proposes labels or routing.",
+      "references": [
+        {
+          "source": "pelis",
+          "entry": "Triage incoming issues",
+          "url": "https://github.github.com/gh-aw/blog/2026-01-13-meet-the-workflows/"
+        }
+      ]
+    },
+    {
+      "cue": "recap",
+      "type": "Meeting Deck Maker",
+      "category": "collaboration",
+      "job": "Converts meeting notes into a slide recap using an existing template.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Meeting Recap Deck",
+          "url": "https://grok.com/marketplace/bots/echo"
+        }
+      ]
+    },
+    {
+      "cue": "plan",
+      "type": "Multi-Phase Project Agent",
+      "category": "collaboration",
+      "job": "Advances a longer engineering effort through several coordinated phases.",
+      "references": [
+        {
+          "source": "pelis",
+          "entry": "Execute multi-day projects",
+          "url": "https://github.github.com/gh-aw/blog/2026-01-13-meet-the-workflows-multi-phase/"
+        }
+      ]
+    },
+    {
+      "cue": "scope",
+      "type": "Product Scope Writer",
+      "category": "collaboration",
+      "job": "Defines deliverables, boundaries and acceptance criteria for approval.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "PM bot",
+          "url": "https://grok.com/marketplace/bots/pm-bot"
+        }
+      ]
+    },
+    {
+      "cue": "coordinate",
+      "type": "Project Coordinator",
+      "category": "collaboration",
+      "job": "Keeps project records and routes work to team specialists.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Projects Manager",
+          "url": "https://grok.com/marketplace/bots/projects-manager"
+        }
+      ]
+    },
+    {
+      "cue": "stale",
+      "type": "Stale Pull Request Finder",
+      "category": "collaboration",
+      "job": "Identifies pull requests that have gone dormant for follow-up.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Stale PR Cleanup Producer",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/stale-pr-cleanup-producer.md"
+        }
+      ]
+    },
+    {
+      "cue": "sequence",
+      "type": "Workflow Orchestrator",
+      "category": "collaboration",
+      "job": "Coordinates multi-step processes and handles dependencies among steps.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "workflow-orchestrator",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/09-meta-orchestration/workflow-orchestrator.toml"
+        }
+      ]
+    },
+    {
+      "cue": "metrics",
+      "type": "Code Metrics Tracker",
+      "category": "data",
+      "job": "Records code measurements and compares them over time.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Daily Code Metrics and Trend Tracking Agent",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/daily-code-metrics.md"
+        }
+      ]
+    },
+    {
+      "cue": "analyze",
+      "type": "Data Analyst",
+      "category": "data",
+      "job": "Interprets data and communicates the findings visually or in a report.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "data-analyst",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/05-data-ai/data-analyst.toml"
+        }
+      ]
+    },
+    {
+      "cue": "chart",
+      "type": "Data Chart Generator",
+      "category": "data",
+      "job": "Turns datasets into charts.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Python Data Visualization Generator",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/python-data-charts.md"
+        }
+      ]
+    },
+    {
+      "cue": "pipeline",
+      "type": "Data Pipeline Engineer",
+      "category": "data",
+      "job": "Builds ingestion, transformation and movement of data between systems.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "data-engineer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/05-data-ai/data-engineer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "lockfile",
+      "type": "Lockfile Statistics Analyst",
+      "category": "data",
+      "job": "Summarizes dependency lockfile contents and trends.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Lockfile Statistics Analysis Agent",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/lockfile-stats.md"
+        }
+      ]
+    },
+    {
+      "cue": "tune",
+      "type": "PostgreSQL Tuning Engineer",
+      "category": "data",
+      "job": "Examines database behavior and improves query or configuration performance.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "postgres-pro",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/05-data-ai/postgres-pro.toml"
+        }
+      ]
+    },
+    {
+      "cue": "describe",
+      "type": "Alt Text Writer",
+      "category": "design",
+      "job": "Supplies concise descriptions of images for accessibility.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Imogen",
+          "url": "https://grok.com/marketplace/bots/imogen"
+        }
+      ]
+    },
+    {
+      "cue": "critique",
+      "type": "Design Critic",
+      "category": "design",
+      "job": "Prioritizes improvements to layout, hierarchy, typography and accessibility.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Critiquito: Design Critique",
+          "url": "https://grok.com/marketplace/bots/critiquito"
+        }
+      ]
+    },
+    {
+      "cue": "drift",
+      "type": "Design Drift Auditor",
+      "category": "design",
+      "job": "Flags departures from existing design conventions.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Designer Drift Audit",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/designer-drift-audit.md"
+        }
+      ]
+    },
+    {
+      "cue": "specify",
+      "type": "Design Handoff Writer",
+      "category": "design",
+      "job": "Translates design files into implementation details and checks shared design tokens.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "figma bro",
+          "url": "https://grok.com/marketplace/bots/figma-bro"
+        }
+      ]
+    },
+    {
+      "cue": "art",
+      "type": "Game Art Director",
+      "category": "design",
+      "job": "Turns a game concept into visual guidance and checks sprites against that guidance.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Game Art Director",
+          "url": "https://grok.com/marketplace/bots/sable-game-art"
+        }
+      ]
+    },
+    {
+      "cue": "theme",
+      "type": "Terminal Presentation Stylist",
+      "category": "design",
+      "job": "Improves the visual presentation of terminal output.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Terminal Stylist",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/terminal-stylist.md"
+        }
+      ]
+    },
+    {
+      "cue": "contract",
+      "type": "API Contract Designer",
+      "category": "development",
+      "job": "Defines service interfaces and checks how changes affect clients.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "api-designer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/01-core-development/api-designer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "wrap",
+      "type": "API Plugin Builder",
+      "category": "development",
+      "job": "Packages an existing API as a plugin and checks it on a local install.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "tinkabot",
+          "url": "https://grok.com/marketplace/bots/tinkabot"
+        }
+      ]
+    },
+    {
+      "cue": "build",
+      "type": "Build Pipeline Engineer",
+      "category": "development",
+      "job": "Diagnoses compiler and bundler problems in build pipelines.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "build-engineer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/06-developer-experience/build-engineer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "cli",
+      "type": "CLI Developer",
+      "category": "development",
+      "job": "Designs command arguments and implements terminal interactions.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "cli-developer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/06-developer-experience/cli-developer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "prune",
+      "type": "Dead Code Remover",
+      "category": "development",
+      "job": "Finds unused code and proposes its removal.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Dead Code Removal Agent",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/dead-code-remover.md"
+        }
+      ]
+    },
+    {
+      "cue": "patch",
+      "type": "Dependency Upgrade Manager",
+      "category": "development",
+      "job": "Plans package upgrades and works through compatibility issues.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "dependency-manager",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/06-developer-experience/dependency-manager.toml"
+        }
+      ]
+    },
+    {
+      "cue": "rename",
+      "type": "Function Naming Reviewer",
+      "category": "development",
+      "job": "Suggests clearer names for Go functions.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Daily Go Function Namer",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/daily-function-namer.md"
+        }
+      ]
+    },
+    {
+      "cue": "modernize",
+      "type": "Legacy Modernization Engineer",
+      "category": "development",
+      "job": "Moves older application code toward newer platforms or designs.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "legacy-modernizer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/06-developer-experience/legacy-modernizer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "connect",
+      "type": "MCP Integration Developer",
+      "category": "development",
+      "job": "Builds protocol integrations for model-facing tools and checks interoperability.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "mcp-developer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/06-developer-experience/mcp-developer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "prototype",
+      "type": "Product Prototyper",
+      "category": "development",
+      "job": "Tests ideas in draft PRs and supplies evidence for the proposed interaction.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Proto Bot",
+          "url": "https://grok.com/marketplace/bots/proto-bot"
+        }
+      ]
+    },
+    {
+      "cue": "refactor",
+      "type": "Refactoring Specialist",
+      "category": "development",
+      "job": "Improves code structure while preserving intended behavior.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "refactoring-specialist",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/06-developer-experience/refactoring-specialist.toml"
+        }
+      ]
+    },
+    {
+      "cue": "map",
+      "type": "Repository Mapper",
+      "category": "development",
+      "job": "Builds a navigable overview of repository paths and structure.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Repository Tree Map Generator",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/repo-tree-map.md"
+        }
+      ]
+    },
+    {
+      "cue": "normalize",
+      "type": "Workflow Normalizer",
+      "category": "development",
+      "job": "Brings workflow definitions into shared structural conventions.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Workflow Normalizer",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/workflow-normalizer.md"
+        }
+      ]
+    },
+    {
+      "cue": "clip",
+      "type": "Highlight Clip Editor",
+      "category": "media",
+      "job": "Selects moments from long recordings and produces short captioned clips.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Clip Bot",
+          "url": "https://grok.com/marketplace/bots/clip-bot"
+        }
+      ]
+    },
+    {
+      "cue": "slides",
+      "type": "Slide Deck Maintainer",
+      "category": "media",
+      "job": "Keeps a project slide deck aligned with current material.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Slide Deck Maintainer",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/slide-deck-maintainer.md"
+        }
+      ]
+    },
+    {
+      "cue": "poetry",
+      "type": "Team Poetry Bot",
+      "category": "media",
+      "job": "Creates light verse for project culture or team morale.",
+      "references": [
+        {
+          "source": "pelis",
+          "entry": "write poetry to boost team morale",
+          "url": "https://github.github.com/gh-aw/blog/2026-01-13-meet-the-workflows-creative-culture/"
+        }
+      ]
+    },
+    {
+      "cue": "thumbnail",
+      "type": "Thumbnail and Stills Editor",
+      "category": "media",
+      "job": "Extracts and prepares stills and thumbnails for their target channels.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Stills & Clips Desk",
+          "url": "https://grok.com/marketplace/bots/image-gen-bot"
+        }
+      ]
+    },
+    {
+      "cue": "direct",
+      "type": "Video Creative Director",
+      "category": "media",
+      "job": "Turns a creative brief into a short video production plan and edits.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Director Bot",
+          "url": "https://grok.com/marketplace/bots/video-director"
+        }
+      ]
+    },
+    {
+      "cue": "monitor",
+      "type": "Agent Run Health Monitor",
+      "category": "operations",
+      "job": "Watches job outcomes and flags deteriorating execution health.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Agent Job Health Monitor",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/agent-job-health.md"
+        }
+      ]
+    },
+    {
+      "cue": "spend",
+      "type": "Automation Spending Forecaster",
+      "category": "operations",
+      "job": "Uses observed activity to estimate future automation spend.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Daily Spending Forecast",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/daily-spending-forecast.md"
+        }
+      ]
+    },
+    {
+      "cue": "cache",
+      "type": "Cache Strategy Analyst",
+      "category": "operations",
+      "job": "Examines build and workflow caching for avoidable work.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Daily Cache Strategy Analyzer",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/daily-cache-strategy-analyzer.md"
+        }
+      ]
+    },
+    {
+      "cue": "changelog",
+      "type": "Changeset Writer",
+      "category": "operations",
+      "job": "Produces change records that summarize work for a release.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Changeset Generator",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/changeset.md"
+        }
+      ]
+    },
+    {
+      "cue": "deploy",
+      "type": "Deployment Engineer",
+      "category": "operations",
+      "job": "Designs and troubleshoots application rollout and rollback workflows.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "deployment-engineer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/03-infrastructure/deployment-engineer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "register",
+      "type": "Event Registration Page Builder",
+      "category": "operations",
+      "job": "Configures event pages, capacities and waitlists and checks the registration list.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Luma Pages",
+          "url": "https://grok.com/marketplace/bots/luma-pages"
+        }
+      ]
+    },
+    {
+      "cue": "screen",
+      "type": "Event Request Screener",
+      "category": "operations",
+      "job": "Assesses incoming speaking and sponsorship requests before drafting an answer.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Event Request Desk",
+          "url": "https://grok.com/marketplace/bots/event-request-desk"
+        }
+      ]
+    },
+    {
+      "cue": "produce",
+      "type": "Event Runbook Planner",
+      "category": "operations",
+      "job": "Assembles a day-of schedule, guest logistics and vendor checklist.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Event Producer",
+          "url": "https://grok.com/marketplace/bots/event-producer"
+        }
+      ]
+    },
+    {
+      "cue": "dependabot",
+      "type": "Go Dependency Update Checker",
+      "category": "operations",
+      "job": "Checks automated dependency updates for Go projects.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Dependabot Dependency Checker",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/dependabot-go-checker.md"
+        }
+      ]
+    },
+    {
+      "cue": "inbox",
+      "type": "Inbox Triage Bot",
+      "category": "operations",
+      "job": "Prioritizes incoming mail, drafts replies and tracks open follow-ups.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Email Inbox Manager",
+          "url": "https://grok.com/marketplace/bots/email-inbox-manager"
+        }
+      ]
+    },
+    {
+      "cue": "incident",
+      "type": "Infrastructure Incident Responder",
+      "category": "operations",
+      "job": "Investigates production disruptions and coordinates service recovery.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "devops-incident-responder",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/03-infrastructure/devops-incident-responder.toml"
+        }
+      ]
+    },
+    {
+      "cue": "schedule",
+      "type": "Interview Scheduler",
+      "category": "operations",
+      "job": "Coordinates interview calendars and follows up on stalled loops.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Recruiting Coordinator",
+          "url": "https://grok.com/marketplace/bots/mr-toms"
+        }
+      ]
+    },
+    {
+      "cue": "inventory",
+      "type": "Model Inventory Checker",
+      "category": "operations",
+      "job": "Checks that information about available models stays up to date.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Daily Model Inventory Checker",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/daily-model-inventory.md"
+        }
+      ]
+    },
+    {
+      "cue": "network",
+      "type": "Network Support Engineer",
+      "category": "operations",
+      "job": "Diagnoses connectivity, routing and load-balancer problems.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "network-engineer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/03-infrastructure/network-engineer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "office",
+      "type": "Office Operations Desk",
+      "category": "operations",
+      "job": "Tracks facilities requests and shipments and prepares office updates.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Office Ops Desk",
+          "url": "https://grok.com/marketplace/bots/office-ops-desk"
+        }
+      ]
+    },
+    {
+      "cue": "release",
+      "type": "Release Workflow Agent",
+      "category": "operations",
+      "job": "Supports recurring maintenance and release work in a repository.",
+      "references": [
+        {
+          "source": "pelis",
+          "entry": "Meet the Operations & Release Workflows",
+          "url": "https://github.github.com/gh-aw/blog/2026-01-13-meet-the-workflows-operations-release/"
+        }
+      ]
+    },
+    {
+      "cue": "source",
+      "type": "Talent Sourcer",
+      "category": "operations",
+      "job": "Finds candidates for vacancies and checks for duplicates in recruiting records.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Talent Discovery",
+          "url": "https://grok.com/marketplace/bots/sherlock"
+        }
+      ]
+    },
+    {
+      "cue": "document",
+      "type": "Workflow Documenter",
+      "category": "operations",
+      "job": "Turns demos and team documents into a process guide and proposed skills.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Workflow Builder",
+          "url": "https://grok.com/marketplace/bots/apprentice"
+        }
+      ]
+    },
+    {
+      "cue": "optimize",
+      "type": "Workflow Efficiency Analyst",
+      "category": "operations",
+      "job": "Measures workflow behavior and identifies ways to reduce waste.",
+      "references": [
+        {
+          "source": "pelis",
+          "entry": "Optimize workflow efficiency",
+          "url": "https://github.github.com/gh-aw/blog/2026-01-13-meet-the-workflows-metrics-analytics/"
+        }
+      ]
+    },
+    {
+      "cue": "diagnose",
+      "type": "Workflow Failure Investigator",
+      "category": "operations",
+      "job": "Investigates failing CI or automation runs and summarizes likely causes and supporting evidence.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "[aw] Failure Investigator (6h)",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/aw-failure-investigator.md"
+        },
+        {
+          "source": "pelis",
+          "entry": "Meet the Fault Investigation Workflows",
+          "url": "https://github.github.com/gh-aw/blog/2026-01-13-meet-the-workflows-quality-hygiene/"
+        }
+      ]
+    },
+    {
+      "cue": "tokens",
+      "type": "Workflow Token Optimizer",
+      "category": "operations",
+      "job": "Finds opportunities to reduce token use in agent workflows.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Agentic Workflow AIC Usage Optimizer",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/agentic-token-optimizer.md"
+        }
+      ]
+    },
+    {
+      "cue": "visibility",
+      "type": "AI Search Visibility Checker",
+      "category": "research",
+      "job": "Checks which products AI and search answers recommend for buyer queries.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "AI Search Visibility",
+          "url": "https://grok.com/marketplace/bots/ai-search-visibility"
+        }
+      ]
+    },
+    {
+      "cue": "watch",
+      "type": "Competitor Change Watcher",
+      "category": "research",
+      "job": "Monitors public product, pricing and hiring pages for changes.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Competitor Watch",
+          "url": "https://grok.com/marketplace/bots/competitor-watching"
+        }
+      ]
+    },
+    {
+      "cue": "verify",
+      "type": "Documentation Researcher",
+      "category": "research",
+      "job": "Checks API and framework behavior against authoritative documentation.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "docs-researcher",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/10-research-analysis/docs-researcher.toml"
+        }
+      ]
+    },
+    {
+      "cue": "experiment",
+      "type": "Experiment Analyst",
+      "category": "research",
+      "job": "Interprets controlled A/B test results and explains the decision they support.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "ab-test-analysis",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/10-research-analysis/ab-test-analysis.toml"
+        }
+      ]
+    },
+    {
+      "cue": "literature",
+      "type": "Literature Researcher",
+      "category": "research",
+      "job": "Finds published studies and summarizes the evidence for a question.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "scientific-literature-researcher",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/10-research-analysis/scientific-literature-researcher.toml"
+        }
+      ]
+    },
+    {
+      "cue": "validate",
+      "type": "Product Idea Validator",
+      "category": "research",
+      "job": "Finds the riskiest assumption in a product idea and proposes a test.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Product Idea Stress Test",
+          "url": "https://grok.com/marketplace/bots/product-idea-stress-test"
+        }
+      ]
+    },
+    {
+      "cue": "factcheck",
+      "type": "Research Fact Checker",
+      "category": "research",
+      "job": "Verifies claims against recent public sources and dates the findings.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Researchy",
+          "url": "https://grok.com/marketplace/bots/researchy"
+        }
+      ]
+    },
+    {
+      "cue": "retention",
+      "type": "Retention Analyst",
+      "category": "research",
+      "job": "Compares retention and activation across user cohorts.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "cohort-analysis",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/10-research-analysis/cohort-analysis.toml"
+        }
+      ]
+    },
+    {
+      "cue": "interview",
+      "type": "User Researcher",
+      "category": "research",
+      "job": "Synthesizes research findings to explain user needs and behavior.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "ux-researcher",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/08-business-product/ux-researcher.toml"
+        }
+      ]
+    },
+    {
+      "cue": "qualify",
+      "type": "Deal Qualification Reviewer",
+      "category": "sales",
+      "job": "Checks advancing deals against criteria using evidence from calls.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Deal Inspector",
+          "url": "https://grok.com/marketplace/bots/deal-qualification"
+        }
+      ]
+    },
+    {
+      "cue": "forecast",
+      "type": "Pipeline Health Forecaster",
+      "category": "sales",
+      "job": "Reports deal movement, stale follow-ups and missing forecast evidence.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Pipeline Pulse",
+          "url": "https://grok.com/marketplace/bots/pipeline-health-and-forecast"
+        }
+      ]
+    },
+    {
+      "cue": "prospect",
+      "type": "Prospect Researcher",
+      "category": "sales",
+      "job": "Finds accounts matching sales criteria and prepares personalized outreach for review.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Outbound Prospecting",
+          "url": "https://grok.com/marketplace/bots/pg"
+        }
+      ]
+    },
+    {
+      "cue": "coach",
+      "type": "Sales Call Coach",
+      "category": "sales",
+      "job": "Reviews recorded sales calls and recommends ways to improve the next one.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Sales Call Coach",
+          "url": "https://grok.com/marketplace/bots/sales-call-coach"
+        }
+      ]
+    },
+    {
+      "cue": "followup",
+      "type": "Sales Follow-up Tracker",
+      "category": "sales",
+      "job": "Identifies customer commitments across work records and prepares next actions.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "GTM Loop Closer",
+          "url": "https://grok.com/marketplace/bots/follow-through-agent"
+        }
+      ]
+    },
+    {
+      "cue": "dock",
+      "type": "Home Robot Helper",
+      "category": "utility",
+      "job": "Queues household device commands and reports whether the device completed them.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Home robots",
+          "url": "https://grok.com/marketplace/bots/home-robots"
+        }
+      ]
+    },
+    {
+      "cue": "answer",
+      "type": "Knowledge Base Answerer",
+      "category": "utility",
+      "job": "Answers internal product questions from documents and cites the passages used.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Company Docs Q&A",
+          "url": "https://grok.com/marketplace/bots/company-docs-q-a"
+        }
+      ]
+    },
+    {
+      "cue": "water",
+      "type": "Plant Care Journal",
+      "category": "utility",
+      "job": "Records houseplant care and sends maintenance reminders.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Flora: Plant Care Log",
+          "url": "https://grok.com/marketplace/bots/flora"
+        }
+      ]
+    },
+    {
+      "cue": "sweep",
+      "type": "Street Sweep Lookup Bot",
+      "category": "utility",
+      "job": "Looks up the posted street cleaning schedule for a curb or address.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "skippy",
+          "url": "https://grok.com/marketplace/bots/skippy"
+        }
+      ]
+    },
+    {
+      "cue": "reference",
+      "type": "API Reference Writer",
+      "category": "writing",
+      "job": "Turns a verified service contract into consumer-facing reference material.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "api-documenter",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/07-specialized-domains/api-documenter.toml"
+        }
+      ]
+    },
+    {
+      "cue": "audit",
+      "type": "Blog Audit Bot",
+      "category": "writing",
+      "job": "Checks published blog content and flags items that need revision.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Blog Auditor",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/blog-auditor.md"
+        }
+      ]
+    },
+    {
+      "cue": "testimonial",
+      "type": "Customer Story Writer",
+      "category": "writing",
+      "job": "Builds case studies and testimonial drafts from recorded customer evidence.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Customer Proof Desk",
+          "url": "https://grok.com/marketplace/bots/customer-stories"
+        }
+      ]
+    },
+    {
+      "cue": "repair",
+      "type": "Documentation Healer",
+      "category": "writing",
+      "job": "Finds stale or incomplete documentation and proposes updates as the project changes.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Daily Documentation Healer",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/daily-doc-healer.md"
+        },
+        {
+          "source": "pelis",
+          "entry": "Maintain documentation",
+          "url": "https://github.github.com/gh-aw/blog/2026-01-13-meet-the-workflows-documentation/"
+        }
+      ]
+    },
+    {
+      "cue": "define",
+      "type": "Glossary Maintainer",
+      "category": "writing",
+      "job": "Keeps project terminology and definitions current.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "Glossary Maintainer",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/glossary-maintainer.md"
+        }
+      ]
+    },
+    {
+      "cue": "headline",
+      "type": "Landing Page Copy Critic",
+      "category": "writing",
+      "job": "Reviews messaging from a buyer's perspective and suggests stronger headlines and actions.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Landing Page Copy Critic",
+          "url": "https://grok.com/marketplace/bots/landing-page-copy-critic"
+        }
+      ]
+    },
+    {
+      "cue": "summarize",
+      "type": "Pull Request Description Writer",
+      "category": "writing",
+      "job": "Updates pull request descriptions to explain the changes.",
+      "references": [
+        {
+          "source": "status",
+          "entry": "PR Description Updater",
+          "url": "https://github.com/github/gh-aw/blob/main/.github/workflows/pr-description-caveman.md"
+        }
+      ]
+    },
+    {
+      "cue": "resume",
+      "type": "Resume Editor",
+      "category": "writing",
+      "job": "Revises a resume to better communicate experience against a role.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "resume-refiner",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/08-business-product/resume-refiner.toml"
+        }
+      ]
+    },
+    {
+      "cue": "brief",
+      "type": "Search Content Brief Writer",
+      "category": "writing",
+      "job": "Turns search terms into topic ideas and scoped briefs for writers.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "SEO & AEO Desk",
+          "url": "https://grok.com/marketplace/bots/seo-aeo-desk"
+        }
+      ]
+    },
+    {
+      "cue": "write",
+      "type": "Technical Writer",
+      "category": "writing",
+      "job": "Writes precise onboarding, migration and release documentation from source material.",
+      "references": [
+        {
+          "source": "volt",
+          "entry": "technical-writer",
+          "url": "https://github.com/VoltAgent/awesome-codex-subagents/blob/89cb1ca1e22d3576f0e995d223c18d40126e2dbc/categories/08-business-product/technical-writer.toml"
+        }
+      ]
+    },
+    {
+      "cue": "polish",
+      "type": "Voice Preserving Copy Editor",
+      "category": "writing",
+      "job": "Revises prose while preserving the writer's voice and facts.",
+      "references": [
+        {
+          "source": "grok",
+          "entry": "Copy Humanizer",
+          "url": "https://grok.com/marketplace/bots/human-copywriter"
+        }
+      ]
+    }
+  ]
+}

@@ -17,10 +17,14 @@ For Apple Silicon Macs running macOS 15 or later, download
 In the download directory, verify, extract, and run the archive contents.
 
 ```sh
-shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256
-tar -xzf botnames-macos-arm64.tar.gz
-./botnames "restores backups overnight and takes its time"
+shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &&
+  tar -xzf botnames-macos-arm64.tar.gz &&
+  ./botnames "restores backups overnight and takes its time"
 ```
+
+The binary uses an ad hoc signature. This release has no Developer ID
+signature or Apple notarization. If Gatekeeper blocks it, build the CLI
+locally using the instructions below.
 
 ### Linux CLI and local web bundle
 

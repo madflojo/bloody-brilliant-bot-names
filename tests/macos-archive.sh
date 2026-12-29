@@ -16,6 +16,11 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 tar -xzf "$archive" -C "$scratch"
 test "$(lipo -archs "$scratch/botnames")" = arm64
+minimum=$(xcrun vtool -show-build "$scratch/botnames" | awk '$1 == "minos" {print $2}')
+signature=$(codesign --display --verbose=2 "$scratch/botnames" 2>&1 | sed -n 's/^Signature=//p')
+printf 'macOS minimum: %s. Signature: %s.\n' "$minimum" "$signature"
+test "$minimum" = 15.0
+test "$signature" = adhoc
 
 "$scratch/botnames" "Checks for backups" > "$scratch/actual"
 cat > "$scratch/expected" <<'NAMES'

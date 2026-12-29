@@ -95,8 +95,8 @@ and tests the extracted archive and checksum on the runner.
 Successful `main` runs upload the Linux and web archives together and
 upload the macOS archive and checksum as a separate, commit-scoped artifact.
 They also deploy the checked static site to GitHub Pages after both build
-jobs pass. Deployments run one at a time and check the live `main` ref
-immediately before publishing. Only the deployment job receives Pages and
+jobs pass. Deployments run one at a time, retain queued jobs, and check the live
+`main` ref immediately before publishing. Only the deployment job receives Pages and
 identity-token write access. Pull requests use a read-only token. The release owner publishes
 the verified macOS files from the main run for the release commit.
 

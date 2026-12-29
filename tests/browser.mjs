@@ -16,6 +16,8 @@ const files = {
   "generator.mjs": ["generator.mjs", "text/javascript"],
   "techbro-cues.json": ["techbro-cues.json", "application/json"],
   "style.css": ["style.css", "text/css"],
+  "mascot.webp": ["mascot.webp", "image/webp"],
+  "favicon.png": ["favicon.png", "image/png"],
   "botnames.wasm": ["botnames.wasm", "application/wasm"],
 };
 let browser;
@@ -353,5 +355,27 @@ test("Browse cues lists every active cue and invalid submissions keep the word c
     assert.equal(await page.locator("#result-names li").count(), 0);
     assert.equal(await page.getByRole("button", { name: "Roll anyway" }).count(), 0);
     assert.ok(await page.getByRole("button", { name: "Reroll names" }).isDisabled());
+  }
+}));
+
+test("the local mascot and generator fit narrow screens", () => withPage(async page => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto(url);
+    const generate = await ready(page);
+    assert.equal(await page.getByRole("heading", { name: "Bloody Brilliant Bot Names", exact: true }).count(), 1);
+    const logo = page.locator(".brand-mark");
+    assert.equal(await logo.count(), 1);
+    assert.ok(await logo.evaluate(image => image.complete && image.naturalWidth > 0));
+    const icon = await page.request.get(`${url}favicon.png`);
+    assert.equal(icon.status(), 200);
+    const button = await generate.boundingBox();
+    assert.ok(button && button.y + button.height <= 740, `Generate fits above the fold at ${width}px`);
+    await page.context().setOffline(true);
+    await page.getByRole("textbox", { name: "Job word" }).fill("diff");
+    await generate.press("Enter");
+    assert.equal(await page.locator("#result-names li").count(), 5);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    await page.context().setOffline(false);
   }
 }));

@@ -4,62 +4,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; form-action 'none'; base-uri 'none'">
 <title>Bloody Brilliant Bot Names</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.mjs"></script>
 <main>
-  <h1>Bloody Brilliant<br>Bot Names</h1>
-  <form id="naming">
-    <fieldset id="controls" disabled>
-      <label for="theme">Theme</label>
-      <select id="theme">
-        <option value="techbro">TechBro Rap</option>
-        <option value="robotics">Robotics</option>
-      </select>
-      <div id="job-controls">
-        <label for="job-word">Job word</label>
-        <input id="job-word" type="text" aria-describedby="example status" autocomplete="off" spellcheck="false">
-        <p id="example">Try diff or cache, or search for a cue such as CI doctor.</p>
-        <div id="cue-picker" role="group" aria-label="Suggested job cues" hidden>
-          <div id="cue-choices"></div>
-          <button id="roll-anyway" type="button" hidden>Roll anyway</button>
-        </div>
-      </div>
-      <div id="trait-controls" hidden>
-        <label for="bot-trait">Bot trait</label>
-        <select id="bot-trait" aria-describedby="robotics-example status">
-          <option value="surprise">Surprise me</option>
-          <option value="sleepy">Sleepy</option>
-          <option value="nimble">Nimble</option>
-          <option value="curious">Curious</option>
-          <option value="steady">Steady</option>
-          <option value="zippy">Zippy</option>
-          <option value="bouncy">Bouncy</option>
-          <option value="dramatic">Dramatic</option>
-          <option value="fussy">Fussy</option>
-          <option value="goofy">Goofy</option>
-          <option value="grumpy">Grumpy</option>
-          <option value="sneaky">Sneaky</option>
-          <option value="wobbly">Wobbly</option>
-        </select>
-        <p id="robotics-example">Try Sleepy or Surprise me. Traits describe the bot. Surnames reference robotics figures and imply no affiliation or endorsement.</p>
-      </div>
-      <div class="actions">
-        <button type="submit">Generate names</button>
-        <button id="reroll" type="button" disabled>Reroll names</button>
-      </div>
-      <details id="browse-cues">
-        <summary>Browse cues</summary>
-        <label for="available-cues">Available job cues</label>
-        <select id="available-cues"></select>
-        <button id="use-cue" type="button">Use cue</button>
-      </details>
-    </fieldset>
-  </form>
-  <p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>
-  <noscript>Enable JavaScript to run the offline generator.</noscript>
-  <section id="results" hidden aria-labelledby="result-word">
-    <h2 id="result-word"></h2>
-    <ul id="result-names" role="list"></ul>
-  </section>
+  <header class="brand">
+    <div class="brand-copy">
+      <h1><span>Bloody Brilliant</span> <span>Bot Names</span></h1>
+      <p>Five names per roll. Works offline.</p>
+    </div>
+    <img class="brand-mark" src="mascot.webp" width="512" height="512" alt="">
+  </header>
+  <div class="console">
+    <div class="control-panel">
+      <form id="naming">
+        <fieldset id="controls" disabled>
+          <label for="theme">Theme</label>
+          <select id="theme">
+            <option value="techbro">TechBro Rap</option>
+            <option value="robotics">Robotics</option>
+          </select>
+          <div id="job-controls">
+            <label for="job-word">Job word</label>
+            <input id="job-word" type="text" aria-describedby="example status" autocomplete="off" spellcheck="false">
+            <p id="example">Try diff or cache, or search for a cue such as CI doctor.</p>
+            <div id="cue-picker" role="group" aria-label="Suggested job cues" hidden>
+              <div id="cue-choices"></div>
+              <button id="roll-anyway" type="button" hidden>Roll anyway</button>
+            </div>
+          </div>
+          <div id="trait-controls" hidden>
+            <label for="bot-trait">Bot trait</label>
+            <select id="bot-trait" aria-describedby="robotics-example status">
+              <option value="surprise">Surprise me</option>
+              <option value="sleepy">Sleepy</option>
+              <option value="nimble">Nimble</option>
+              <option value="curious">Curious</option>
+              <option value="steady">Steady</option>
+              <option value="zippy">Zippy</option>
+              <option value="bouncy">Bouncy</option>
+              <option value="dramatic">Dramatic</option>
+              <option value="fussy">Fussy</option>
+              <option value="goofy">Goofy</option>
+              <option value="grumpy">Grumpy</option>
+              <option value="sneaky">Sneaky</option>
+              <option value="wobbly">Wobbly</option>
+            </select>
+            <p id="robotics-example">Try Sleepy or Surprise me. Traits describe the bot. Surnames reference robotics figures and imply no affiliation or endorsement.</p>
+          </div>
+          <div class="actions">
+            <button type="submit">Generate names</button>
+            <button id="reroll" type="button" disabled>Reroll names</button>
+          </div>
+          <details id="browse-cues">
+            <summary>Browse cues</summary>
+            <label for="available-cues">Available job cues</label>
+            <select id="available-cues"></select>
+            <button id="use-cue" type="button">Use cue</button>
+          </details>
+        </fieldset>
+      </form>
+      <p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>
+      <noscript>Enable JavaScript to run the offline generator.</noscript>
+    </div>
+    <section id="results" hidden aria-labelledby="result-word">
+      <h2 id="result-word"></h2>
+      <ul id="result-names" role="list"></ul>
+    </section>
+  </div>
 </main>
 </html>

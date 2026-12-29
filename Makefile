@@ -3,7 +3,7 @@ WASM_CC ?= $(BLOOD_CC)
 BUILD := build
 SITE := $(BUILD)/site
 MACOS_ARCHIVE := botnames-macos-arm64.tar.gz
-WEB := web/index.html web/style.css web/app.mjs web/generator.mjs web/techbro-cues.json
+WEB := web/mascot.webp web/favicon.png web/index.html web/style.css web/app.mjs web/generator.mjs web/techbro-cues.json
 SOURCES := $(filter-out %_tests.blood,$(wildcard *.blood))
 
 .PHONY: build cli web check tests browser-tests macos-archive update-techbro-names verify-selector

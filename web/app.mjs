@@ -98,10 +98,12 @@ function showRoll(selectedTheme, word, seed, roll) {
     const entropy = seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
     const robotics = selectedTheme === "robotics";
     const food = selectedTheme === "food";
+    const cryptids = selectedTheme === "cryptids";
     const draw = robotics ? generator.robotics : food ? generator.food : generator.names;
-    const names = draw(word, entropy, roll);
-    const field = robotics ? trait : input;
+    const names = cryptids ? generator.cryptids(entropy, roll) : draw(word, entropy, roll);
+    const field = cryptids ? null : robotics ? trait : input;
     if (!names) {
+      if (!field) throw new Error("Cryptids generator returned no names");
       clearResults();
       field.setAttribute("aria-invalid", "true");
       status.textContent = robotics ? "Choose a bot trait or Surprise me." :
@@ -112,11 +114,12 @@ function showRoll(selectedTheme, word, seed, roll) {
 
     lastRoll = { theme: selectedTheme, word, seed: entropy, roll };
     reroll.disabled = false;
-    field.removeAttribute("aria-invalid");
+    field?.removeAttribute("aria-invalid");
     const selection = robotics && [...trait.options].find(option => option.value === word).textContent;
     const foodCue = food ? generator.normalizeJob(word) : null;
     const matchedFoodCue = foodCue && Object.hasOwn(foodCues, foodCue);
-    heading.textContent = robotics ? `Robotics names for ${selection}` :
+    heading.textContent = cryptids ? "Polite Monsters & Cryptids names" :
+      robotics ? `Robotics names for ${selection}` :
       food ? (matchedFoodCue ? `Food & Beverage names for ${foodCue}` : "Food & Beverage names") :
       `Names for ${word.trim()}`;
     list.replaceChildren(...names.map(name => {
@@ -127,7 +130,7 @@ function showRoll(selectedTheme, word, seed, roll) {
     results.hidden = false;
     const announcement = document.createElement("span");
     announcement.className = "visually-hidden";
-    const context = robotics || food ? heading.textContent : `TechBro Rap. ${heading.textContent}`;
+    const context = selectedTheme === "techbro" ? `TechBro Rap. ${heading.textContent}` : heading.textContent;
     announcement.textContent = ` ${context}. ${names.join(". ")}.`;
     const notice = foodCue && !matchedFoodCue ?
       "No food names for that job. Using the general food pool. Five names ready." : "Five names ready.";
@@ -142,6 +145,11 @@ form.addEventListener("submit", event => {
   if (!generator) return;
   if (theme.value === "robotics") {
     showRoll("robotics", trait.value, undefined, 0);
+    return;
+  }
+
+  if (theme.value === "cryptids") {
+    showRoll("cryptids", "", undefined, 0);
     return;
   }
 
@@ -205,8 +213,9 @@ theme.addEventListener("change", () => {
   clearResults();
   const robotics = theme.value === "robotics";
   const food = theme.value === "food";
-  jobs.hidden = robotics;
-  browse.hidden = robotics;
+  const cryptids = theme.value === "cryptids";
+  jobs.hidden = robotics || cryptids;
+  browse.hidden = jobs.hidden;
   browse.open = false;
   traits.hidden = !robotics;
   input.removeAttribute("aria-invalid");
@@ -214,8 +223,8 @@ theme.addEventListener("change", () => {
   jobLabel.textContent = food ? "Job word (optional)" : "Job word";
   example.textContent = food ? "Try triage or leave it blank for a mixed roll." :
     "Try diff or cache, or search for a cue such as CI doctor.";
-  if (!robotics) showAvailableCues();
-  status.textContent = robotics ? "Robotics ready." : food ? "Food & Beverage ready." : "TechBro Rap ready.";
+  if (!jobs.hidden) showAvailableCues();
+  status.textContent = `${theme.selectedOptions[0].textContent} ready.`;
 });
 
 status.textContent = "Loading the name generator…";

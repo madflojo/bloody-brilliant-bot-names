@@ -34,6 +34,10 @@ the supported cues and pick one such as `triage`. If an unfamiliar job
 has no food names yet, you get five names from the general pool.
 Try `./botnames --theme food` or `./botnames --theme food triage` in the CLI.
 
+For **Polite Monsters & Cryptids**, select the theme and roll. No job word
+is needed. In the CLI, run `./botnames --theme cryptids` for five names like
+Bigfoot, Small Meeting and Nessie From Accounts.
+
 ### macOS CLI
 
 For Apple Silicon Macs running macOS 15 or later, download the
@@ -88,6 +92,10 @@ The [Food & Beverage catalog](data/food-names.json) requires at least 100
 distinct reviewed general names and ten for each supported job cue. Run
 `make update-food-names` after editing it to update the compiled catalog
 and browser cue list. Both checks run offline.
+
+The [Polite Monsters & Cryptids catalog](data/cryptid-names.json) contains at
+least 100 distinct reviewed names in one general pool. Run
+`make update-cryptid-names` after editing it to update the compiled catalog.
 
 ## Build from source
 

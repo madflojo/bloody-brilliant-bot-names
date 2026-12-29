@@ -810,3 +810,52 @@ test("Food rolls cue-free and supported names offline and rerolls the last selec
   assert.match(await status.ariaSnapshot(), /Enter one job word/);
   assert.equal(requests.length, requestCount);
 }));
+
+test("Cryptids hides cue controls and rolls five approved names offline", () => withPage(async page => {
+  const requests = [];
+  page.on("request", request => requests.push(request.url()));
+  await page.goto(url);
+  const generate = await ready(page);
+  const theme = page.getByRole("combobox", { name: "Theme" });
+  assert.equal(await theme.getByRole("option", { name: "Polite Monsters & Cryptids" }).count(), 1);
+  const input = page.getByRole("textbox", { name: "Job word", exact: true });
+  const browse = page.getByText("Browse cues", { exact: true });
+  const reroll = page.getByRole("button", { name: "Reroll names" });
+  const rows = page.getByRole("listitem");
+  await input.fill("diff");
+  await generate.click();
+  assert.equal(await rows.count(), 5);
+  await browse.click();
+  const requestCount = requests.length;
+  await page.context().setOffline(true);
+  await theme.selectOption("cryptids");
+  assert.equal(await input.isVisible(), false);
+  assert.equal(await browse.isVisible(), false);
+  assert.equal(await page.getByRole("combobox", { name: "Bot trait" }).isVisible(), false);
+  assert.equal(await page.getByRole("group", { name: "Suggested job cues" }).isVisible(), false);
+  assert.equal(await rows.count(), 0);
+  assert.ok(await reroll.isDisabled());
+
+  await generate.press("Enter");
+  const heading = page.getByRole("heading", { name: "Polite Monsters & Cryptids names", exact: true });
+  await heading.waitFor();
+  const prior = await rows.allTextContents();
+  const { general } = JSON.parse(await readFile(new URL("../data/cryptid-names.json", import.meta.url), "utf8"));
+  assert.equal(prior.length, 5);
+  assert.equal(new Set(prior).size, 5);
+  assert.ok(prior.every(name => general.includes(name)));
+  assert.match(await page.getByRole("status").ariaSnapshot(), /Five names ready.*Polite Monsters & Cryptids/s);
+  await reroll.press("Enter");
+  const next = await rows.allTextContents();
+  assert.equal(next.length, 5);
+  assert.equal(new Set(next).size, 5);
+  assert.ok(next.every(name => general.includes(name)));
+  assert.equal(next.filter(name => !prior.includes(name)).length, 4);
+
+  await theme.selectOption("techbro");
+  assert.ok(await input.isVisible());
+  assert.ok(await browse.isVisible());
+  assert.equal(await rows.count(), 0);
+  assert.ok(await reroll.isDisabled());
+  assert.equal(requests.length, requestCount);
+}));

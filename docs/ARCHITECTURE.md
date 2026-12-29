@@ -25,7 +25,7 @@ flowchart LR
     FORM["Static HTML form"] --> JS["JavaScript adapter"]
     JS --> WASM["WebAssembly adapter"]
     WASM --> CORE
-    CORE --> DATA["TechBro Rap, Robotics, and Food & Beverage themes"]
+    CORE --> DATA["TechBro Rap, Robotics, Food & Beverage, and Polite Monsters & Cryptids"]
 ```
 
 ## Generator contract
@@ -107,6 +107,16 @@ the pools into Blood and the cue list into the bundled site. The browser
 can use the list without a network request once startup completes. Each
 ordinary reroll shifts by four slots through its pool. All five names are
 distinct, and each successive roll changes the set, including on counter wrap.
+
+## Polite Monsters & Cryptids theme
+
+Call `botnames --theme cryptids` or select **Polite Monsters & Cryptids** in
+the browser for a cue-free roll. The additive `bot_generate_cryptids` export
+uses the existing Wasm buffer contract and accepts an empty input slice.
+
+The [reviewed catalog](../data/cryptid-names.json) supplies at least 100
+distinct names. `make update-cryptid-names` projects them into Blood. This
+theme shares the seeded draw and reroll behavior with Food & Beverage.
 
 ## Verification
 

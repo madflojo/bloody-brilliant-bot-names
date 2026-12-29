@@ -56,7 +56,7 @@ test("built surfaces agree on ordered, distinct names", () => {
 });
 
 test("invalid descriptions use the same byte limit and allow retry", () => {
-  for (const description of ["", "\t ", "and the", "???", "sleepy", "hangry and quietly", "é".repeat(257), "x".repeat(513)]) {
+  for (const description of ["", "\t ", "and the", "???", "sleepy", "hangry and quietly", "takes its time", "é".repeat(257), "x".repeat(513)]) {
     assert.equal(generator.names(description), null);
     const result = cli(description);
     assert.equal(result.status, 2);
@@ -92,6 +92,31 @@ const namingCases = [
     phase: "regression",
     description: "For volunteers, the bot quietly reconciles overlapping rehearsal bookings",
     want: ["Rehearsal Almighty", "Steady Rehearsal Wyvern", "Rehearsal Otter"],
+  },
+  {
+    phase: "regression",
+    description: "Quietly helps volunteers reconcile overlapping rehearsal bookings",
+    want: ["Rehearsal Almighty", "Steady Rehearsal Wyvern", "Rehearsal Otter"],
+  },
+  {
+    phase: "regression",
+    description: "Reconciles overlapping rehearsal bookings for volunteers who manage databases",
+    want: ["Rehearsal Almighty", "Steady Rehearsal Wyvern", "Rehearsal Otter"],
+  },
+  {
+    phase: "regression",
+    description: "Quietly helps database volunteers reconcile overlapping rehearsal bookings",
+    want: ["Rehearsal Almighty", "Steady Rehearsal Wyvern", "Rehearsal Otter"],
+  },
+  {
+    phase: "regression",
+    description: "patches dependencies and manages schedules",
+    want: ["Updatimus Prime", "Steady Hippogriff", "Cron Crane"],
+  },
+  {
+    phase: "regression",
+    description: "Tracks time",
+    want: ["Time Almighty", "Steady Time Wyvern", "Time Otter"],
   },
   {
     phase: "regression",

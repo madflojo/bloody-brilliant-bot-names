@@ -6,8 +6,8 @@ a pun, a mythical beast, and an animal pairing. Both interfaces run on-device.
 ## Quickstart
 
 From a successful [main build](https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain),
-download the Linux x86-64 CLI or static web artifact. Unzip the Actions
-download, then extract the `.tar.gz` inside it.
+download the build artifact. Unzip the Actions download, then extract the
+Linux x86-64 CLI or static web `.tar.gz` archive inside it.
 
 ```sh
 ./botnames "restores backups overnight and takes its time"

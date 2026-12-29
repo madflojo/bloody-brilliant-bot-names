@@ -27,7 +27,10 @@ form.addEventListener("submit", event => {
     input.removeAttribute("aria-invalid");
     names.forEach((name, index) => { labels[index].textContent = name; });
     results.hidden = false;
-    status.textContent = "Three names ready.";
+    const announcement = document.createElement("span");
+    announcement.className = "visually-hidden";
+    announcement.textContent = ` ${names.join(". ")}.`;
+    status.replaceChildren("Three names ready.", announcement);
   } catch {
     loadError();
   }

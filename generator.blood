@@ -3,8 +3,9 @@ namespace botnames
 priv const INPUT_LIMIT: u64 = 512
 priv const OUTPUT_LIMIT: u64 = 256
 priv const WORD_LIMIT: u64 = 24
-priv const FILLER: str = "a an and are as at be bot by for from in is it of on or overlapping that the their this to using via with"
-priv const GENERAL: str = "analyzes automates checks collects handles helps manages monitors processes reconciles runs tracks watches"
+priv const FILLER: str = "a an and are as at be bot by for from help helps helping in is it of on or overlapping that the their this to using via with"
+priv const GENERAL: str = "analyzes automates checks collects handles manages monitors processes reconcile reconciles reconciling runs tracks watches"
+priv const CALM_PHRASE: str = " takes its time "
 priv const STYLE: str = "automatically calm calmly cranky curious curiously emergency fast frantic fussy gently hangry hungry immediately investigative meticulous overnight patiently pedantic quiet quietly silently sleepy slow slowly strict strictly urgent urgently"
 
 @derive(Copy, Eq, std.Hash)
@@ -51,11 +52,10 @@ priv fn matches(tokens: Vec<str>, terms: str) -> u64 {
     count
 }
 
-priv fn describe_mood(tokens: Vec<str>) -> Mood {
+priv fn describe_mood(tokens: Vec<str>, calm_phrase: bool) -> Mood {
     if matches(tokens, "hangry hungry cranky") > 0 { return .Hangry }
     if matches(tokens, "urgent urgently emergency frantic immediately") > 0 { return .Urgent }
-    let phrase = " ${std.text.join(tokens, " ")} "
-    if matches(tokens, "calm calmly slow slowly sleepy overnight gently") > 0 || phrase.contains(" takes its time ") {
+    if matches(tokens, "calm calmly slow slowly sleepy overnight gently") > 0 || calm_phrase {
         return .Calm
     }
     if matches(tokens, "strict strictly fussy meticulous pedantic") > 0 { return .Strict }
@@ -80,6 +80,33 @@ priv fn title_word(word: str) -> str {
     let title = "${first}${word[first_end..]}"
     let end = title.floor_char_boundary(std.num.min(WORD_LIMIT, title.len()))
     title[..end].clone()
+}
+
+priv fn job_tokens(tokens: Vec<str>) -> Vec<str> {
+    let filler = FILLER.split(" ")
+    let style = STYLE.split(" ")
+    let actions = GENERAL.split(" ")
+    let start: u64 = 0
+    let leading = true
+    let audience_first = false
+    for index in 0..tokens.len() {
+        let word = tokens[index]
+        if leading {
+            if word == "for" || word == "help" || word == "helps" || word == "helping" {
+                audience_first = true
+                leading = false
+                continue
+            }
+            if filler.contains(word) || style.contains(word) { continue }
+            leading = false
+        }
+        if audience_first && actions.contains(word) {
+            start = index
+            audience_first = false
+        }
+        if !audience_first && word == "for" { return tokens.slice(start, index) }
+    }
+    tokens.slice(start, tokens.len())
 }
 
 priv fn topic(tokens: Vec<str>) -> str {
@@ -158,15 +185,21 @@ pub fn generate(description: [u8]) -> str {
     if description.len() > INPUT_LIMIT { return "" }
     let input = std.text.from_utf8_slice(description) catch { std.Malformed { .. } => return "" }
     let tokens = words(input)
-    let word = topic(tokens)
+    let task_words = " ${std.text.join(tokens, " ")} "
+    let calm_phrase = task_words.contains(CALM_PHRASE)
+    while task_words.contains(CALM_PHRASE) {
+        task_words = task_words.replace(CALM_PHRASE, " ")
+    }
+    let job = job_tokens(std.text.split_whitespace(task_words))
+    let word = topic(job)
     if word.is_empty() { return "" }
 
-    let mood = describe_mood(tokens)
+    let mood = describe_mood(tokens, calm_phrase)
     let scores: Map<Job, u64> = Map.new()
     for task in tasks() {
-        let strong = matches(tokens, task.strong)
+        let strong = matches(job, task.strong)
         if strong > 0 {
-            scores.insert(task.id, strong * 16 + matches(tokens, task.weak))
+            scores.insert(task.id, strong * 16 + matches(job, task.weak))
         }
     }
 

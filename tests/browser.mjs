@@ -110,6 +110,16 @@ test("keyboard-only offline use announces validation and results through the sta
   assert.deepEqual(await page.locator("dd").allTextContents(), [
     "Restorey McFly", "Sleepy Phoenix", "Restore Stork",
   ]);
+  const firstAnnouncement = await status.ariaSnapshot();
+  await input.fill("caches API responses");
+  await button.press("Enter");
+  assert.deepEqual(await page.locator("dd").allTextContents(), [
+    "Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow",
+  ]);
+  const secondAnnouncement = await status.ariaSnapshot();
+  assert.notEqual(secondAnnouncement, firstAnnouncement);
+  assert.match(secondAnnouncement, /Cache Me If You Can.*Cache Cow/s);
+
   await input.fill("<img src=x onerror=alert(1)>");
   await button.press("Enter");
   assert.equal(await page.locator("#results img").count(), 0);

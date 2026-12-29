@@ -31,9 +31,13 @@ flowchart LR
 
 - Accept up to 512 UTF-8 bytes. Reject malformed UTF-8, overlength input,
   and descriptions without a job word. Tokenize on non-alphanumeric
-  characters and exclude common filler and style cues. For fallback, prefer
-  the first eligible token after a recognized general action verb, such as
-  “reconciles.” Otherwise use the first eligible token. Common modifiers such
+  characters and exclude common filler, style cues, and recognized style phrases. For fallback,
+  prefer the first eligible token after a recognized task verb, such as
+  “reconcile” or “reconciles.” Treat introductory words like “helps” as
+  filler. Match task cues and fallback words before a trailing “for” phrase.
+  For an audience-led description introduced by “for” or “helps,” start at
+  the first recognized task verb when present. Without a recognized verb,
+  use the first eligible token. Common modifiers such
   as “overlapping” do not become the topic. A description containing only
   filler, style cues, or general verbs prompts for a job.
 - Match complete case-folded words against task cues. Strong cues identify
@@ -66,7 +70,9 @@ flowchart LR
   count. Invalid input returns -1 and insufficient output space returns -2.
   Neither error writes the output span. A later valid call on the same
   instance succeeds. After generation the browser reads a fresh memory view
-  and renders complete names as text. Generation sends no requests.
+  and renders complete names as text. The status region includes the names
+  for assistive technology so successive results have distinct messages.
+  Generation sends no requests.
 
 ## Verification
 
@@ -76,5 +82,5 @@ and invalid-then-valid submissions. Verify keyboard operation, asset-load
 recovery, absence of storage writes, and offline generation in a browser.
 Measure native startup, browser startup and generation, and total asset size.
 CI uses Ubuntu 24.04 on x86-64, checksum-verified tool downloads and
-read-only repository access. Successful main builds publish commit-scoped
-Linux x86-64 and static web archives. Pull-request builds run the same checks. A bad revision can be reverted without data migration.
+read-only repository access. Successful main builds publish one commit-scoped artifact containing
+both the Linux x86-64 and static web archives. Pull-request builds run the same checks. A bad revision can be reverted without data migration.

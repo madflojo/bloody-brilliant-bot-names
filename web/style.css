@@ -40,6 +40,15 @@ textarea[aria-invalid="true"] { border-color: #901b49; }
 #example { margin: 0.4rem 0 1rem; color: #604969; }
 #status:empty { display: none; }
 
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 button {
   border: 0;
   border-radius: 0.35rem;

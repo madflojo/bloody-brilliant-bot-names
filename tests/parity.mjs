@@ -201,23 +201,42 @@ test("cues emptied by the editorial cut use the generated fallback", () => {
   }
 });
 
-test("editorial names are separate from the active runtime catalog", async () => {
+test("the editorial library is reference material with explicit curated promotions", async () => {
   const text = await readFile(new URL("../docs/editorial/techbro-name-library.tsv", import.meta.url), "utf8");
   const rows = text.trimEnd().split("\n").map(row => row.split("\t"));
   assert.equal(rows.length, 120);
   assert.equal(new Set(rows.map(([cue]) => cue)).size, 120);
   const activeNames = new Set(catalogWords.flatMap(cue => {
     const { curated, sound } = namePools(cue);
-    return [...curated, ...sound];
+    return [...curated, ...sound].map(nameKey);
   }));
+  const { cues } = JSON.parse(await readFile(new URL("../data/techbro-names.json", import.meta.url), "utf8"));
   const seen = new Set();
   for (const [cue, ...names] of rows) {
     assert.equal(names.length, 40, cue);
     for (const name of names) {
-      assert.ok(name && !seen.has(name) && !activeNames.has(name), `${cue}: ${name}`);
-      seen.add(name);
+      const key = nameKey(name);
+      assert.ok(name && !seen.has(key), `${cue}: ${name}`);
+      if (activeNames.has(key)) {
+        const promotion = cues[cue]?.curated?.find(entry => nameKey(entry.name) === key);
+        assert.equal(promotion?.source, "expanded-pool-review", `${cue}: ${name}`);
+      }
+      seen.add(key);
     }
   }
+  assert.ok(seen.has("pin diesel"));
+  assert.ok(!activeNames.has("pin diesel"), "an unselected editorial name stays out of the catalog");
+});
+
+test("expanded pools keep existing prefixes and roll independently reviewed additions", () => {
+  assert.deepEqual(generator.names("cache", 0, 6).slice(0, 3), [
+    "Cache Flow Positive", "Prefill Phil", "Cache Money",
+  ]);
+  assert.deepEqual(generator.names("slice", 0, 0), [
+    "Dice Cube", "Chunk Norris", "Section 80/20", "Big Slice Energy", "Slice-T",
+  ]);
+  assert.equal(generator.names("log", 0, 3)[0], "Greps of Wrath");
+  assert.equal(generator.names("logs", 0, 3)[0], "Greps of Wrath");
 });
 
 test("all catalog entries are reachable in their assigned roles", () => {

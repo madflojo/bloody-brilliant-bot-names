@@ -108,6 +108,13 @@ test("seeded known and unknown words use the shared ordered selector", () => {
   assert.ok(generator.names("hydrate", 0, 13).includes("Hydrate Hype"));
 });
 
+test("TechBro fallback uses the B-side pattern in the same stride position", () => {
+  const names = generator.names("orbit", 0, 7);
+  nameSet(names);
+  assert.equal(names[0], "Orbit on the B-Side");
+  assert.ok(names.every(name => name.includes("Orbit")));
+});
+
 test("a vetted sound name takes the fifth slot in both CLI and WebAssembly", () => {
   const result = cli(" Slice ");
   assert.equal(result.status, 0, result.stderr);
@@ -128,7 +135,7 @@ test("rerolls rotate vetted sound names while keeping the usual curated mix", ()
   const pools = namePools("network");
   assert.deepEqual(before.slice(0, 2), ["Ping Crosby", "Route Awakening"]);
   for (const names of [before, after]) assertCatalogRoles("network", names, pools);
-  assert.deepEqual([before[4], after[4]], ["Grandmaster Flap", "Rick Loss"]);
+  assert.deepEqual([before[4], after[4]], ["Grandmaster Flap", "LAN Morrison"]);
 });
 
 test("vetted sound additions are reachable only in slot five on exact cues", () => {
@@ -179,15 +186,15 @@ test("curated library entries are appended without displacing fifth-slot sound n
   assert.equal(diff[4], "Diff Leopard");
 });
 
-test("full-review winners reach curated slots on their exact cues", () => {
+test("reviewed winners reach curated slots on their exact cues", () => {
   assert.deepEqual(generator.names(" ART ", 0, 0).slice(0, 3), [
     "Art Garfixel", "Sprite Lee", "Sprite and Let Live",
   ]);
   const build = Array.from({ length: 16 }, (_, roll) => generator.names("build", 0, roll));
-  assert.ok(build.some(names => names.slice(0, 3).includes("CI/CDeez")));
+  assert.ok(build.some(names => names.slice(0, 3).includes("GCC and the Sunshine Band")));
   assert.ok(build.every(names => names[4].includes("Build")));
   const lockfile = Array.from({ length: 16 }, (_, roll) => generator.names("lockfile", 0, roll));
-  assert.ok(lockfile.some(names => names.slice(0, 3).includes("Tree Rex")));
+  assert.ok(lockfile.some(names => names.slice(0, 3).includes("No Version Roulette")));
   assert.ok(lockfile.every(names => names[4].includes("Lockfile")));
   assert.ok(generator.names("art2", 0, 0).every(name => name.includes("Art2")));
 });
@@ -228,7 +235,7 @@ test("the editorial library is reference material with explicit curated promotio
       assert.ok(name && !seen.has(key), `${cue}: ${name}`);
       if (activeNames.has(key)) {
         const promotion = cues[cue]?.curated?.find(entry => nameKey(entry.name) === key);
-        assert.ok(["expanded-pool-review", "ten-name-pool-review"].includes(promotion?.source),
+        assert.ok(["expanded-pool-review", "ten-name-pool-review", "principles-catalog-review"].includes(promotion?.source),
           `${cue}: ${name}`);
       }
       seen.add(key);
@@ -238,9 +245,9 @@ test("the editorial library is reference material with explicit curated promotio
   assert.ok(!activeNames.has("pin diesel"), "an unselected editorial name stays out of the catalog");
 });
 
-test("expanded pools keep existing prefixes and roll independently reviewed additions", () => {
+test("known cues keep the expected curated order after editorial review", () => {
   assert.deepEqual(generator.names("cache", 0, 6).slice(0, 3), [
-    "Cache Flow Positive", "Prefill Phil", "Stampede in Stilettos",
+    "Prefill Phil", "Stampede in Stilettos", "Fetch It If You Must",
   ]);
   assert.deepEqual(generator.names("slice", 0, 0), [
     "Dice Cube", "Chunk Norris", "Section 80/20", "Big Slice Energy", "Slice-T",

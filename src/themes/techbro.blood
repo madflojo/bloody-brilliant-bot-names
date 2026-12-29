@@ -29,7 +29,7 @@ priv fn sound_hook(job: str) -> str {
 priv fn generated_names(job: str) -> Vec<str> {
     [
         "Big $job Energy", "$job on Wax", "Ctrl Alt $job", "$job No Chill",
-        "Drop the $job", "$job 4 Real", "The Notorious $job", "$job or Die",
+        "Drop the $job", "$job 4 Real", "The Notorious $job", "$job on the B-Side",
         "808 $job", "$job With Receipts", "No Cap $job", "$job Mic Drop",
         "Lil $job", "$job ${sound_hook(job)}", "Too Much $job", "$job feat. Nobody"
     ]

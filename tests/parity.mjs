@@ -115,6 +115,16 @@ const namingCases = [
   },
   {
     phase: "regression",
+    description: "Checks for backups",
+    want: ["Restorey McFly", "Steady Phoenix", "Restore Stork"],
+  },
+  {
+    phase: "regression",
+    description: "For database volunteers, the bot caches images",
+    want: ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"],
+  },
+  {
+    phase: "regression",
     description: "Tracks time",
     want: ["Time Almighty", "Steady Time Wyvern", "Time Otter"],
   },

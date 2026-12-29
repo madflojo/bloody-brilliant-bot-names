@@ -34,10 +34,11 @@ flowchart LR
   characters and exclude common filler, style cues, and recognized style phrases. For fallback,
   prefer the first eligible token after a recognized task verb, such as
   “reconcile” or “reconciles.” Treat introductory words like “helps” as
-  filler. Match task cues and fallback words before a trailing “for” phrase.
-  For an audience-led description introduced by “for” or “helps,” start at
-  the first recognized task verb when present. Without a recognized verb,
-  use the first eligible token. Common modifiers such
+  filler. Treat “for” as the start of a trailing audience only after a
+  subject word, so “checks for backups” retains “backups.” For descriptions
+  introduced by “for” or “helps,” skip the audience when followed by a verb
+  from the short general or catalog-action lists. For unfamiliar clause
+  structures, the token-based heuristic can retain audience words. Common modifiers such
   as “overlapping” do not become the topic. A description containing only
   filler, style cues, or general verbs prompts for a job.
 - Match complete case-folded words against task cues. Strong cues identify

@@ -22,3 +22,40 @@ priv fn curated_names(word: str) -> Vec<str> {
         _ => []
     }
 }
+
+// Sound-alike names are reviewed for the job before adding them here.
+priv fn sound_names(word: str) -> Vec<str> {
+    match word {
+        "analyze" => ["Travis Plot"]
+        "backlog" => ["MF Groom"]
+        "bash" => ["Bash Money"]
+        "cache" => ["J. Cold", "Grandmaster Cache"]
+        "cli" => ["Grandmaster Flag"]
+        "clip" => ["Doja Cut"]
+        "cluster" => ["Group Dogg"]
+        "coverage" => ["Testlove"]
+        "dedupe" => ["One-DMC"]
+        "dependabot" => ["T-Pin"]
+        "hash" => ["Hash Money"]
+        "lint" => ["Lint Eastwood"]
+        "literature" => ["Methods Man"]
+        "lockfile" => ["Grandmaster Hash"]
+        "loop" => ["Loop Dogg"]
+        "map" => ["Maplemore"]
+        "modernize" => ["New-Tang Clan"]
+        "monitor" => ["Grandmaster Crash"]
+        "network" => ["Grandmaster Flap", "Rick Loss"]
+        "pack" => ["2Pack"]
+        "parallelize" => ["Shardi B"]
+        "poetry" => ["Busta Rhyme"]
+        "resilience" => ["Fault-N-Pepa"]
+        "schedule" => ["Travis Slot"]
+        "slice" => ["Slice-T"]
+        "stack" => ["2Stack"]
+        "stash" => ["Stash Money"]
+        "test" => ["Kanye Test"]
+        "triage" => ["Young Bug"]
+        "water" => ["Big Daddy Can", "Can-DMC"]
+        _ => []
+    }
+}

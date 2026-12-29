@@ -32,11 +32,12 @@ flowchart LR
   trimming. It trims surrounding whitespace, applies Unicode case folding,
   and accepts only Unicode letters and digits 0–9, with at least one letter. Malformed
   UTF-8, internal separators, and punctuation are input errors.
-- Return exactly five names in selection order. Known jobs draw up to three
-  curated names first, then fill the set from job-based patterns. One
-  pattern uses the job word’s initial letter for an alliterative hook.
-  Unknown jobs use generated patterns throughout. Ignore case and whitespace
-  when comparing names for uniqueness.
+- Return exactly five names in selection order. Draw up to three curated
+  names first, then fill through the fourth slot from job-based patterns.
+  For the fifth slot, try a vetted sound-alike for the exact normalized job
+  word. The seed and roll pick the sound-alike. Use the next generated name
+  if there is no match or the sound-alike duplicates an earlier name.
+  Ignore case and whitespace when comparing names for uniqueness.
 - Both builds run the same deterministic selector given a word, 32-bit seed,
   and 32-bit roll index. The seed picks a starting point and an odd stride
   through 16 generated patterns. Each reroll shifts the starting point.

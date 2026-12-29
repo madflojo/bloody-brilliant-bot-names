@@ -8,14 +8,13 @@ import { loadGenerator } from "../build/site/generator.mjs";
 const cliPath = process.env.BOTNAMES_CLI || "build/botnames";
 const wasm = await readFile(process.env.BOTNAMES_WASM || "build/site/botnames.wasm");
 const generator = await loadGenerator(wasm);
-const diffNames = ["Diff Daddy", "Diff Jam", "Review-Tang", "Big Diff Energy", "Diff Leopard"];
+const diffNames = ["Diff Daddy", "Diff Jam", "Hunk Hogan", "Big Diff Energy", "Diff Leopard"];
 const { pools: reviewed } = JSON.parse(
   await readFile(new URL("../docs/techbro-name-shortlist.json", import.meta.url), "utf8"),
 );
 const newSounds = {
   diff: "Diff Leopard",
   backup: "The Backupstreet Boys",
-  build: "Linkin’ Parts",
   patch: "Patch Benatar",
   clip: "Trim Shady",
   network: "LAN Morrison",
@@ -64,15 +63,14 @@ test("a vetted sound name takes the fifth slot in both CLI and WebAssembly", () 
 });
 
 test("rerolls rotate vetted sound names while keeping the usual curated mix", () => {
-  const before = generator.names("cache", 0, 0);
-  const after = generator.names("cache", 0, 1);
-  assert.deepEqual(before.slice(0, 3), ["Cache Money", "Cache Me Outside", "The Notorious H.I.T."]);
-  assert.ok(after.slice(0, 3).includes("Ca$he Out"));
+  const before = generator.names("network", 0, 0);
+  const after = generator.names("network", 0, 1);
   for (const names of [before, after]) {
     nameSet(names);
-    assert.ok(names[3].includes("Cache"));
+    assert.deepEqual(names.slice(0, 2).sort(), ["Ping Crosby", "Route Awakening"]);
+    assert.ok(names.slice(2, 4).every(name => name.includes("Network")));
   }
-  assert.deepEqual([before[4], after[4]].sort(), ["Grandmaster Cache", "J. Cold"]);
+  assert.deepEqual([before[4], after[4]], ["Grandmaster Flap", "Rick Loss"]);
 });
 
 test("vetted sound additions are reachable only in slot five on exact cues", () => {
@@ -89,8 +87,10 @@ test("vetted sound additions are reachable only in slot five on exact cues", () 
   }
 });
 
-test("every reviewed name appears on initial seeded rolls and across rerolls", () => {
-  for (const [cue, choices] of Object.entries(reviewed)) {
+test("every retained name from the earlier shortlist appears on initial seeded rolls and across rerolls", () => {
+  for (const [cue, original] of Object.entries(reviewed)) {
+    const choices = original.filter(name => namePools(cue).curated.includes(name));
+    if (!choices.length) continue;
     const initial = new Set();
     const rerolls = new Set();
     let previous = nameSet(generator.names(cue, 0, 0));
@@ -116,10 +116,7 @@ test("every reviewed name appears on initial seeded rolls and across rerolls", (
 
 test("curated library entries are appended without displacing fifth-slot sound names", () => {
   assert.equal(generator.names(" EVALUATE ", 0, 0)[0], "Eval Knievel");
-  const mixed = generator.names("cache", 0, 6);
-  assert.deepEqual(mixed.slice(0, 2), ["Missy Cache Miss", "Invalidation Nation"]);
-  assert.equal(mixed[4], "J. Cold");
-  const diff = generator.names("diff", 0, 3);
+  const diff = generator.names("diff", 0, 2);
   assert.equal(diff[0], "Hunk Hogan");
   assert.equal(diff[4], "Diff Leopard");
 });
@@ -129,21 +126,49 @@ test("full-review winners reach curated slots on their exact cues", () => {
     "Art Garfixel", "Sprite Lee", "Sprite and Let Live",
   ]);
   const build = Array.from({ length: 16 }, (_, roll) => generator.names("build", 0, roll));
-  assert.ok(build.some(names => names.slice(0, 3).includes("Just One More Compile")));
-  assert.ok(build.every(names => names[4] === "Linkin’ Parts"));
+  assert.ok(build.some(names => names.slice(0, 3).includes("CI/CDeez")));
+  assert.ok(build.every(names => names[4].includes("Build")));
   const lockfile = Array.from({ length: 16 }, (_, roll) => generator.names("lockfile", 0, roll));
   assert.ok(lockfile.some(names => names.slice(0, 3).includes("Tree Rex")));
-  assert.ok(lockfile.every(names => names[4] === "Grandmaster Hash"));
+  assert.ok(lockfile.every(names => names[4].includes("Lockfile")));
   assert.ok(generator.names("art2", 0, 0).every(name => name.includes("Art2")));
 });
 
 test("reviewed user-supplied names reach curated slots and preserve sound eligibility", () => {
   const access = generator.names(" ACCESS ", 0, 0);
-  assert.deepEqual(access.slice(0, 3), ["Ring Rubin", "Tabatha Key", "RBACstreet Boys"]);
-  assert.equal(generator.names("cache", 0, 6)[2], "Flush Money");
+  assert.equal(access[0], "Tabatha Key");
   const parallelize = Array.from({ length: 16 }, (_, roll) => generator.names("parallelize", 0, roll));
   assert.ok(parallelize.some(names => names.slice(0, 3).includes("Async-A$AP")));
   assert.ok(parallelize.every(names => names[4] === "Shardi B"));
+});
+
+test("cues emptied by the editorial cut use the generated fallback", () => {
+  for (const cue of ["comply", "configure", "credit", "hash", "loop", "register",
+    "restore", "stash", "testimonial", "visual"]) {
+    const title = cue[0].toUpperCase() + cue.slice(1);
+    const names = generator.names(cue, 0, 0);
+    nameSet(names);
+    assert.ok(names.every(name => name.includes(title)), `${cue}: ${names.join(", ")}`);
+  }
+});
+
+test("editorial names are separate from the active runtime catalog", async () => {
+  const text = await readFile(new URL("../docs/editorial/techbro-name-library.tsv", import.meta.url), "utf8");
+  const rows = text.trimEnd().split("\n").map(row => row.split("\t"));
+  assert.equal(rows.length, 120);
+  assert.equal(new Set(rows.map(([cue]) => cue)).size, 120);
+  const activeNames = new Set(catalogWords.flatMap(cue => {
+    const { curated, sound } = namePools(cue);
+    return [...curated, ...sound];
+  }));
+  const seen = new Set();
+  for (const [cue, ...names] of rows) {
+    assert.equal(names.length, 40, cue);
+    for (const name of names) {
+      assert.ok(name && !seen.has(name) && !activeNames.has(name), `${cue}: ${name}`);
+      seen.add(name);
+    }
+  }
 });
 
 test("all catalog entries are reachable in their assigned roles", () => {
@@ -174,7 +199,7 @@ test("log and logs share curated names and generate with the caller's word", () 
 
 test("ordinary native CLI emits reviewed names on exact normalized cues", () => {
   for (const [input, expected] of [
-    [" ACCESS ", ["RBACstreet Boys", "Ring Rubin", "Tabatha Key"]],
+    [" ACCESS ", ["Tabatha Key"]],
     [" EVALUATE ", ["Eval Knievel"]],
   ]) {
     const result = cli(input);
@@ -189,29 +214,10 @@ test("ordinary native CLI emits reviewed names on exact normalized cues", () => 
 });
 
 test("known jobs mix curated and generated names on every tested roll", () => {
-  const choices = {
-    backup: ["Big Snapshot", "Back That App Up", "Backup Dancer"],
-    build: ["Build Boi", "Busta Builds", "Compile E. Coyote", "Makefile Mike"],
-    cache: ["Cache Money", "Cache Me Outside", "The Notorious H.I.T."],
-    cron: ["Cron Boi", "Cron the Don", "Cron Job Marley"],
-    deploy: ["Dr. Deploy", "Ship Hop", "Prod by Dre"],
-    diff: ["Diff Daddy", "Diff Jam", "Review-Tang"],
-    draft: ["Draft Punk"],
-    lint: ["Lint Bizkit", "LL Cool Lint", "Linty Cent", "The Fresh Prints of CI"],
-    logs: ["Snoop Logg", "Notorious L.O.G.", "Ghostface Grepper"],
-    patch: ["Patch Lamar", "2Patch", "Patch the Ripper"],
-    query: ["A Tribe Called Query", "Join Legend", "SQL Seagal"],
-    queue: ["Queue-Tip", "Queue Latifah", "Queue-Tang Clan"],
-    restore: ["Restore the Score"],
-    rollback: ["Rollback Rocky"],
-    task: ["Task Malone", "Taskmaster Flash", "T-Pending", "Backlog Boyz"],
-    test: ["Run the Tests", "A Test Called Quest", "The Test Coast", "Assert ’Em All"],
-    trace: ["Trace Khalifa", "Traceface Killah", "Busta Spans", "MC Hop Count"],
-  };
-  for (const [word, builtIn] of Object.entries(choices)) {
-    const previous = [...builtIn, ...(reviewed[word] ?? [])];
+  for (const word of ["backup", "build", "cache", "cron", "deploy", "diff", "draft", "lint",
+    "logs", "patch", "query", "queue", "rollback", "task", "test", "trace"]) {
     const { curated } = namePools(word);
-    assert.deepEqual(curated.slice(0, previous.length), previous, word);
+    assert.ok(curated.length, word);
     const seen = new Set();
     for (let roll = 0; roll < 16; roll++) {
       const names = generator.names(word, 33, roll);
@@ -279,7 +285,7 @@ test("CLI prints five lines and mixes known curated and generated names", () => 
     }
     if (word === "cache") {
       assert.ok(names[3].includes("Cache"));
-      assert.ok(["Grandmaster Cache", "J. Cold"].includes(names[4]));
+      assert.ok(names[4].includes("Cache"));
     }
   }
   assert.equal(cli().status, 2);

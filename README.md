@@ -1,7 +1,7 @@
 # Bloody Brilliant Bot Names
 
 Enter one job word and get five TechBro Rap bot names, from Diff Daddy
-to Dr. Deploy. The CLI and browser generate names on your device.
+to Prod by Dre. The CLI and browser generate names on your device.
 
 ## Quickstart
 
@@ -53,10 +53,14 @@ python3 -m http.server --bind 127.0.0.1 8000
 ## Job cues and reviewed names
 
 The [bot type catalog](docs/bot-types.json) maps 120 one-word cues to job
-descriptions and public examples. The
-[reviewed name shortlist](docs/techbro-name-shortlist.json) provides 67
-names included in the CLI and browser. It records an earlier review. Try `access`
-for Ring Rubin or reroll `cache` to find Ca$he Out.
+descriptions and public examples. The [active TechBro catalog](data/techbro-names.json)
+holds the names used on rolls. The [earlier reviewed shortlist](docs/techbro-name-shortlist.json)
+records the original review.
+
+The [TechBro editorial library](docs/editorial/techbro-name-library.tsv)
+contains 4,800 retained candidates, 40 per cue. Each tab-separated row
+begins with the cue, followed by the names in editorial rank order. The
+library is reference material for future selection.
 
 ## Build from source
 

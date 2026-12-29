@@ -1,7 +1,7 @@
 namespace botnames
 
 test "fixed entropy gives the same mixed names and order on every target" {
-    assert generate(" Diff ", 0, 0) == "Diff Daddy\nDiff Jam\nReview-Tang\nBig Diff Energy\nDiff Leopard"
+    assert generate(" Diff ", 0, 0) == "Diff Daddy\nDiff Jam\nHunk Hogan\nBig Diff Energy\nDiff Leopard"
     assert generate("orbit", 0, 0) == "Big Orbit Energy\nOrbit on Wax\nCtrl Alt Orbit\nOrbit No Chill\nDrop the Orbit"
 }
 

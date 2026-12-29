@@ -152,7 +152,7 @@ test("keyboard-only offline use announces validation and results through the sta
   assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
 }));
 
-test("the offline browser reaches the reviewed names through real rerolls", () => withPage(async page => {
+test("the offline browser reaches retained shortlist names through real rerolls", () => withPage(async page => {
   const { pools } = JSON.parse(
     await readFile(new URL("../docs/techbro-name-shortlist.json", import.meta.url), "utf8"),
   );
@@ -163,7 +163,9 @@ test("the offline browser reaches the reviewed names through real rerolls", () =
   const reroll = page.getByRole("button", { name: "Reroll names", exact: true });
   const entries = page.getByRole("listitem");
 
-  for (const [cue, choices] of Object.entries(pools)) {
+  for (const [cue, original] of Object.entries(pools)) {
+    const choices = original.filter(name => namePools(cue).curated.includes(name));
+    if (!choices.length) continue;
     await input.fill(` ${cue.toUpperCase()} `);
     await generate.press("Enter");
     const missing = new Set(choices);

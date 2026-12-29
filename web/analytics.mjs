@@ -29,6 +29,7 @@ function initializePreference() {
   const status = document.getElementById("analytics-status");
   let tag;
   let tagReady = false;
+  let retryAfterReconnect = false;
   let viewed = false;
   let enabled = false;
   section.hidden = false;
@@ -91,9 +92,16 @@ function initializePreference() {
     tag.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
     tag.addEventListener("load", () => {
       tagReady = true;
+      retryAfterReconnect = false;
       sendPageView();
     }, { once: true });
-    tag.addEventListener("error", () => { tag = undefined; }, { once: true });
+    tag.addEventListener("error", () => {
+      tag = undefined;
+      if (retryAfterReconnect) {
+        retryAfterReconnect = false;
+        loadTag();
+      }
+    }, { once: true });
     document.head.append(tag);
   }
 
@@ -133,7 +141,10 @@ function initializePreference() {
     }
   });
 
-  window.addEventListener("online", loadTag);
+  window.addEventListener("online", () => {
+    retryAfterReconnect = Boolean(tag) && !tagReady;
+    loadTag();
+  });
   window.addEventListener("pageshow", refreshChoice);
   document.addEventListener("visibilitychange", refreshChoice);
   if (enabled) loadTag();

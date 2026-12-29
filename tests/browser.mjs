@@ -709,43 +709,55 @@ for (const savedConsent of [true, false]) {
   }));
 }
 
-test("analytics defers a pending tag's first page view until connectivity returns", () => withPage(async page => {
-  await page.addInitScript(() => {
-    window.simulatedOnline = true;
-    Object.defineProperty(navigator, "onLine", { get: () => window.simulatedOnline });
-    document.addEventListener("load", event => {
-      if (event.target.src?.startsWith("https://www.googletagmanager.com/gtag/js?")) {
-        window.tagLoadCompleted = true;
-      }
-    }, true);
-  });
-  const release = Promise.withResolvers();
-  const google = await interceptAnalytics(page, async route => {
-    await release.promise;
-    await route.fulfill({ contentType: "text/javascript", body: tagScript });
-  });
-  try {
-    await page.goto(publicSite);
-    const tagRequest = page.waitForRequest("https://www.googletagmanager.com/gtag/js?**");
-    await page.getByRole("button", { name: "Analytics", exact: true }).click();
-    await tagRequest;
-    await page.evaluate(() => {
-      window.simulatedOnline = false;
-      dispatchEvent(new Event("offline"));
-    });
-    release.resolve();
-    await page.waitForFunction(() => window.tagLoadCompleted);
-    assert.deepEqual(await page.evaluate(() => window.dataLayer), []);
-    assert.equal(google.length, 1);
-
-    const pageView = page.waitForRequest("https://www.google-analytics.com/g/collect?**");
-    await page.evaluate(() => {
+for (const interrupted of [false, true]) {
+  const outcome = interrupted ? "retries an interrupted tag once after reconnecting" :
+    "defers a pending tag's page view until connectivity returns";
+  test(`analytics ${outcome}`, () => withPage(async page => {
+    await page.addInitScript(() => {
       window.simulatedOnline = true;
-      dispatchEvent(new Event("online"));
+      Object.defineProperty(navigator, "onLine", { get: () => window.simulatedOnline });
+      document.addEventListener("load", event => {
+        if (event.target.src?.startsWith("https://www.googletagmanager.com/gtag/js?")) {
+          window.tagLoadCompleted = true;
+        }
+      }, true);
     });
-    await (await pageView).response();
-    assert.equal(google.length, 2, "the already loaded tag is reused");
-  } finally {
-    release.resolve();
-  }
-}));
+    const release = Promise.withResolvers();
+    let firstTag = true;
+    const google = await interceptAnalytics(page, async route => {
+      if (firstTag) {
+        firstTag = false;
+        await release.promise;
+        if (interrupted) return route.abort("internetdisconnected");
+      }
+      return route.fulfill({ contentType: "text/javascript", body: tagScript });
+    });
+    try {
+      await page.goto(publicSite);
+      const tagRequest = page.waitForRequest("https://www.googletagmanager.com/gtag/js?**");
+      await page.getByRole("button", { name: "Analytics", exact: true }).click();
+      await tagRequest;
+      await page.evaluate(() => {
+        window.simulatedOnline = false;
+        dispatchEvent(new Event("offline"));
+      });
+      if (!interrupted) {
+        release.resolve();
+        await page.waitForFunction(() => window.tagLoadCompleted);
+        assert.deepEqual(await page.evaluate(() => window.dataLayer), []);
+        assert.equal(google.length, 1);
+      }
+
+      const pageView = page.waitForRequest("https://www.google-analytics.com/g/collect?**", { timeout: 2000 });
+      await page.evaluate(() => {
+        window.simulatedOnline = true;
+        dispatchEvent(new Event("online"));
+      });
+      release.resolve();
+      await (await pageView).response();
+      assert.equal(google.length, interrupted ? 3 : 2, "one page view after reconnecting");
+    } finally {
+      release.resolve();
+    }
+  }));
+}

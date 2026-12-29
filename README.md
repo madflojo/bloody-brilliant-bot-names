@@ -46,6 +46,14 @@ loopback and open [localhost on port 8000](http://127.0.0.1:8000/).
 python3 -m http.server --bind 127.0.0.1 8000
 ```
 
+## Job cues and reviewed names
+
+The [bot type catalog](docs/bot-types.json) maps 120 one-word cues to job
+descriptions and public examples. The
+[reviewed name shortlist](docs/techbro-name-shortlist.json) provides additional
+stage names by cue for offline editorial use. The CLI and browser use the
+built-in [name catalog](catalog.blood).
+
 ## Build from source
 
 Use [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25),

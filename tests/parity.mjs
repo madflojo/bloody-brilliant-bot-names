@@ -1,13 +1,14 @@
-import assert, { AssertionError } from "node:assert/strict";
+import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { loadGenerator } from "../build/site/generator.mjs";
 
 const cliPath = process.env.BOTNAMES_CLI || "build/botnames";
-const wasmPath = process.env.BOTNAMES_WASM || "build/site/botnames.wasm";
-const wasm = await readFile(wasmPath);
+const wasm = await readFile(process.env.BOTNAMES_WASM || "build/site/botnames.wasm");
 const generator = await loadGenerator(wasm);
+const diffNames = ["Diff Daddy", "Diff Jam", "Big Diff", "Diff on Wax", "MC Diff"];
+const encoder = new TextEncoder();
 
 function cli(...args) {
   const result = spawnSync(cliPath, args, { encoding: "utf8" });
@@ -15,194 +16,136 @@ function cli(...args) {
   return result;
 }
 
+function nameSet(names) {
+  assert.equal(names.length, 5);
+  assert.ok(names.every(name => name.trim().length));
+  const keys = names.map(name => name.trim().toLowerCase().replace(/\s+/gu, " "));
+  assert.equal(new Set(keys).size, 5);
+  return keys.sort();
+}
+
 test("WebAssembly has no host imports", async () => {
   assert.deepEqual(WebAssembly.Module.imports(await WebAssembly.compile(wasm)), []);
 });
 
-test("built surfaces agree on ordered, distinct names", () => {
-  const examples = [
-    "restores backups overnight and takes its time",
-    "restores backups urgently",
-    "sorts expenses and receipts",
-    "runs SQL queries",
-    "schedules reminders with cron",
-    "lints code strictly",
-    "patches dependencies on a schedule",
-    "caches API responses",
-    "guards a door while hangry",
-    "quietly reconciles rehearsal bookings",
-    "répétition locale",
-    "é".repeat(256),
-    "<img src=x onerror=alert(1)>",
-  ];
+test("seeded known and unknown words use the shared ordered selector", () => {
+  assert.deepEqual(generator.names(" Diff ", 0, 0), diffNames);
+  assert.deepEqual(generator.names("orbit", 0, 0), [
+    "Big Orbit", "Orbit on Wax", "MC Orbit", "Orbit Breaks", "Young Orbit",
+  ]);
+  assert.deepEqual(generator.names("queue", 0, 0).slice(0, 2), ["Queue-Tip", "Queue Latifah"]);
+});
 
-  for (const description of examples) {
-    const names = generator.names(description);
-    const result = cli(description);
+test("known jobs mix curated and generated names on every tested roll", () => {
+  const choices = {
+    backup: ["Big Snapshot"],
+    build: ["Build Boi", "Busta Builds"],
+    cache: ["Cache Money", "Lil Cache"],
+    cron: ["Cron Boi", "Cron the Don"],
+    deploy: ["Dr. Deploy"],
+    diff: ["Diff Daddy", "Diff Jam"],
+    draft: ["Draft Punk"],
+    lint: ["Lint Bizkit", "LL Cool Lint"],
+    logs: ["Snoop Logg", "Notorious L.O.G."],
+    patch: ["Patch Lamar"],
+    query: ["A Tribe Called Query"],
+    queue: ["Queue-Tip", "Queue Latifah"],
+    restore: ["Restore the Score"],
+    rollback: ["Rollback Rocky"],
+    task: ["Task Malone"],
+    test: ["Run the Tests", "A Test Called Quest"],
+    trace: ["Trace Khalifa"],
+  };
+  for (const [word, curated] of Object.entries(choices)) {
+    for (let roll = 0; roll < 16; roll++) {
+      const names = generator.names(word, 33, roll);
+      nameSet(names);
+      const hits = names.filter(name => curated.includes(name)).length;
+      assert.ok(hits > 0 && hits < 5, `expected a mixed roll for ${word}`);
+      assert.notDeepEqual(nameSet(names), nameSet(generator.names(word, 33, roll + 1)), word);
+    }
+  }
+});
+
+test("seeds and rerolls change the set while keeping exactly five unique names", () => {
+  for (const word of ["diff", "build", "orbit", "répète", "s3", "a".repeat(64), "é".repeat(32)]) {
+    for (const seed of [0, 33, 0xffffffff]) {
+      const before = nameSet(generator.names(word, seed, 0));
+      assert.notDeepEqual(nameSet(generator.names(word, seed, 1)), before);
+      assert.notDeepEqual(nameSet(generator.names(word, seed, 0xffffffff)), before);
+    }
+  }
+  assert.notDeepEqual(nameSet(generator.names("orbit", 0, 0)), nameSet(generator.names("orbit", 33, 0)));
+});
+
+test("unfamiliar words get both leading and trailing job-word shapes", () => {
+  for (const seed of [0, 16, 32, 48, 64, 80, 96, 112]) {
+    for (let roll = 0; roll < 16; roll++) {
+      const names = generator.names("orbit", seed, roll);
+      assert.ok(names.every(name => name.includes("Orbit")));
+      assert.ok(names.some(name => name.startsWith("Orbit ")), "at least one starts with the job");
+      assert.ok(names.some(name => name.endsWith(" Orbit")), "at least one ends with the job");
+    }
+  }
+});
+
+test("CLI prints five lines and mixes known curated and generated names", () => {
+  for (const word of ["diff", "cache", "orbit", "répète", "s3", "é".repeat(32)]) {
+    const result = cli(word);
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stderr, "");
-    assert.equal(names.length, 3);
-    assert.ok(Buffer.byteLength(names.join("\n")) <= 256);
-    assert.equal(result.stdout, `${names.join("\n")}\n`);
-    const keys = names.map(name => name.toLowerCase().trim().replace(/\s+/gu, " "));
-    assert.equal(new Set(keys).size, 3, description);
+    assert.ok(result.stdout.endsWith("\n"));
+    const names = result.stdout.slice(0, -1).split("\n");
+    nameSet(names);
+    if (word === "diff") {
+      assert.deepEqual(names.slice(0, 2).sort(), ["Diff Daddy", "Diff Jam"]);
+      assert.ok(names.slice(2).every(name => name.includes("Diff")));
+    }
+    if (word === "cache") assert.ok(names.includes("Cache Money"));
   }
-
-  assert.deepEqual(generator.names(examples[0]), [
-    "Restorey McFly", "Sleepy Phoenix", "Restore Stork",
-  ]);
-  assert.equal(generator.names(examples[1])[1], "Hasty Phoenix");
-  assert.ok(generator.names(examples[9]).every(name => name.includes("Rehearsal")));
-});
-
-test("invalid descriptions use the same byte limit and allow retry", () => {
-  for (const description of ["", "\t ", "and the", "???", "sleepy", "hangry and quietly", "takes its time", "é".repeat(257), "x".repeat(513)]) {
-    assert.equal(generator.names(description), null);
-    const result = cli(description);
-    assert.equal(result.status, 2);
-    assert.equal(result.stdout, "");
-    assert.match(result.stderr, /description.*512 UTF-8 bytes/);
-  }
-  assert.equal(generator.names("linting code").length, 3);
-  assert.equal(cli("linting code").status, 0);
   assert.equal(cli().status, 2);
-  assert.equal(cli("--help").status, 0);
+  assert.equal(cli("two", "words").status, 2);
+  assert.match(cli("--help").stdout, /botnames <job-word>/);
 });
 
-test("WebAssembly rejects malformed input and an undersized output span", async () => {
+test("both surfaces reject invalid words and enforce a UTF-8 byte limit", () => {
+  assert.equal(generator.limit, 64);
+  for (const word of ["", "  ", "two words", "two\nwords", "!!!", "808", "cache¼", "cache２", "diff/log", "<img>", "é".repeat(33), "a".repeat(65)]) {
+    const result = cli(word);
+    assert.equal(result.status, 2, JSON.stringify(word));
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /one job word.*64 UTF-8 bytes/);
+    assert.equal(generator.names(word, 0, 0), null, JSON.stringify(word));
+  }
+  assert.equal(cli("diff").status, 0);
+  assert.deepEqual(generator.names("diff", 0, 0), diffNames);
+});
+
+test("WebAssembly errors leave the output intact and a later call succeeds", async () => {
   const { instance } = await WebAssembly.instantiate(wasm);
   const runtime = instance.exports;
   runtime.__wasm_call_ctors?.();
-  const input = runtime.blood_alloc(8, 16) >>> 0;
-  const output = runtime.blood_alloc(256, 16) >>> 0;
-  new Uint8Array(runtime.memory.buffer, input, 4).set([255, 0, 0, 0]);
-  assert.equal(runtime.bot_generate(input, 4, output, 8), -1);
-  new Uint8Array(runtime.memory.buffer, input, 4).set(new TextEncoder().encode("lint"));
-  new Uint8Array(runtime.memory.buffer, output, 256).fill(0x2a);
-  assert.equal(runtime.bot_generate(input, 4, output, 8), -2);
-  assert.ok(new Uint8Array(runtime.memory.buffer, output, 256).every(byte => byte === 0x2a));
-  const length = runtime.bot_generate(input, 4, output, 256);
-  assert.equal(new TextDecoder().decode(new Uint8Array(runtime.memory.buffer, output, length)),
-    "Lint Eastwood\nSteady Brownie\nLint Lynx");
+  const input = runtime.blood_alloc(64, 16) >>> 0;
+  const capacity = runtime.bot_output_limit();
+  const output = runtime.blood_alloc(capacity, 16) >>> 0;
+  new Uint8Array(runtime.memory.buffer, input, 1).set([255]);
+  new Uint8Array(runtime.memory.buffer, output, capacity).fill(0x2a);
+  assert.equal(runtime.bot_generate(input, 1, output, capacity, 0, 0), -1);
+  new Uint8Array(runtime.memory.buffer, input, 4).set(encoder.encode("diff"));
+  assert.equal(runtime.bot_generate(input, 4, output, 8, 0, 0), -2);
+  assert.ok(new Uint8Array(runtime.memory.buffer, output, capacity).every(byte => byte === 0x2a));
+  const length = runtime.bot_generate(input, 4, output, capacity, 0, 0);
+  assert.equal(new TextDecoder().decode(new Uint8Array(runtime.memory.buffer, output, length)), diffNames.join("\n"));
 });
 
-// Change a case to regression once the same assertion passes on both targets.
-const namingCases = [
-  {
-    phase: "regression",
-    description: "For volunteers, the bot quietly reconciles overlapping rehearsal bookings",
-    want: ["Rehearsal Almighty", "Steady Rehearsal Wyvern", "Rehearsal Otter"],
-  },
-  {
-    phase: "regression",
-    description: "Quietly helps volunteers reconcile overlapping rehearsal bookings",
-    want: ["Rehearsal Almighty", "Steady Rehearsal Wyvern", "Rehearsal Otter"],
-  },
-  {
-    phase: "regression",
-    description: "Reconciles overlapping rehearsal bookings for volunteers who manage databases",
-    want: ["Rehearsal Almighty", "Steady Rehearsal Wyvern", "Rehearsal Otter"],
-  },
-  {
-    phase: "regression",
-    description: "Quietly helps database volunteers reconcile overlapping rehearsal bookings",
-    want: ["Rehearsal Almighty", "Steady Rehearsal Wyvern", "Rehearsal Otter"],
-  },
-  {
-    phase: "regression",
-    description: "patches dependencies and manages schedules",
-    want: ["Updatimus Prime", "Steady Hippogriff", "Cron Crane"],
-  },
-  {
-    phase: "regression",
-    description: "Checks for backups",
-    want: ["Restorey McFly", "Steady Phoenix", "Restore Stork"],
-  },
-  {
-    phase: "regression",
-    description: "For database volunteers, the bot caches images",
-    want: ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"],
-  },
-  {
-    phase: "regression",
-    description: "Tracks time",
-    want: ["Time Almighty", "Steady Time Wyvern", "Time Otter"],
-  },
-  {
-    phase: "regression",
-    description: "restores backups and takes its time",
-    want: ["Restorey McFly", "Sleepy Phoenix", "Restore Stork"],
-  },
-];
-
-for (const description of [
-  "For upgrade staff, the bot caches images",
-  "For the bot database team, caches images",
-  "For staff the bot caches images, thumbnails and logs",
-]) {
-  namingCases.push({
-    phase: "regression",
-    description,
-    want: ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"],
-  });
-}
-
-const actionCases = [
-  { actions: ["cache", "caches", "caching"], want: ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"] },
-  { actions: ["lint", "lints", "linting"], want: ["Lint Eastwood", "Steady Brownie", "Lint Lynx"] },
-  { actions: ["patch", "patches", "patching"], want: ["Updatimus Prime", "Steady Salamander", "Patch Panther"] },
-  { actions: ["restore", "restores", "restoring"], want: ["Restorey McFly", "Steady Phoenix", "Restore Stork"] },
-  { actions: ["schedule", "schedules", "scheduling"], want: ["Cron Swanson", "Steady Hippogriff", "Cron Crane"] },
-  {
-    actions: ["upgrade", "upgrades", "upgrading"],
-    audience: "dependency compatibility",
-    want: ["Updatimus Prime", "Steady Hydra", "Deptuna"],
-  },
-];
-
-for (const { actions, audience = "database volunteers", want } of actionCases) {
-  for (const action of actions) {
-    namingCases.push({ phase: "regression", description: `${action} for ${audience}`, want });
-    const task = actions[0] === "cache" ? "lints code" : "caches images";
-    const taskNames = actions[0] === "cache" ?
-      ["Lint Eastwood", "Steady Brownie", "Lint Lynx"] :
-      ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"];
-    for (const delimiter of [", ", " the bot "]) {
-      namingCases.push({
-        phase: "regression",
-        description: `For ${action} staff${delimiter}${task}`,
-        want: taskNames,
-      });
-    }
-  }
-}
-
-for (const { phase, description, want } of namingCases) {
-  test(`[${phase}] ${description}`, context => {
-    const result = cli(description);
-    assert.equal(result.status, 0, result.stderr);
-    const actual = [result.stdout.trimEnd().split("\n"), generator.names(description)];
-    try {
-      assert.deepEqual(actual, [want, want]);
-    } catch (error) {
-      // Only a pending naming assertion is informational. A build or runtime
-      // error still fails the run. Promotion is an explicit source change.
-      if (phase === "progression" && error instanceof AssertionError) {
-        context.todo("pending behavior");
-      }
-      throw error;
-    }
-  });
-}
-
-test("the native executable rejects malformed UTF-8 without emitting names", () => {
+test("native CLI rejects malformed UTF-8 at the OS argument boundary", () => {
   const result = spawnSync("python3", [
     "-c",
-    "import os, sys; os.execv(sys.argv[1], [os.fsencode(sys.argv[1]), b'\\xffreport'])",
+    "import os, sys; os.execv(sys.argv[1], [os.fsencode(sys.argv[1]), b'\\xffdiff'])",
     cliPath,
   ], { encoding: "utf8" });
   if (result.error) throw result.error;
   assert.equal(result.status, 2);
   assert.equal(result.stdout, "");
-  assert.match(result.stderr, /description.*UTF-8/);
+  assert.match(result.stderr, /one job word/);
 });

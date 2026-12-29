@@ -3,7 +3,7 @@
 The CLI and browser each call the same Blood generator and read the same
 bundled catalog, as required by [PRD-001](PRD.md). The CLI is a native
 executable. The browser is a static page with a WebAssembly module and a small
-JavaScript adapter. Descriptions remain in process memory.
+JavaScript adapter. Job words remain in process memory.
 
 ## Build and runtime
 
@@ -14,9 +14,8 @@ JavaScript adapter. Descriptions remain in process memory.
 2. Implement separate native and browser generators. That would simplify the
    build but would duplicate ranking and fallback behavior, violating P-001.
 
-Use option 1. A Blood 0.0.25 prototype returned the same result on Apple
-Silicon and in Node's WebAssembly runtime using an isolated WASI SDK 30.
-The application still needs end-to-end verification.
+Use option 1. Native and WebAssembly builds run the same catalog and
+selector from Blood 0.0.25.
 
 ```mermaid
 flowchart LR
@@ -29,63 +28,42 @@ flowchart LR
 
 ## Generator contract
 
-- Accept up to 512 UTF-8 bytes. Reject malformed UTF-8, overlength input,
-  and descriptions without a job word. Tokenize on non-alphanumeric
-  characters and exclude common filler, style cues, and recognized style phrases. For fallback,
-  prefer the first eligible token after a recognized task verb, such as
-  “reconcile” or “reconciles.” Treat introductory words like “helps” as
-  filler. Treat “for” as the start of a trailing audience after a subject
-  word or an action that already identifies a catalog job. “Caching for
-  volunteers” retains “caching.” A generic verb such as “checks” still needs
-  a job word, so “checks for backups” retains “backups.” A leading “for”
-  clause ends at its first comma or a “the bot” marker after at least one
-  audience word. Without either boundary, use the short general and
-  catalog-action lists to locate the job after “for” or “helps.” For
-  unfamiliar clause structures, the token-based heuristic can retain
-  audience words. Common modifiers such as “overlapping” do not become the
-  topic. A description containing only
-  filler, style cues, or general verbs prompts for a job.
-- Match complete case-folded words against task cues. The catalog owns each
-  job's action forms. Each action form also counts as a strong cue for the
-  same job. Weak cues count only alongside a strong cue in that category.
-  Rank candidates by strongest task match, breadth of category matches,
-  work-style fit, then catalog order. Select beast and mood independently.
-- Return exactly three single-line names in theme order. Normalize case and
-  whitespace before checking uniqueness. If a curated pool is exhausted,
-  capitalize and shorten the selected job word to 24 bytes at a UTF-8
-  boundary and try the theme's three distinct alternatives. At most two
-  earlier names can exclude one. Curated names are tested at up to 70 bytes
-  before adding a mood (at most 8 bytes including the space). Each fallback
-  pattern adds at most 16 bytes. All three names and two LF separators fit
-  within the 256-byte serialization limit.
-- Invoke the CLI as `botnames "describe the job and working style"`. Success
-  exits 0 and writes exactly three LF-terminated UTF-8 lines in theme order.
-  Invalid input or an incorrect argument count exits 2 and writes a correction
-  to stderr. An output failure exits unsuccessfully. `--help` prints usage
-  and exits 0.
-- The browser starts with a disabled form and visible retry guidance even
-  if the entry script cannot download. The entry script announces loading
-  and catches JavaScript dependency, WebAssembly initialization, and runtime
-  errors. After initialization, it enables the form and announces readiness.
-  An input error keeps the form usable and focuses the description. An asset
-  or runtime error leaves the form disabled with reload guidance.
-- Initialize the freestanding module, call its constructor hook if exported,
-  then read the input and output limits and allocate disjoint spans with the
-  Blood runtime allocator. The adapter accepts byte lengths, writes three
-  LF-separated names without a trailing LF, and returns the written byte
-  count. Invalid input returns -1 and insufficient output space returns -2.
-  Neither error writes the output span. A later valid call on the same
-  instance succeeds. After generation the browser reads a fresh memory view
-  and renders complete names as text. The status region includes the names
-  for assistive technology so successive results have distinct messages.
-  Generation sends no requests.
+- The Blood generator accepts one job word up to 64 UTF-8 bytes before
+  trimming. It trims surrounding whitespace, applies Unicode case folding,
+  and accepts only Unicode letters and digits 0–9, with at least one letter. Malformed
+  UTF-8, internal separators, and punctuation are input errors.
+- Return exactly five names in selection order. Known jobs draw up to two
+  curated names first, then fill the set from job-based patterns. Unknown
+  jobs use generated patterns throughout. Ignore case and whitespace when
+  comparing names for uniqueness.
+- Both builds run the same deterministic selector given a word, 32-bit seed,
+  and 32-bit roll index. The seed picks a starting point and an odd stride
+  through 16 generated patterns. Each reroll shifts the starting point.
+  Production surfaces obtain seeds locally. The CLI draws a fresh seed on
+  each invocation. The browser retains the seed and advances the roll for
+  the last valid word without saving either outside the page.
+- Invoke `botnames <job-word>`. Success writes five LF-terminated UTF-8 lines
+  to stdout and exits 0. Invalid input and incorrect argument counts write
+  a correction or usage message to stderr and exit 2. System failures exit
+  unsuccessfully. `--help` prints usage and exits 0.
+- The browser labels its job input and names the word in its results.
+  Reroll retains that word while the field can contain an unsubmitted edit.
+  Invalid input clears the list and previous roll and returns focus to the
+  input. Asset or runtime errors leave the form disabled with reload
+  guidance. Current results are announced through the status region.
+- The zero-import WebAssembly adapter accepts a UTF-8 input span, an output
+  span, a seed and a roll. It writes five LF-separated names without a final
+  LF and returns the byte count. The output limit is 1,024 bytes. Invalid
+  input returns -1 and insufficient space returns -2 without modifying the
+  output. A later valid call on the same instance succeeds. The browser
+  reads a fresh memory view and renders name strings as text.
 
 ## Verification
 
-Use the same reported fixtures at the CLI and WebAssembly boundaries.
-Exercise task precedence, tone changes, fallback, collisions, UTF-8 limits,
-and invalid-then-valid submissions. Verify keyboard operation, asset-load
-recovery, absence of storage writes, and offline generation in a browser.
+Exercise fixed-entropy order, curated and generated choices, UTF-8 limits,
+and invalid-then-valid submissions. Verify offline keyboard submission,
+reroll without reusing an edited draft, asset-load recovery, and absence of
+storage writes in the browser.
 Measure native startup, browser startup and generation, and total asset size.
 CI builds the Linux CLI and static site on Ubuntu 24.04 x86-64. Browser
 checks serve the built site under its GitHub Pages project path. The macOS 15

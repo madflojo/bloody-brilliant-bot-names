@@ -10,18 +10,20 @@
   <h1>Bloody Brilliant<br>Bot Names</h1>
   <form id="naming">
     <fieldset id="controls" disabled>
-      <label for="description">What does your bot do, and how?</label>
-      <textarea id="description" rows="3" aria-describedby="example status" autocomplete="off" spellcheck="false"></textarea>
-      <p id="example">Try “Restores backups overnight and takes its time.”</p>
-      <button type="submit">Generate names</button>
+      <label for="job-word">Job word</label>
+      <input id="job-word" type="text" aria-describedby="example status" autocomplete="off" spellcheck="false">
+      <p id="example">Try diff, cache, or queue for five TechBro Rap names.</p>
+      <div class="actions">
+        <button type="submit">Generate names</button>
+        <button id="reroll" type="button" disabled>Reroll names</button>
+      </div>
     </fieldset>
   </form>
   <p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>
   <noscript>Enable JavaScript to run the offline generator.</noscript>
-  <dl id="results" hidden>
-    <div><dt>Pun Intended</dt><dd></dd></div>
-    <div><dt>Mythical beast</dt><dd></dd></div>
-    <div><dt>Job and animal</dt><dd></dd></div>
-  </dl>
+  <section id="results" hidden aria-labelledby="result-word">
+    <h2 id="result-word"></h2>
+    <ul id="result-names" role="list"></ul>
+  </section>
 </main>
 </html>

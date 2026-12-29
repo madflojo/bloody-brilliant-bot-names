@@ -4,16 +4,24 @@ pub fn main() -> u8 fails { std.sys.IoError } {
     provide { std.sys.Host } {
         let args = std.os.args_bytes()
         if args.len() == 1 && (args[0].to_str() ?? "") == "--help" {
-            std.sys.Stdio.write_out("Usage: botnames \"describe what the bot does and how it works\"\n")?
+            std.sys.Stdio.write_out("Usage: botnames <job-word>\n")?
             return 0
         }
         if args.len() != 1 {
-            std.sys.Stdio.eprintln("Usage: botnames \"describe what the bot does and how it works\"")
+            std.sys.Stdio.eprintln("Usage: botnames <job-word>")
             return 2
         }
-        let names = generate(args[0].view_of())
+        let entropy = std.sys.Random.bytes(4) catch {
+            std.os.Errno { .. } => {
+                std.sys.Stdio.eprintln("Could not get randomness for the name generator.")
+                return 1
+            }
+        }
+        let seed = entropy[0].to_u32() | (entropy[1].to_u32() << 8) |
+            (entropy[2].to_u32() << 16) | (entropy[3].to_u32() << 24)
+        let names = generate(args[0].view_of(), seed, 0)
         if names.is_empty() {
-            std.sys.Stdio.eprintln("Enter a description with a task word and at most $INPUT_LIMIT UTF-8 bytes.")
+            std.sys.Stdio.eprintln("Enter one job word with letters and optional digits 0–9, up to $INPUT_LIMIT UTF-8 bytes.")
             return 2
         }
         std.sys.Stdio.write_out("$names\n")?

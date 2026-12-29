@@ -1,39 +1,68 @@
 const form = document.querySelector("#naming");
 const controls = document.querySelector("#controls");
-const input = document.querySelector("#description");
+const input = document.querySelector("#job-word");
+const reroll = document.querySelector("#reroll");
 const status = document.querySelector("#status");
 const results = document.querySelector("#results");
-const labels = [...results.querySelectorAll("dd")];
+const heading = document.querySelector("#result-word");
+const list = document.querySelector("#result-names");
 let generator;
+let lastRoll;
+
+function clearResults() {
+  lastRoll = undefined;
+  reroll.disabled = true;
+  results.hidden = true;
+  list.replaceChildren();
+}
 
 function loadError() {
+  clearResults();
+  generator = undefined;
   controls.disabled = true;
   status.textContent = "The name generator could not start. Reload the page to try again.";
 }
 
-form.addEventListener("submit", event => {
-  event.preventDefault();
-  if (!generator) return;
-  results.hidden = true;
+function showRoll(word, seed, roll) {
   try {
-    const names = generator.names(input.value);
+    const entropy = seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
+    const names = generator.names(word, entropy, roll);
     if (!names) {
+      clearResults();
       input.setAttribute("aria-invalid", "true");
-      status.textContent = `Enter a description with a task word and at most ${generator.limit} UTF-8 bytes.`;
+      status.textContent = `Enter one job word with letters and optional digits 0–9, up to ${generator.limit} UTF-8 bytes.`;
       input.focus();
       return;
     }
 
+    lastRoll = { word, seed: entropy, roll };
+    reroll.disabled = false;
     input.removeAttribute("aria-invalid");
-    names.forEach((name, index) => { labels[index].textContent = name; });
+    heading.textContent = `Names for ${word.trim()}`;
+    list.replaceChildren(...names.map(name => {
+      const entry = document.createElement("li");
+      entry.textContent = name;
+      return entry;
+    }));
     results.hidden = false;
     const announcement = document.createElement("span");
     announcement.className = "visually-hidden";
-    announcement.textContent = ` ${names.join(". ")}.`;
-    status.replaceChildren("Three names ready.", announcement);
+    announcement.textContent = ` ${heading.textContent}. ${names.join(". ")}.`;
+    status.replaceChildren("Five names ready.", announcement);
   } catch {
     loadError();
   }
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  if (generator) showRoll(input.value, undefined, 0);
+});
+
+reroll.addEventListener("click", () => {
+  if (!lastRoll) return;
+  const { word, seed, roll } = lastRoll;
+  showRoll(word, seed, (roll + 1) >>> 0);
 });
 
 status.textContent = "Loading the name generator…";

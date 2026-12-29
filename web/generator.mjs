@@ -17,16 +17,16 @@ export async function loadGenerator(source) {
 
   return {
     limit,
-    names(description) {
-      const bytes = encoder.encode(description);
+    names(word, seed, roll = 0) {
+      const bytes = encoder.encode(word);
       if (bytes.length > limit) return null;
       new Uint8Array(memory.buffer, input, bytes.length).set(bytes);
 
-      const length = generate(input, bytes.length, output, outputCapacity);
+      const length = generate(input, bytes.length, output, outputCapacity, seed, roll);
       if (length === -1) return null;
       if (length <= 0 || length > outputCapacity) throw new Error("Invalid generator output length");
       const names = decoder.decode(new Uint8Array(memory.buffer, output, length)).split("\n");
-      if (names.length !== 3 || names.some(name => !name)) throw new Error("Invalid generator output");
+      if (names.length !== 5 || names.some(name => !name)) throw new Error("Invalid generator output");
       return names;
     },
   };

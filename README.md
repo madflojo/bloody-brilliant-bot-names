@@ -1,25 +1,31 @@
 # Bloody Brilliant Bot Names
 
-Describe what a bot does and how it works. Get three names in one run, with
-a pun, a mythical beast, and an animal pairing. Both interfaces run on-device.
+Enter one job word and get five TechBro Rap bot names, from Diff Daddy
+to Dr. Deploy. The CLI and browser generate names on your device.
 
 ## Quickstart
 
-Open the [browser app](https://madflojo.github.io/bloody-brilliant-bot-names/)
-and describe your bot's job and working style. Generation works offline
-after the page loads.
+Open the [browser app](https://madflojo.github.io/bloody-brilliant-bot-names/),
+enter a job word such as `diff`, and select **Generate names**.
+**Reroll names** uses the last valid job word. Generation and rerolls work
+offline after the page loads. Enter letters and optional digits 0–9, up to
+64 UTF-8 bytes. Surrounding whitespace and case do not affect matching.
+
+Run `./botnames diff` in a terminal. Each invocation draws five names.
 
 ### macOS CLI
 
-For Apple Silicon Macs running macOS 15 or later, download
-`botnames-macos-arm64.tar.gz` and its `.sha256` file from
-[GitHub Releases](https://github.com/madflojo/bloody-brilliant-bot-names/releases).
-In the download directory, verify, extract, and run the archive contents.
+For Apple Silicon Macs running macOS 15 or later, download the
+`botnames-macos-arm64-<commit SHA>` artifact from a successful
+[main build](https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain).
+Unzip it, then verify, extract, and run the archive contents. See
+[GitHub Releases](https://github.com/madflojo/bloody-brilliant-bot-names/releases)
+for versioned builds and their release notes.
 
 ```sh
 shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &&
   tar -xzf botnames-macos-arm64.tar.gz &&
-  ./botnames "restores backups overnight and takes its time"
+  ./botnames diff
 ```
 
 The binary uses an ad hoc signature. This release has no Developer ID
@@ -49,14 +55,14 @@ before running Make.
 ```sh
 make check
 make tests
-./build/botnames "caches API responses"
+./build/botnames cache
 python3 -m http.server --directory build/site --bind 127.0.0.1 8000
 ```
 
 Run `npm ci --ignore-scripts` and `make browser-tests` to test the built page
 in an installed Google Chrome. Playwright is a development dependency only.
 
-Edit [catalog.blood](catalog.blood) to add names or retag them. Dependabot
+Edit [catalog.blood](catalog.blood) to add curated names or job aliases. Dependabot
 maintains Actions references and the browser-test dependency. For a Blood
 or WASI SDK update, change the workflow's version and published checksum,
 update the Blood package pin and this quickstart, and rerun both target

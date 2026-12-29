@@ -25,7 +25,9 @@ sound-only, and generated-only cues, including a near miss and a 64-byte
 UTF-8 input. The checks verify five distinct names, curated order,
 generated job fit, fifth-slot sound placement, and the byte limit.
 
-For these fixtures, each nonempty pool length divides 48. The selector
+The check requires the chosen period (48) to be a multiple of 16 and of
+each nonempty fixture pool's length. This guards the fixture assumptions.
+The entropy reduction also depends on the current selector formula, which
 uses the seed to choose one of eight stride buckets and the widened
 seed-plus-roll sum modulo each pool length to choose its start. One seed
 per bucket and 48 consecutive roll values therefore cover these classes

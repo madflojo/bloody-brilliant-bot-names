@@ -70,8 +70,14 @@ test("compiled Wasm satisfies the named cue policies for every entropy class", a
     assert.doesNotThrow(() => { names = generator.names(word, seed, roll); }, context);
     checkNames(names, fixture, context, seed + roll);
   }
+  assert.equal(period % patternCount, 0, "period must cover the generated pool");
   for (const fixture of cases) {
-    // One seed per stride bucket, then 48 consecutive start residues per seed.
+    for (const pool of [fixture.curated, fixture.sound]) {
+      if (pool?.length) {
+        assert.equal(period % pool.length, 0, `${fixture.word}: period must cover pool of ${pool.length}`);
+      }
+    }
+    // One seed per stride bucket, then consecutive start residues per seed.
     for (let bucket = 0; bucket < strides.length; bucket++) {
       for (let roll = 0; roll < period; roll++) check(fixture, bucket * patternCount, roll);
     }

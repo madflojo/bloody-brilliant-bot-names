@@ -16,9 +16,7 @@
     },
     "access": {
       "curated": [
-        {"name": "Ring Rubin", "source": "reviewed-shortlist"},
-        {"name": "Tabatha Key", "source": "independent-library"},
-        {"name": "RBACstreet Boys", "source": "user-supplied-reviewed"}
+        {"name": "Tabatha Key", "source": "independent-library"}
       ]
     },
     "analyze": {
@@ -55,7 +53,6 @@
     },
     "backup": {
       "curated": [
-        {"name": "Big Snapshot", "source": "built-in"},
         {"name": "Back That App Up", "source": "built-in"},
         {"name": "Backup Dancer", "source": "built-in"}
       ],
@@ -70,26 +67,16 @@
     },
     "brief": {
       "curated": [
-        {"name": "Back That Outline Up", "source": "reviewed-shortlist"},
-        {"name": "The Fresh Prince of Briefing", "source": "reviewed-shortlist"},
         {"name": "Brief Richards", "source": "independent-library"},
         {"name": "TL;DR Dre", "source": "user-supplied-reviewed"}
       ]
     },
     "build": {
       "curated": [
-        {"name": "Build Boi", "source": "built-in"},
         {"name": "Busta Builds", "source": "built-in"},
         {"name": "Compile E. Coyote", "source": "built-in"},
-        {"name": "Makefile Mike", "source": "built-in"},
-        {"name": "Nate Log", "source": "reviewed-shortlist"},
-        {"name": "Snoop Log", "source": "reviewed-shortlist"},
         {"name": "Linker Park", "source": "independent-library"},
-        {"name": "Just One More Compile", "source": "independent-library-full-review"},
         {"name": "CI/CDeez", "source": "user-supplied-reviewed"}
-      ],
-      "sound": [
-        {"name": "Linkin’ Parts", "source": "vetted-sound"}
       ]
     },
     "cache": {
@@ -99,14 +86,7 @@
         {"name": "The Notorious H.I.T.", "source": "built-in"},
         {"name": "Ca$he Out", "source": "reviewed-shortlist"},
         {"name": "Sir Hits-a-Lot", "source": "reviewed-shortlist"},
-        {"name": "Straight Outta Hot Key", "source": "reviewed-shortlist"},
-        {"name": "Missy Cache Miss", "source": "independent-library"},
-        {"name": "Invalidation Nation", "source": "independent-library"},
-        {"name": "Flush Money", "source": "user-supplied-reviewed"}
-      ],
-      "sound": [
-        {"name": "J. Cold", "source": "vetted-sound"},
-        {"name": "Grandmaster Cache", "source": "vetted-sound"}
+        {"name": "Missy Cache Miss", "source": "independent-library"}
       ]
     },
     "changelog": {
@@ -143,15 +123,11 @@
       "curated": [
         {"name": "K-Meanz Streets", "source": "independent-library"},
         {"name": "Group Therapy", "source": "independent-library"}
-      ],
-      "sound": [
-        {"name": "Group Dogg", "source": "vetted-sound"}
       ]
     },
     "coach": {
       "curated": [
         {"name": "J. Call", "source": "reviewed-shortlist"},
-        {"name": "Sales Call Saul", "source": "independent-library"},
         {"name": "Pip-Master Flex", "source": "user-supplied-reviewed"}
       ]
     },
@@ -167,16 +143,6 @@
         {"name": "SOC-2 Pac", "source": "user-supplied-reviewed"}
       ]
     },
-    "comply": {
-      "curated": [
-        {"name": "Bylaw Baller", "source": "independent-library"}
-      ]
-    },
-    "configure": {
-      "curated": [
-        {"name": "J. Role", "source": "reviewed-shortlist"}
-      ]
-    },
     "connect": {
       "curated": [
         {"name": "DJ Handshake", "source": "independent-library"}
@@ -189,19 +155,11 @@
     },
     "coverage": {
       "curated": [
-        {"name": "2Path", "source": "reviewed-shortlist"},
         {"name": "Mock Miller", "source": "reviewed-shortlist"},
         {"name": "Branch Streep", "source": "independent-library"}
       ],
       "sound": [
         {"name": "Testlove", "source": "vetted-sound"}
-      ]
-    },
-    "credit": {
-      "curated": [
-        {"name": "Sir Credit Roll a Lot", "source": "reviewed-shortlist"},
-        {"name": "Props Ross", "source": "independent-library"},
-        {"name": "Sir Name", "source": "independent-library-full-review"}
       ]
     },
     "critique": {
@@ -211,15 +169,12 @@
     },
     "cron": {
       "curated": [
-        {"name": "Cron Boi", "source": "built-in"},
-        {"name": "Cron the Don", "source": "built-in"},
         {"name": "Cron Job Marley", "source": "built-in"}
       ]
     },
     "dedupe": {
       "curated": [
-        {"name": "Copy Bye", "source": "independent-library"},
-        {"name": "Copy With a Side of Clone", "source": "independent-library-full-review"}
+        {"name": "Copy Bye", "source": "independent-library"}
       ],
       "sound": [
         {"name": "One-DMC", "source": "vetted-sound"}
@@ -240,10 +195,8 @@
     },
     "deploy": {
       "curated": [
-        {"name": "Dr. Deploy", "source": "built-in"},
         {"name": "Ship Hop", "source": "built-in"},
         {"name": "Prod by Dre", "source": "built-in"},
-        {"name": "Push to Prod-Digy", "source": "independent-library"},
         {"name": "Canary Wants a Word", "source": "independent-library-full-review"}
       ]
     },
@@ -263,7 +216,6 @@
       "curated": [
         {"name": "Diff Daddy", "source": "built-in"},
         {"name": "Diff Jam", "source": "built-in"},
-        {"name": "Review-Tang", "source": "built-in"},
         {"name": "Hunk Hogan", "source": "independent-library"}
       ],
       "sound": [
@@ -280,7 +232,6 @@
     "direct": {
       "curated": [
         {"name": "Busta Shots", "source": "reviewed-shortlist"},
-        {"name": "Travis Shot", "source": "reviewed-shortlist"},
         {"name": "99 B Roll Problems", "source": "reviewed-shortlist"},
         {"name": "The Real Slim Shot List", "source": "reviewed-shortlist"},
         {"name": "Shot Clock Kubrick", "source": "independent-library"}
@@ -327,13 +278,11 @@
     },
     "factcheck": {
       "curated": [
-        {"name": "True Chainz", "source": "independent-library"},
-        {"name": "Two False One Truth", "source": "independent-library-full-review"}
+        {"name": "True Chainz", "source": "independent-library"}
       ]
     },
     "flag": {
       "curated": [
-        {"name": "Dash Money", "source": "reviewed-shortlist"},
         {"name": "Grandmaster Dash", "source": "reviewed-shortlist"},
         {"name": "Dash Gordon", "source": "independent-library"},
         {"name": "Count Dash", "source": "independent-library-full-review"}
@@ -347,17 +296,13 @@
     "forecast": {
       "curated": [
         {"name": "The Notorious P.I.P.E.", "source": "reviewed-shortlist"},
-        {"name": "Straight Outta Quarter", "source": "reviewed-shortlist"},
         {"name": "Forecast Gump", "source": "independent-library"}
       ]
     },
     "ground": {
       "curated": [
-        {"name": "Groundmaster Flash", "source": "reviewed-shortlist"},
-        {"name": "LL Cool Context", "source": "reviewed-shortlist"},
         {"name": "A Tribe Called Citation", "source": "reviewed-shortlist"},
-        {"name": "Footnote Bouncer", "source": "independent-library"},
-        {"name": "Chunk-Master Flash", "source": "user-supplied-reviewed"}
+        {"name": "Footnote Bouncer", "source": "independent-library"}
       ]
     },
     "guard": {
@@ -365,11 +310,6 @@
         {"name": "Guardi B", "source": "reviewed-shortlist"},
         {"name": "Bouncer as a Service", "source": "independent-library"},
         {"name": "Gate Knox", "source": "independent-library-full-review"}
-      ]
-    },
-    "hash": {
-      "sound": [
-        {"name": "Hash Money", "source": "vetted-sound"}
       ]
     },
     "headline": {
@@ -384,7 +324,6 @@
     },
     "incident": {
       "curated": [
-        {"name": "Pager Rage", "source": "independent-library"},
         {"name": "Outage Against the Machine", "source": "independent-library"},
         {"name": "Major Pager", "source": "independent-library-full-review"}
       ]
@@ -397,8 +336,7 @@
     "license": {
       "curated": [
         {"name": "Clause Cassidy", "source": "independent-library"},
-        {"name": "Copy Righteous", "source": "independent-library"},
-        {"name": "Captain Clause", "source": "independent-library-full-review"}
+        {"name": "Copy Righteous", "source": "independent-library"}
       ]
     },
     "lint": {
@@ -415,9 +353,7 @@
     },
     "literature": {
       "curated": [
-        {"name": "PubMed Pusha", "source": "reviewed-shortlist"},
-        {"name": "Back That Preprint Up", "source": "reviewed-shortlist"},
-        {"name": "Meta Analyzzy", "source": "independent-library"}
+        {"name": "Back That Preprint Up", "source": "reviewed-shortlist"}
       ],
       "sound": [
         {"name": "Methods Man", "source": "vetted-sound"}
@@ -428,9 +364,6 @@
         {"name": "Lockfile and Key", "source": "independent-library"},
         {"name": "Pinned Floyd", "source": "independent-library"},
         {"name": "Tree Rex", "source": "independent-library-full-review"}
-      ],
-      "sound": [
-        {"name": "Grandmaster Hash", "source": "vetted-sound"}
       ]
     },
     "logs": {
@@ -438,11 +371,6 @@
         {"name": "Snoop Logg", "source": "built-in"},
         {"name": "Notorious L.O.G.", "source": "built-in"},
         {"name": "Ghostface Grepper", "source": "built-in"}
-      ]
-    },
-    "loop": {
-      "sound": [
-        {"name": "Loop Dogg", "source": "vetted-sound"}
       ]
     },
     "map": {
@@ -456,8 +384,7 @@
     "metrics": {
       "curated": [
         {"name": "Sir Delta a Lot", "source": "reviewed-shortlist"},
-        {"name": "Median Stallion", "source": "independent-library"},
-        {"name": "Churn-Baby-Churn Chief", "source": "user-supplied-reviewed"}
+        {"name": "Median Stallion", "source": "independent-library"}
       ]
     },
     "modernize": {
@@ -470,11 +397,7 @@
     },
     "monitor": {
       "curated": [
-        {"name": "Crash Money", "source": "reviewed-shortlist"},
         {"name": "Uptime Funk", "source": "independent-library"}
-      ],
-      "sound": [
-        {"name": "Grandmaster Crash", "source": "vetted-sound"}
       ]
     },
     "network": {
@@ -520,7 +443,6 @@
     },
     "patch": {
       "curated": [
-        {"name": "Patch Lamar", "source": "built-in"},
         {"name": "2Patch", "source": "built-in"},
         {"name": "Patch the Ripper", "source": "built-in"},
         {"name": "Patch Adams Family", "source": "independent-library"}
@@ -580,7 +502,6 @@
     },
     "prototype": {
       "curated": [
-        {"name": "Sketchin' Kendrick", "source": "reviewed-shortlist"},
         {"name": "Wireframe Wayne", "source": "reviewed-shortlist"},
         {"name": "Beta Max", "source": "independent-library"}
       ]
@@ -622,11 +543,6 @@
         {"name": "Riff Raffactor", "source": "independent-library"}
       ]
     },
-    "register": {
-      "curated": [
-        {"name": "Doja Cap", "source": "reviewed-shortlist"}
-      ]
-    },
     "release": {
       "curated": [
         {"name": "Ship It Fitzgerald", "source": "independent-library"},
@@ -642,9 +558,7 @@
     "repair": {
       "curated": [
         {"name": "Errata Eazy", "source": "reviewed-shortlist"},
-        {"name": "Grandmaster Wrong Default", "source": "reviewed-shortlist"},
-        {"name": "Errata Franklin", "source": "independent-library"},
-        {"name": "Blame-Git-Biggie", "source": "user-supplied-reviewed"}
+        {"name": "Errata Franklin", "source": "independent-library"}
       ]
     },
     "resilience": {
@@ -653,11 +567,6 @@
       ],
       "sound": [
         {"name": "Fault-N-Pepa", "source": "vetted-sound"}
-      ]
-    },
-    "restore": {
-      "curated": [
-        {"name": "Restore the Score", "source": "built-in"}
       ]
     },
     "resume": {
@@ -752,11 +661,6 @@
         {"name": "Stale and Oates", "source": "independent-library"}
       ]
     },
-    "stash": {
-      "sound": [
-        {"name": "Stash Money", "source": "vetted-sound"}
-      ]
-    },
     "style": {
       "curated": [
         {"name": "Tabitha Spaces", "source": "independent-library"}
@@ -791,16 +695,10 @@
         {"name": "Run the Tests", "source": "built-in"},
         {"name": "A Test Called Quest", "source": "built-in"},
         {"name": "The Test Coast", "source": "built-in"},
-        {"name": "Assert ’Em All", "source": "built-in"},
-        {"name": "Assertive Bert", "source": "independent-library"}
+        {"name": "Assert ’Em All", "source": "built-in"}
       ],
       "sound": [
         {"name": "Kanye Test", "source": "vetted-sound"}
-      ]
-    },
-    "testimonial": {
-      "curated": [
-        {"name": "Big Daddy Case", "source": "reviewed-shortlist"}
       ]
     },
     "theme": {
@@ -819,8 +717,7 @@
       "curated": [
         {"name": "Trace Khalifa", "source": "built-in"},
         {"name": "Traceface Killah", "source": "built-in"},
-        {"name": "Busta Spans", "source": "built-in"},
-        {"name": "MC Hop Count", "source": "built-in"}
+        {"name": "Busta Spans", "source": "built-in"}
       ]
     },
     "triage": {
@@ -854,16 +751,7 @@
     },
     "visibility": {
       "curated": [
-        {"name": "Ai Cube", "source": "reviewed-shortlist"},
-        {"name": "Ai-T", "source": "reviewed-shortlist"},
-        {"name": "Vanilla Ai", "source": "reviewed-shortlist"},
         {"name": "Seen Penn", "source": "independent-library"}
-      ]
-    },
-    "visual": {
-      "curated": [
-        {"name": "P. X. Shift", "source": "independent-library"},
-        {"name": "Sir Render", "source": "independent-library-full-review"}
       ]
     },
     "water": {
@@ -872,7 +760,6 @@
         {"name": "Travis Pot", "source": "reviewed-shortlist"}
       ],
       "sound": [
-        {"name": "Big Daddy Can", "source": "vetted-sound"},
         {"name": "Can-DMC", "source": "vetted-sound"}
       ]
     },

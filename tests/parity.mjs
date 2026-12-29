@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { catalogWords, namePools } from "./catalog.mjs";
+import { canonicalCatalogWords, catalogWords, namePools } from "./catalog.mjs";
 import { loadGenerator } from "../build/site/generator.mjs";
 
 const cliPath = process.env.BOTNAMES_CLI || "build/botnames";
@@ -54,6 +54,15 @@ function assertCatalogRoles(cue, names, { curated, sound }) {
 
 test("WebAssembly has no host imports", async () => {
   assert.deepEqual(WebAssembly.Module.imports(await WebAssembly.compile(wasm)), []);
+});
+
+test("the active TechBro catalog meets the corpus floor", () => {
+  assert.ok(canonicalCatalogWords.length >= 120, `expected 120 canonical cues, got ${canonicalCatalogWords.length}`);
+  for (const cue of canonicalCatalogWords) {
+    const { curated, sound } = namePools(cue);
+    const count = new Set([...curated, ...sound].map(nameKey)).size;
+    assert.ok(count >= 4, `${cue}: expected four distinct names, got ${count}`);
+  }
 });
 
 test("the browser index contains active cues plus aliases and only approved search keywords", async () => {

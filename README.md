@@ -66,6 +66,13 @@ contains 4,800 retained candidates, 40 per cue. Each tab-separated row
 begins with the cue, followed by the names in editorial rank order. The
 library is reference material for future selection.
 
+Before adding a name, check that its joke fits the exact job cue and sounds
+natural aloud. Favor varied wordplay and remove duplicates or weak filler.
+Reserve the sound-alike slot for vetted matches. Aim for eight strong names
+per cue. The blocking catalog test requires at least 120 canonical cues
+and four distinct names per cue across the curated and sound-alike pools.
+Aliases do not count toward the cue total. Humor stays an editorial decision.
+
 ## Build from source
 
 Use [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25),

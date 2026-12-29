@@ -88,7 +88,7 @@ priv fn explicit_job_start(input: str, tokens: Vec<str>) -> u64 {
     let comma = input.find(",") catch { std.NotFound { .. } => input.len() }
     let boundary = if comma < input.len() { words(input[..comma]).len() } else { tokens.len() }
     for index in 1..boundary {
-        if index + 1 < boundary && tokens[index] == "the" && tokens[index + 1] == "bot" {
+        if index > 1 && index + 1 < boundary && tokens[index] == "the" && tokens[index + 1] == "bot" {
             return index + 2
         }
     }

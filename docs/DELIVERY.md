@@ -7,7 +7,7 @@ catalog expansion separately from first-release acceptance.
 | Work item | Owner | Start after | Acceptance evidence |
 | --- | --- | --- | --- |
 | [Offline naming on CLI and web](https://github.com/madflojo/bloody-brilliant-bot-names/issues/1) | Engineer | Independent review of the [PRD](PRD.md) and [architecture](ARCHITECTURE.md) | Run shared known-job, mixed-task, tone, fallback, duplicate, and invalid-input fixtures. Smoke-test both built interfaces. Test loading, results, errors, and retry with keyboard and assistive technology. Verify input stays on-device and record a representative first naming run before closing the issue. |
-| [CI builds and artifact delivery](https://github.com/madflojo/bloody-brilliant-bot-names/issues/2) | Engineer | Align workflow checks with the reviewed architecture and the two build entry points | Hosted PR tests and builds pass on the proposed head. Use the GitHub-hosted Ubuntu 24.04 x86-64 runner for the Linux x86-64 CLI and static web bundle. Verify the pinned toolchain on that runner. Download both artifacts from the successful run for the merged SHA. Run the CLI on Linux x86-64 and serve the extracted web bundle locally using the documented commands. GitHub accepts the Dependabot configuration for Actions and any other supported ecosystems used. |
+| [CI builds and artifact delivery](https://github.com/madflojo/bloody-brilliant-bot-names/issues/2) | Engineer | Align workflow checks with the reviewed architecture and the two build entry points | Hosted PR tests and builds pass on the proposed head. Use the GitHub-hosted Ubuntu 24.04 x86-64 runner for the Linux x86-64 CLI and static web bundle. Verify the pinned toolchain on that runner. Download the single artifact containing both archives from the successful run for the merged SHA. Run the CLI on Linux x86-64 and serve the extracted web bundle locally using the documented commands. GitHub accepts the Dependabot configuration for Actions and any other supported ecosystems used. |
 | [Expand curated task coverage](https://github.com/madflojo/bloody-brilliant-bot-names/issues/3) | Project manager | Review starter sets for quality and gaps | Work toward 8–12 strong proposals per common category. Each proposed entry has a fitting theme and task tag, with duplicate and weak names removed during review. |
 
 ## Interfaces and functional tests
@@ -47,8 +47,8 @@ errors, and failed required acceptance checks block delivery.
 | --- | --- |
 | Generator and catalog | Known job, overlapping jobs, independent tone cue, unsupported job with a leading style cue or trailing audience, mood-only correction, three distinct names, and bounded output. |
 | CLI | Exact theme order, invalid input error and exit status, UTF-8 boundaries, and success after a corrected invocation. |
-| WebAssembly and browser | Native parity, bounded output, unchanged undersized output buffer followed by success, repeated submission, loading and readiness, JavaScript and Wasm load failure with reload recovery, keyboard and screen-reader feedback, corrected input, offline generation, and no storage writes. |
-| Hosted delivery | Required checks on PR head, merged default-branch run, smoke checks of both downloaded artifacts, and recognized Dependabot configuration. |
+| WebAssembly and browser | Native parity, bounded output, unchanged undersized output buffer followed by success, distinct announcements for successive results, loading and readiness, JavaScript and Wasm load failure with reload recovery, keyboard and screen-reader feedback, corrected input, offline generation, and no storage writes. |
+| Hosted delivery | Required checks on PR head, merged default-branch run, smoke checks of both archives in the single downloaded artifact, and recognized Dependabot configuration. |
 
 As behavior lands, move the same passing case into blocking regression coverage.
 Keep one definition and one active group per case. A failing regression blocks
@@ -64,6 +64,6 @@ independent review, hosted CI, and all release behavior acceptance cases
 against the candidate head, including keyboard behavior and screen-reader
 behavior where a screen reader is available. Record any coverage gap.
 After merge, verify the default-branch SHA and hosted checks, smoke-test both
-downloaded artifacts from that run, and verify Dependabot recognition.
+archives in the downloaded artifact from that run, and verify Dependabot recognition.
 Close the two release work items when their evidence is complete. Catalog
 expansion is ongoing backlog.

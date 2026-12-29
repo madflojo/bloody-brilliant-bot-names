@@ -135,11 +135,17 @@ const namingCases = [
   },
 ];
 
-namingCases.push({
-  phase: "regression",
-  description: "For upgrade staff, the bot caches images",
-  want: ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"],
-});
+for (const description of [
+  "For upgrade staff, the bot caches images",
+  "For the bot database team, caches images",
+  "For staff the bot caches images, thumbnails and logs",
+]) {
+  namingCases.push({
+    phase: "regression",
+    description,
+    want: ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"],
+  });
+}
 
 const actionCases = [
   { actions: ["cache", "caches", "caching"], want: ["Cache Me If You Can", "Steady Hoard Dragon", "Cache Cow"] },

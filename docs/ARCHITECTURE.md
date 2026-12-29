@@ -38,11 +38,12 @@ flowchart LR
   word or an action that already identifies a catalog job. “Caching for
   volunteers” retains “caching.” A generic verb such as “checks” still needs
   a job word, so “checks for backups” retains “backups.” A leading “for”
-  clause ends at its first comma or explicit “the bot” marker. Without
-  either boundary, use the short general and catalog-action lists to locate
-  the job after “for” or “helps.” For unfamiliar clause
-  structures, the token-based heuristic can retain audience words. Common modifiers such
-  as “overlapping” do not become the topic. A description containing only
+  clause ends at its first comma or a “the bot” marker after at least one
+  audience word. Without either boundary, use the short general and
+  catalog-action lists to locate the job after “for” or “helps.” For
+  unfamiliar clause structures, the token-based heuristic can retain
+  audience words. Common modifiers such as “overlapping” do not become the
+  topic. A description containing only
   filler, style cues, or general verbs prompts for a job.
 - Match complete case-folded words against task cues. The catalog owns each
   job's action forms. Each action form also counts as a strong cue for the

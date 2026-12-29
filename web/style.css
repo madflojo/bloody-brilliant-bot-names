@@ -23,7 +23,7 @@ h1 {
 fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 label { display: block; margin-block-end: 0.5rem; font-weight: 700; }
 
-input {
+input, select {
   display: block;
   box-sizing: border-box;
   inline-size: 100%;
@@ -35,7 +35,7 @@ input {
   font: inherit;
 }
 
-input[aria-invalid="true"] { border-color: #901b49; }
+[aria-invalid="true"] { border-color: #901b49; }
 #example { margin: 0.4rem 0 1rem; color: #604969; }
 #status:empty { display: none; }
 

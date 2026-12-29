@@ -76,6 +76,12 @@ projection differs. Names are single-line strings of at most 204 UTF-8
 bytes. The builds compile the projection into the binary and Wasm. The
 [reviewed shortlist](techbro-name-shortlist.json) records an earlier review.
 
+## Robotics theme
+
+[Robotics](ROBOTICS.md) is opt-in in both adapters. It uses a second
+bounded Blood selector and the additive `bot_generate_robotics` export.
+The legacy CLI form and `bot_generate` export continue to select TechBro Rap.
+
 ## Verification
 
 Verify that each reviewed name appears verbatim through initial seeds and

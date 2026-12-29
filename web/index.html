@@ -2,7 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; script-src-elem 'self' https://www.googletagmanager.com; style-src 'self'; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; img-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; form-action 'none'; base-uri 'none'">
 <title>Bot Name Generator | Bloody Brilliant Bot Names</title>
 <meta name="description" content="Generate five bot names per roll. Pick a job word for TechBro Rap or a personality trait for Robotics. Runs in your browser and works offline after loading.">
 <link rel="canonical" href="https://madflojo.github.io/bloody-brilliant-bot-names/">
@@ -51,6 +52,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.mjs"></script>
+<script type="module" src="analytics.mjs"></script>
 <main>
   <header class="brand">
     <div class="brand-copy">
@@ -123,5 +125,12 @@
     <a href="https://github.com/madflojo">GitHub</a>
     <a href="https://www.linkedin.com/in/bencane/">LinkedIn</a>
   </p>
+  <div class="analytics-preference" id="analytics-preference" hidden>
+    <button id="analytics-toggle" type="button" aria-pressed="false" aria-describedby="analytics-disclosure">Analytics</button>
+    <p id="analytics-disclosure">Optional. Google Analytics uses cookies to count page views.
+      <a href="https://policies.google.com/privacy">Google privacy policy</a>
+    </p>
+    <p id="analytics-status" aria-live="polite"></p>
+  </div>
 </footer>
 </html>

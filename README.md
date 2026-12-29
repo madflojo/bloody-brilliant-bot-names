@@ -15,6 +15,12 @@ and select **Roll anyway**.
 offline after the page loads. Enter letters and optional digits 0–9, up to
 64 UTF-8 bytes. Surrounding whitespace and case do not affect matching.
 
+The hosted page has an optional **Analytics** switch in the footer. It starts
+off. Turning it on lets Google Analytics use cookies to count page views.
+Job words and generated names stay in the browser. Turning it off clears the
+project’s analytics cookies. Other tabs pick up the change when they resume
+or reload.
+
 Run `./botnames diff` in a terminal. Each invocation draws five names.
 For some job words, the fifth name is a vetted sound-alike. Try `diff`
 for Diff Leopard or `slice` for Slice-T.

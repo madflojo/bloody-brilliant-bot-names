@@ -1,8 +1,30 @@
 # Delivery plan
 
-Ship the offline CLI and static browser app together in one focused PR. Use
-two work items to track product behavior and build delivery. Track
-catalog expansion separately from first-release acceptance.
+## From idea to verified delivery
+
+Use Project Blueprint to turn an idea or feedback into a change with a
+clear outcome and proof that it works.
+
+1. **Capture the outcome.** Record the idea, the problem it solves, and
+   the relevant [principle](PRINCIPLES.md) or [requirement](PRD.md) in the
+   smallest useful place, such as an existing issue or the PR.
+2. **Choose the scope.** Identify an owner, what the user should observe,
+   and how to check it. Update the owning requirement or
+   [architecture contract](ARCHITECTURE.md) when it changes. Record a
+   durable decision when the choice needs one. If an idea is deferred,
+   record why and what would bring it back.
+3. **Build and review.** Write the applicable acceptance checks before
+   changing behavior. Have an independent reviewer check the approved
+   scope and the exact candidate. Use the catalog review and offline
+   checks that apply to the change.
+4. **Verify delivery.** Link the merged checks and the observed result in
+   the same issue or PR. For shipped CLI or website changes, verify the
+   actual artifact or live page. Keep gaps and follow-up visible.
+
+## First-release work items
+
+These work items tracked the original offline CLI and static browser
+release. The catalog remains an ongoing area of work.
 
 | Work item | Owner | Start after | Acceptance evidence |
 | --- | --- | --- | --- |
@@ -47,7 +69,7 @@ errors, and failed required acceptance checks block delivery.
 | --- | --- |
 | Generator and catalog | Known and unknown words, fixed-entropy selection, five distinct names, a curated/generated mix, word validation, and bounded output. |
 | CLI | Five ordered lines, invalid input error and exit status, UTF-8 boundaries, and success after a corrected invocation. |
-| WebAssembly and browser | Native parity, bounded output, unchanged undersized output buffer followed by success, distinct announcements for successive results and reroll of the last valid word, loading and readiness, JavaScript and Wasm load failure with reload recovery, keyboard and screen-reader feedback, corrected input, offline generation, and no storage writes. |
+| WebAssembly and browser | Native parity, bounded output, unchanged undersized output buffer followed by success, distinct announcements for successive results and reroll of the last valid word, loading and readiness, JavaScript and Wasm load failure with reload recovery, keyboard and screen-reader feedback, corrected input, offline generation, and no browser storage writes for job words or generated names. |
 | Hosted delivery | Required checks on PR head, merged default-branch run, smoke checks of both archives in the single downloaded artifact, and recognized Dependabot configuration. Check the native Apple Silicon archive and checksum and the Pages project path. |
 
 As behavior lands, move the same passing case into blocking regression coverage.
@@ -63,11 +85,12 @@ Fix supported findings and rerun affected checks. Before merging, verify
 independent review, hosted CI, and all release behavior acceptance cases
 against the candidate head, including keyboard behavior and screen-reader
 behavior where a screen reader is available. Record any coverage gap.
-After merge, verify the default-branch SHA and hosted checks, smoke-test both
-archives in the downloaded artifact from that run, and verify Dependabot recognition.
-For public delivery, verify the Pages deployment and a real naming run.
-Download `botnames-macos-arm64-<commit SHA>` from that same main run and
-verify its archive and checksum on Apple Silicon. The release owner attaches
-both files to the release for that commit and verifies the downloads.
-Close the two release work items when their evidence is complete. Catalog
-expansion is ongoing backlog.
+After merge, verify the default-branch SHA and hosted checks. Smoke-test the
+affected downloads from that run. When a change affects the website, verify
+the Pages deployment and a real naming run. When it affects the macOS CLI,
+download `botnames-macos-arm64-<commit SHA>` and verify its archive and
+checksum on Apple Silicon. Verify Dependabot recognition when its
+configuration or supported ecosystems change.
+For a versioned CLI release, the release owner attaches both files to the
+release for that commit and verifies the downloads.
+Catalog expansion remains ongoing.

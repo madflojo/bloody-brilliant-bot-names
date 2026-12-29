@@ -34,9 +34,9 @@ flowchart LR
   UTF-8, internal separators, and punctuation are input errors.
 - Return exactly five names in selection order. Known jobs draw up to three
   curated names first, then fill the set from job-based patterns. One
-  pattern uses the job word’s initial letter to choose a sound or rhyme hook. Unknown
-  jobs use generated patterns throughout. Ignore case and whitespace when
-  comparing names for uniqueness.
+  pattern uses the job word’s initial letter for an alliterative hook.
+  Unknown jobs use generated patterns throughout. Ignore case and whitespace
+  when comparing names for uniqueness.
 - Both builds run the same deterministic selector given a word, 32-bit seed,
   and 32-bit roll index. The seed picks a starting point and an odd stride
   through 16 generated patterns. Each reroll shifts the starting point.
@@ -62,7 +62,8 @@ flowchart LR
 ## Verification
 
 Exercise fixed-entropy order, curated and generated choices, UTF-8 limits,
-and invalid-then-valid submissions. Verify offline keyboard submission,
+and invalid-then-valid submissions. When changing names or patterns, compare
+ordinary CLI rolls for curated and unfamiliar words. Verify offline keyboard submission,
 reroll without reusing an edited draft, asset-load recovery, and absence of
 storage writes in the browser.
 Measure native startup, browser startup and generation, and total asset size.

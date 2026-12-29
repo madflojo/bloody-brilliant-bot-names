@@ -4,6 +4,13 @@ priv const INPUT_LIMIT: u64 = 64
 priv const OUTPUT_LIMIT: u64 = 1024
 priv const NAME_COUNT: u64 = 5
 
+priv struct ThemePools {
+    curated: Vec<str>,
+    sound: Vec<str>,
+    generated: Vec<str>,
+    pattern_stride: u64
+}
+
 priv fn normalized_job(input: [u8]) -> str {
     if input.len() > INPUT_LIMIT { return "" }
     let decoded = std.text.from_utf8_slice(input) catch { std.Malformed { .. } => return "" }
@@ -28,31 +35,6 @@ priv fn title_job(word: str) -> str {
     title
 }
 
-priv fn sound_hook(job: str) -> str {
-    match std.text.decode_char(job, 0).c {
-        'B' => "Boombox"
-        'D' => "Dubs"
-        'H' => "Hype"
-        'J' => "Jam"
-        'L' => "Loops"
-        'M' => "Mic Check"
-        'P' => "Posse"
-        'R' => "Racket"
-        'S' => "Soundcheck"
-        'T' => "Tracks"
-        _ => "Freestyle"
-    }
-}
-
-priv fn generated_names(job: str) -> Vec<str> {
-    [
-        "Big $job Energy", "$job on Wax", "Ctrl Alt $job", "$job No Chill",
-        "Drop the $job", "$job 4 Real", "The Notorious $job", "$job or Die",
-        "808 $job", "$job With Receipts", "No Cap $job", "$job Mic Drop",
-        "Lil $job", "$job ${sound_hook(job)}", "Too Much $job", "$job feat. Nobody"
-    ]
-}
-
 priv fn name_key(name: str) -> str {
     std.text.lower(std.text.join(std.text.split_whitespace(name), " "))
 }
@@ -71,23 +53,22 @@ pub fn generate(input: [u8], seed: u32, roll: u32) -> str {
     if job.is_empty() { return "" }
 
     let names: Vec<str> = []
-    let curated = curated_names(job)
+    let pools = techbro_pools(job, title_job(job), seed)
+    let curated = pools.curated
     let start = seed.to_u64() + roll.to_u64()
     for offset in 0..curated.len() {
         let _ = append_unique(mut names, curated[(start + offset) % curated.len()])
         if names.len() == 3 { break }
     }
 
-    let sound = sound_names(job)
-    let generated = generated_names(title_job(job))
-    // Odd strides visit every entry in the 16-name pool exactly once.
-    let stride = 1 + 2 * ((seed.to_u64() / 16) % 8)
+    let sound = pools.sound
+    let generated = pools.generated
     for offset in 0..generated.len() {
         if names.len() == NAME_COUNT - 1 && !sound.is_empty() {
             let candidate = sound[start % sound.len()]
             if append_unique(mut names, candidate) { break }
         }
-        let index = (start + offset * stride) % generated.len()
+        let index = (start + offset * pools.pattern_stride) % generated.len()
         let _ = append_unique(mut names, generated[index])
         if names.len() == NAME_COUNT { break }
     }

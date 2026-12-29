@@ -147,3 +147,34 @@ test("keyboard-only offline use announces validation and results through the sta
   assert.equal(requests.length, initial);
   assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
 }));
+
+test("the offline browser reaches the reviewed names through real rerolls", () => withPage(async page => {
+  const { pools } = JSON.parse(
+    await readFile(new URL("../docs/techbro-name-shortlist.json", import.meta.url), "utf8"),
+  );
+  await page.goto(url);
+  const generate = await ready(page);
+  await page.context().setOffline(true);
+  const input = page.getByRole("textbox", { name: "Job word", exact: true });
+  const reroll = page.getByRole("button", { name: "Reroll names", exact: true });
+  const entries = page.getByRole("listitem");
+
+  for (const [cue, choices] of Object.entries(pools)) {
+    await input.fill(` ${cue.toUpperCase()} `);
+    await generate.press("Enter");
+    const missing = new Set(choices);
+    let previous;
+    for (let roll = 0; roll < 16 && missing.size; roll++) {
+      if (roll) await reroll.press("Enter");
+      const names = await entries.allTextContents();
+      const keys = names.map(name => name.trim().toLowerCase().replace(/\s+/gu, " "));
+      assert.equal(names.length, 5, cue);
+      assert.equal(new Set(keys).size, 5, cue);
+      const set = keys.sort();
+      if (previous) assert.notDeepEqual(set, previous, cue);
+      previous = set;
+      for (const name of names.slice(0, 3)) missing.delete(name);
+    }
+    assert.deepEqual([...missing], [], cue);
+  }
+}));

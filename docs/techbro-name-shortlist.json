@@ -1,6 +1,6 @@
 {
   "title": "Reviewed TechBro Rap Names",
-  "description": "Job-matched stage names for offline editorial use. The CLI and web app use their own built-in catalog.",
+  "description": "Reviewed stage names that are bundled for matching job words in the CLI and browser.",
   "source_catalog": "bot-types.json",
   "review": {
     "method": "One model rated saved drafts for humor, job fit, and stage-name feel without seeing how each name was generated.",

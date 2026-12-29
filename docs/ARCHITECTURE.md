@@ -23,7 +23,7 @@ flowchart LR
     FORM["Static HTML form"] --> JS["JavaScript adapter"]
     JS --> WASM["WebAssembly adapter"]
     WASM --> CORE
-    CORE --> DATA["Bundled name catalog"]
+    CORE --> DATA["TechBro Rap pools and patterns"]
 ```
 
 ## Generator contract
@@ -33,11 +33,12 @@ flowchart LR
   and accepts only Unicode letters and digits 0–9, with at least one letter. Malformed
   UTF-8, internal separators, and punctuation are input errors.
 - Return exactly five names in selection order. Draw up to three curated
-  names first, then fill through the fourth slot from job-based patterns.
-  For the fifth slot, try a vetted sound-alike for the exact normalized job
-  word. The seed and roll pick the sound-alike. Use the next generated name
-  if there is no match or the sound-alike duplicates an earlier name.
-  Ignore case and whitespace when comparing names for uniqueness.
+  names from the combined built-in and reviewed pool for the exact normalized
+  cue. A seed or reroll can reach any entry in that pool. Fill through the
+  fourth slot from job-based patterns. For the fifth slot, try one vetted
+  sound-alike for the exact cue. Use the next generated name if there is no
+  match or the sound-alike duplicates an earlier name. Ignore case and
+  whitespace when comparing names for uniqueness.
 - Both builds run the same deterministic selector given a word, 32-bit seed,
   and 32-bit roll index. The seed picks a starting point and an odd stride
   through 16 generated patterns. Each reroll shifts the starting point.
@@ -60,8 +61,23 @@ flowchart LR
   output. A later valid call on the same instance succeeds. The browser
   reads a fresh memory view and renders name strings as text.
 
+## Theme and catalog
+
+[TechBro Rap](../theme_techbro.blood) supplies curated, sound-alike, and
+generated pools to the shared selector. It also supplies the stride that
+visits its generated patterns. The selector owns input validation, ordering,
+uniqueness, fallback, and serialization. Both adapters use this theme.
+
+The [reviewed shortlist](techbro-name-shortlist.json) is the source for
+[reviewed_names.blood](../reviewed_names.blood). Run
+`make update-reviewed-names` to regenerate it. `make check` fails when the
+projection differs. Reviewed names are single-line strings of at most
+204 UTF-8 bytes. The builds compile this data into the binary and Wasm.
+
 ## Verification
 
+Verify that each reviewed name appears verbatim through initial seeds and
+rerolls, and that vetted sound-alikes appear only in the fifth slot.
 Exercise fixed-entropy order, curated and generated choices, UTF-8 limits,
 and invalid-then-valid submissions. When changing names or patterns, compare
 ordinary CLI rolls for curated and unfamiliar words. Verify offline keyboard submission,

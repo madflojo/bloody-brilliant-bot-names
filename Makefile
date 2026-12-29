@@ -6,7 +6,7 @@ MACOS_ARCHIVE := botnames-macos-arm64.tar.gz
 WEB := web/index.html web/style.css web/app.mjs web/generator.mjs
 SOURCES := $(filter-out %_tests.blood,$(wildcard *.blood))
 
-.PHONY: build cli web check tests browser-tests macos-archive update-reviewed-names
+.PHONY: build cli web check tests browser-tests macos-archive update-reviewed-names verify-selector
 
 build: cli web
 
@@ -46,3 +46,6 @@ tests: build
 
 browser-tests: web
 	node --test tests/browser.mjs
+
+verify-selector: build
+	node --test tests/verify-selector.mjs

@@ -5,14 +5,14 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; script-src-elem 'self' https://www.googletagmanager.com; style-src 'self'; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; img-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; form-action 'none'; base-uri 'none'">
 <title>Bot Name Generator | Bloody Brilliant Bot Names</title>
-<meta name="description" content="Generate five bot names per roll. Pick a job word for TechBro Rap or a personality trait for Robotics. Runs in your browser and works offline after loading.">
+<meta name="description" content="Generate five bot names per roll. Try TechBro Rap, Robotics, or Food &amp; Beverage. Runs in your browser and works offline after loading.">
 <link rel="canonical" href="https://madflojo.github.io/bloody-brilliant-bot-names/">
 <link rel="sitemap" type="application/xml" href="https://madflojo.github.io/bloody-brilliant-bot-names/sitemap.xml">
 <link rel="describedby" type="text/plain" href="https://madflojo.github.io/bloody-brilliant-bot-names/llms.txt">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bloody Brilliant Bot Names">
 <meta property="og:title" content="Bot Name Generator | Bloody Brilliant Bot Names">
-<meta property="og:description" content="Generate five bot names per roll. Pick a job word for TechBro Rap or a personality trait for Robotics. Runs in your browser and works offline after loading.">
+<meta property="og:description" content="Generate five bot names per roll. Try TechBro Rap, Robotics, or Food &amp; Beverage. Runs in your browser and works offline after loading.">
 <meta property="og:url" content="https://madflojo.github.io/bloody-brilliant-bot-names/">
 <meta property="og:image" content="https://madflojo.github.io/bloody-brilliant-bot-names/social-card.png">
 <meta property="og:image:type" content="image/png">
@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="Bloody Brilliant Bot Names beside a winking robot on a lime arcade sticker. Five bot names per roll.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bot Name Generator | Bloody Brilliant Bot Names">
-<meta name="twitter:description" content="Generate five bot names per roll. Pick a job word for TechBro Rap or a personality trait for Robotics. Runs in your browser and works offline after loading.">
+<meta name="twitter:description" content="Generate five bot names per roll. Try TechBro Rap, Robotics, or Food &amp; Beverage. Runs in your browser and works offline after loading.">
 <meta name="twitter:image" content="https://madflojo.github.io/bloody-brilliant-bot-names/social-card.png">
 <meta name="twitter:image:alt" content="Bloody Brilliant Bot Names beside a winking robot on a lime arcade sticker. Five bot names per roll.">
 <script type="application/ld+json">
@@ -33,7 +33,7 @@
       "@id": "https://madflojo.github.io/bloody-brilliant-bot-names/#app",
       "name": "Bloody Brilliant Bot Names",
       "url": "https://madflojo.github.io/bloody-brilliant-bot-names/",
-      "description": "Generate five bot names per roll. Pick a job word for TechBro Rap or a personality trait for Robotics. Runs in your browser and works offline after loading.",
+      "description": "Generate five bot names per roll. Try TechBro Rap, Robotics, or Food & Beverage. Runs in your browser and works offline after loading.",
       "image": "https://madflojo.github.io/bloody-brilliant-bot-names/social-card.png",
       "inLanguage": "en",
       "browserRequirements": "Requires JavaScript and WebAssembly.",
@@ -57,7 +57,7 @@
   <header class="brand">
     <div class="brand-copy">
       <h1><span>Bloody Brilliant</span> <span>Bot Names</span></h1>
-      <p>Roll five bot names at a time. Use a job word for TechBro Rap or a trait for Robotics. Works offline after loading.</p>
+      <p>Roll five bot names at a time. Use a job word for TechBro Rap, a trait for Robotics, or try Food &amp; Beverage with or without a job. Works offline after loading.</p>
     </div>
     <img class="brand-mark" src="mascot.webp" width="512" height="512" alt="">
   </header>
@@ -69,9 +69,10 @@
           <select id="theme">
             <option value="techbro">TechBro Rap</option>
             <option value="robotics">Robotics</option>
+            <option value="food">Food &amp; Beverage</option>
           </select>
           <div id="job-controls">
-            <label for="job-word">Job word</label>
+            <label for="job-word" id="job-label">Job word</label>
             <input id="job-word" type="text" aria-describedby="example status" autocomplete="off" spellcheck="false">
             <p id="example">Try diff or cache, or search for a cue such as CI doctor.</p>
             <div id="cue-picker" role="group" aria-label="Suggested job cues" hidden>

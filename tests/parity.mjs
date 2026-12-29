@@ -526,3 +526,101 @@ test("Robotics seeded rolls cover every surname and change membership through wr
   assert.deepEqual([...seen].sort(), [...roboticsSurnames].sort());
   assert.deepEqual([...surpriseTraits].sort(), [...roboticsTraits].sort());
 });
+
+test("Food CLI prints five names for general, known, and unsupported jobs", () => {
+  for (const [args, expectedNote] of [
+    [[], null],
+    [["   "], null],
+    [[" TRIAGE "], null],
+    [["orbit"], /No food names for that job.*general/i],
+  ]) {
+    const result = cli("--theme", "food", ...args);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /\n$/);
+    nameSet(result.stdout.trimEnd().split("\n"));
+    if (expectedNote) assert.match(result.stderr, expectedNote);
+    else assert.equal(result.stderr, "");
+  }
+  assert.match(cli("--help").stdout, /--theme food/);
+});
+
+test("Food CLI rejects malformed or over-limit job input", () => {
+  for (const word of ["bad cue", "1", "é".repeat(33), " ".repeat(65)]) {
+    const result = cli("--theme", "food", word);
+    assert.equal(result.status, 2, word);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /Enter one job word/i);
+  }
+  const malformed = spawnSync("python3", [
+    "-c", "import os, sys; os.execv(sys.argv[1], [os.fsencode(sys.argv[1]), b'--theme', b'food', bytes([255])])",
+    cliPath,
+  ], { encoding: "utf8" });
+  assert.equal(malformed.status, 2, malformed.stderr);
+  assert.equal(malformed.stdout, "");
+  assert.match(malformed.stderr, /Enter one job word/i);
+});
+
+test("Food Wasm draws curated names with a general fallback and varied rerolls", () => {
+  assert.equal(typeof generator.food, "function");
+  assert.equal(generator.food("bad cue", 0), null);
+  assert.equal(generator.food(" ".repeat(65), 0), null);
+  assert.deepEqual(generator.food("", 0), generator.food("orbit", 0));
+  assert.deepEqual(generator.food("", 0), generator.food(" ".repeat(64), 0));
+  const triage = generator.food(" TRIAGE ", 0);
+  nameSet(triage);
+  assert.ok(triage.includes("Maydayonnaise"));
+  const general = generator.food("", 0);
+  nameSet(general);
+  assert.ok(general.includes("Big Dill"));
+  const next = generator.food("triage", 0, 1);
+  nameSet(next);
+  assert.equal(next.filter(name => !triage.includes(name)).length, 4);
+});
+
+test("Food rolls reach every reviewed name and change membership through wrap", async () => {
+  const { general, cues } = JSON.parse(
+    await readFile(new URL("../data/food-names.json", import.meta.url), "utf8"),
+  );
+  const index = JSON.parse(await readFile("build/site/food-cues.json", "utf8"));
+  assert.deepEqual(index, Object.keys(cues).sort());
+  for (const [cue, pool] of [["", general], ...Object.entries(cues)]) {
+    const seen = new Set();
+    for (let roll = 0; roll < pool.length; roll++) {
+      const names = generator.food(cue, 13, roll);
+      nameSet(names);
+      for (const name of names) seen.add(name);
+    }
+    assert.deepEqual([...seen].sort(), [...pool].sort(), cue);
+    const wrapped = generator.food(cue, 13, 0);
+    assert.notDeepEqual(nameSet(generator.food(cue, 13, 0xffff_ffff)), nameSet(wrapped), cue);
+    const result = cli("--theme", "food", cue);
+    assert.equal(result.status, 0, result.stderr);
+    const cliNames = result.stdout.trimEnd().split("\n");
+    nameSet(cliNames);
+    assert.ok(cliNames.every(name => pool.includes(name)), cue);
+  }
+});
+
+test("Food Wasm leaves the output untouched on errors and recovers", async () => {
+  const { instance: { exports: runtime } } = await WebAssembly.instantiate(wasm);
+  runtime.__wasm_call_ctors?.();
+  const input = runtime.blood_alloc(65, 16) >>> 0;
+  const capacity = runtime.bot_output_limit();
+  const output = runtime.blood_alloc(capacity, 16) >>> 0;
+  const bytesOut = () => new Uint8Array(runtime.memory.buffer, output, capacity);
+  const run = (bytes, space = capacity) => {
+    new Uint8Array(runtime.memory.buffer, input, bytes.length).set(bytes);
+    return runtime.bot_generate_food(input, bytes.length, output, space, 0, 0);
+  };
+
+  bytesOut().fill(0x2a);
+  for (const invalid of [Uint8Array.of(255), encoder.encode("bad cue"), encoder.encode(" ".repeat(65))]) {
+    assert.equal(run(invalid), -1);
+    assert.ok(bytesOut().every(byte => byte === 0x2a));
+  }
+  assert.equal(run(encoder.encode("triage"), 1), -2);
+  assert.ok(bytesOut().every(byte => byte === 0x2a));
+  const valid = run(encoder.encode("triage"));
+  const names = new TextDecoder().decode(bytesOut().subarray(0, valid));
+  assert.equal(names, generator.food("triage", 0).join("\n"));
+});

@@ -2,7 +2,7 @@ namespace botnames
 
 priv fn usage() -> str {
     let options = robotics_trait_options("|")
-    "Usage: botnames <job-word>\n       botnames --theme robotics [$options|surprise]"
+    "Usage: botnames <job-word>\n       botnames --theme robotics [$options|surprise]\n       botnames --theme food [job-word]"
 }
 
 pub fn main() -> u8 fails { std.sys.IoError } {
@@ -12,13 +12,11 @@ pub fn main() -> u8 fails { std.sys.IoError } {
             std.sys.Stdio.write_out("${usage()}\n")?
             return 0
         }
-        let robotics = args.len() > 0 && (args[0].to_str() ?? "") == "--theme"
-        if robotics {
-            if args.len() < 2 || args.len() > 3 || (args[1].to_str() ?? "") != "robotics" {
-                std.sys.Stdio.eprintln(usage())
-                return 2
-            }
-        } else if args.len() != 1 {
+        let themed = args.len() > 0 && (args[0].to_str() ?? "") == "--theme"
+        let theme = if themed && args.len() >= 2 { args[1].to_str() ?? "" } else { "" }
+        let robotics = theme == "robotics"
+        let food = theme == "food"
+        if (themed && (args.len() > 3 || (!robotics && !food))) || (!themed && args.len() != 1) {
             std.sys.Stdio.eprintln(usage())
             return 2
         }
@@ -33,6 +31,11 @@ pub fn main() -> u8 fails { std.sys.IoError } {
         let names = if robotics {
             if args.len() == 3 { generate_robotics(args[2].view_of(), seed, 0) }
             else { generate_robotics("surprise", seed, 0) }
+        } else if food {
+            let result = if args.len() == 3 { generate_food(args[2].view_of(), seed, 0) }
+            else { generate_food("", seed, 0) }
+            if result.fell_back { std.sys.Stdio.eprintln("No food names for that job. Using the general food pool.") }
+            result.names
         } else {
             generate(args[0].view_of(), seed, 0)
         }

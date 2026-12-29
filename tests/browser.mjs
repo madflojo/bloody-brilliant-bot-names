@@ -15,6 +15,7 @@ const files = {
   "app.mjs": ["app.mjs", "text/javascript"],
   "generator.mjs": ["generator.mjs", "text/javascript"],
   "techbro-cues.json": ["techbro-cues.json", "application/json"],
+  "food-cues.json": ["food-cues.json", "application/json"],
   "style.css": ["style.css", "text/css"],
   "mascot.webp": ["mascot.webp", "image/webp"],
   "social-card.png": ["social-card.png", "image/png"],
@@ -67,7 +68,7 @@ async function ready(page) {
   return button;
 }
 
-for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.json"]) {
+for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.json", "food-cues.json"]) {
   test(`failed ${asset} gives reload guidance and recovers`, () => withPage(async page => {
     const path = `${url}${asset}`;
     await page.route(path, route => route.fulfill({ status: 404 }));
@@ -760,3 +761,52 @@ for (const interrupted of [false, true]) {
     }
   }));
 }
+
+test("Food rolls cue-free and supported names offline and rerolls the last selection", () => withPage(async page => {
+  const requests = [];
+  page.on("request", request => requests.push(request.url()));
+  await page.goto(url);
+  const generate = await ready(page);
+  const theme = page.getByRole("combobox", { name: "Theme" });
+  assert.equal(await theme.getByRole("option", { name: "Food & Beverage" }).count(), 1);
+  const requestCount = requests.length;
+  await page.context().setOffline(true);
+  await theme.selectOption("food");
+  const input = page.getByRole("textbox", { name: "Job word (optional)", exact: true });
+  const status = page.getByRole("status");
+  const heading = page.locator("#result-word");
+  const rows = page.getByRole("listitem");
+  const names = () => rows.allTextContents();
+
+  await generate.click();
+  await heading.filter({ hasText: /^Food & Beverage names$/ }).waitFor();
+  assert.equal(new Set(await names()).size, 5);
+
+  await page.getByText("Browse cues").click();
+  const cues = page.getByRole("combobox", { name: "Available job cues" });
+  assert.deepEqual(await cues.getByRole("option").allTextContents(), [
+    "access", "brief", "cache", "forecast", "schedule", "test", "triage",
+  ]);
+  await cues.selectOption("triage");
+  await page.getByRole("button", { name: "Use cue" }).click();
+  await heading.filter({ hasText: "Food & Beverage names for triage" }).waitFor();
+  const prior = await names();
+  assert.equal(new Set(prior).size, 5);
+
+  await input.fill("orbit");
+  await page.getByRole("button", { name: "Reroll names" }).click();
+  assert.match(await heading.textContent(), /for triage$/);
+  assert.equal((await names()).filter(name => !prior.includes(name)).length, 4);
+
+  await generate.click();
+  await heading.filter({ hasText: /^Food & Beverage names$/ }).waitFor();
+  assert.match(await status.ariaSnapshot(), /No food names for that job.*general/i);
+  assert.equal(new Set(await names()).size, 5);
+
+  await input.fill("bad cue");
+  await generate.click();
+  assert.equal(await input.getAttribute("aria-invalid"), "true");
+  assert.equal(await rows.count(), 0);
+  assert.match(await status.ariaSnapshot(), /Enter one job word/);
+  assert.equal(requests.length, requestCount);
+}));

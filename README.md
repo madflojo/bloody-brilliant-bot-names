@@ -29,6 +29,11 @@ For [Robotics names](docs/ROBOTICS.md), choose **Robotics** in the browser
 and pick a bot trait or **Surprise me**. In the CLI, try
 `./botnames --theme robotics sleepy`, or omit the trait for a mix.
 
+For **Food & Beverage**, leave the job blank for a mixed roll, or browse
+the supported cues and pick one such as `triage`. If an unfamiliar job
+has no food names yet, you get five names from the general pool.
+Try `./botnames --theme food` or `./botnames --theme food triage` in the CLI.
+
 ### macOS CLI
 
 For Apple Silicon Macs running macOS 15 or later, download the
@@ -78,6 +83,11 @@ Reserve the sound-alike slot for vetted matches. The blocking catalog test
 requires ten distinct reviewed names per canonical cue across its curated
 and sound-alike pools. Aliases share their canonical cue's pool. Humor stays
 an editorial decision.
+
+The [Food & Beverage catalog](data/food-names.json) requires at least 100
+distinct reviewed general names and ten for each supported job cue. Run
+`make update-food-names` after editing it to update the compiled catalog
+and browser cue list. Both checks run offline.
 
 ## Build from source
 

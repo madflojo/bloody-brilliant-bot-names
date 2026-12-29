@@ -1,8 +1,8 @@
 namespace botnames
 
 test "fixed entropy gives the same mixed names and order on every target" {
-    assert generate(" Diff ", 0, 0) == "Diff Daddy\nDiff Jam\nBig Diff\nDiff on Wax\nMC Diff"
-    assert generate("orbit", 0, 0) == "Big Orbit\nOrbit on Wax\nMC Orbit\nOrbit Breaks\nYoung Orbit"
+    assert generate(" Diff ", 0, 0) == "Diff Daddy\nDiff Jam\nReview-Tang\nBig Diff Energy\nDiff on Wax"
+    assert generate("orbit", 0, 0) == "Big Orbit Energy\nOrbit on Wax\nCtrl Alt Orbit\nOrbit No Chill\nDrop the Orbit"
 }
 
 test "one word validation accepts letters and digits and rejects invalid text" {

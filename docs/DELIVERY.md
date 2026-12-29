@@ -25,13 +25,14 @@ checks after refactoring. Record the command, revision or draft, assertion,
 and outcome with the PR evidence. Cover representative success, invalid
 input, edge limits, and regression cases across both built targets.
 
-First-release work already in progress includes the core generator, native
-CLI, and WebAssembly adapter. Preserve recorded test-first evidence where it
-exists. Identify implemented paths whose first test order is unverified.
-For a new path without test-first evidence, use a clean baseline to run and
-verify its failing functional test before implementing the path for delivery.
-Keep prototype checks, characterization checks, and red-to-green evidence
-distinct. Capture a red functional test before every remaining behavior fix.
+The core generator, CLI, and WebAssembly adapter were in progress before the
+current test-first direction. Keep their original red-to-green evidence where
+available. For behavior already implemented without recorded red evidence,
+record the gap, add missing regression coverage, and use a temporary negative
+control where it can show that the regression test detects the failure.
+Keep that evidence distinct from original test-first development. From this
+checkpoint onward, run and verify the failing functional test before every
+new behavior or fix.
 
 ## Progression and regression coverage
 
@@ -44,22 +45,25 @@ errors, and failed required acceptance checks block delivery.
 
 | Boundary | Planned functional cases |
 | --- | --- |
-| Generator and catalog | Known job, overlapping jobs, independent tone cue, unsupported job with a leading style cue, three distinct names, and bounded output. |
+| Generator and catalog | Known job, overlapping jobs, independent tone cue, unsupported job with a leading style cue or trailing audience, mood-only correction, three distinct names, and bounded output. |
 | CLI | Exact theme order, invalid input error and exit status, UTF-8 boundaries, and success after a corrected invocation. |
-| WebAssembly and browser | Native parity, output limit and repeated submission, loading and load failure, keyboard and assistive-technology feedback, corrected input, offline generation, and no storage writes. |
+| WebAssembly and browser | Native parity, bounded output, unchanged undersized output buffer followed by success, repeated submission, loading and readiness, JavaScript and Wasm load failure with reload recovery, keyboard and screen-reader feedback, corrected input, offline generation, and no storage writes. |
 | Hosted delivery | Required checks on PR head, merged default-branch run, smoke checks of both downloaded artifacts, and recognized Dependabot configuration. |
 
 As behavior lands, move the same passing case into blocking regression coverage.
 Keep one definition and one active group per case. A failing regression blocks
 the change. A progression failure must stay visible and attributable to planned
 behavior. Never skip a case silently or move a failing regression back to
-progression. Required acceptance cases must pass before the associated issue closes.
+progression. Required acceptance cases block the relevant merge or issue-closure checkpoint.
 
 ## Review and acceptance
 
-The independent reviewer reviews the design and the exact PR head independently from
-implementation. Fix supported findings and rerun affected checks. Verify
-required checks and review at the head before merge. After merge, verify
-the default-branch SHA, hosted checks, artifact downloads, and Dependabot.
+Review the design and the exact PR head independently from implementation.
+Fix supported findings and rerun affected checks. Before merging, verify
+independent review, hosted CI, and all release behavior acceptance cases
+against the candidate head, including keyboard behavior and screen-reader
+behavior where a screen reader is available. Record any coverage gap.
+After merge, verify the default-branch SHA and hosted checks, smoke-test both
+downloaded artifacts from that run, and verify Dependabot recognition.
 Close the two release work items when their evidence is complete. Catalog
 expansion is ongoing backlog.

@@ -56,7 +56,7 @@ test("built surfaces agree on ordered, distinct names", () => {
 });
 
 test("invalid descriptions use the same byte limit and allow retry", () => {
-  for (const description of ["", "\t ", "and the", "???", "é".repeat(257), "x".repeat(513)]) {
+  for (const description of ["", "\t ", "and the", "???", "sleepy", "hangry and quietly", "é".repeat(257), "x".repeat(513)]) {
     assert.equal(generator.names(description), null);
     const result = cli(description);
     assert.equal(result.status, 2);
@@ -74,15 +74,25 @@ test("WebAssembly rejects malformed input and an undersized output span", async 
   const runtime = instance.exports;
   runtime.__wasm_call_ctors?.();
   const input = runtime.blood_alloc(8, 16) >>> 0;
-  const output = runtime.blood_alloc(8, 16) >>> 0;
+  const output = runtime.blood_alloc(256, 16) >>> 0;
   new Uint8Array(runtime.memory.buffer, input, 4).set([255, 0, 0, 0]);
   assert.equal(runtime.bot_generate(input, 4, output, 8), -1);
   new Uint8Array(runtime.memory.buffer, input, 4).set(new TextEncoder().encode("lint"));
+  new Uint8Array(runtime.memory.buffer, output, 256).fill(0x2a);
   assert.equal(runtime.bot_generate(input, 4, output, 8), -2);
+  assert.ok(new Uint8Array(runtime.memory.buffer, output, 256).every(byte => byte === 0x2a));
+  const length = runtime.bot_generate(input, 4, output, 256);
+  assert.equal(new TextDecoder().decode(new Uint8Array(runtime.memory.buffer, output, length)),
+    "Lint Eastwood\nSteady Brownie\nLint Lynx");
 });
 
 // Change a case to regression once the same assertion passes on both targets.
 const namingCases = [
+  {
+    phase: "regression",
+    description: "For volunteers, the bot quietly reconciles overlapping rehearsal bookings",
+    want: ["Rehearsal Almighty", "Steady Rehearsal Wyvern", "Rehearsal Otter"],
+  },
   {
     phase: "regression",
     description: "restores backups and takes its time",

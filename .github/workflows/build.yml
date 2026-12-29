@@ -39,6 +39,8 @@ jobs:
         run: |
           make check
           make tests
+          npm ci --ignore-scripts --no-audit --no-fund
+          make browser-tests
 
       - name: Package checked builds
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

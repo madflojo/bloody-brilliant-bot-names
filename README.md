@@ -23,9 +23,10 @@ python3 -m http.server --bind 127.0.0.1 8000
 ## Build from source
 
 Use [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25),
-native Clang, a WebAssembly-capable Clang and `wasm-ld`, and Node.js for the
-parity tests. If the WebAssembly tools are separate from your native compiler,
-set `WASM_CC` and `BLOOD_WASM_LD` to their full paths before running Make.
+native Clang, a WebAssembly-capable Clang and `wasm-ld`, plus Node.js and
+Python 3 for the parity tests. If the WebAssembly tools are separate from
+your native compiler, set `WASM_CC` and `BLOOD_WASM_LD` to their full paths
+before running Make.
 
 ```sh
 make check
@@ -34,10 +35,14 @@ make tests
 python3 -m http.server --directory build/site --bind 127.0.0.1 8000
 ```
 
+Run `npm ci --ignore-scripts` and `make browser-tests` to test the built page
+in an installed Google Chrome. Playwright is a development dependency only.
+
 Edit [catalog.blood](catalog.blood) to add names or retag them. Dependabot
-maintains Actions references. For a Blood or WASI SDK update, change the
-workflow's version and published checksum, update the Blood package pin and
-this quickstart, and rerun both target builds and tests.
+maintains Actions references and the browser-test dependency. For a Blood
+or WASI SDK update, change the workflow's version and published checksum,
+update the Blood package pin and this quickstart, and rerun both target
+builds and tests.
 
 See the [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md),
 and [delivery plan](docs/DELIVERY.md).

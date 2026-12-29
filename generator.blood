@@ -3,9 +3,9 @@ namespace botnames
 priv const INPUT_LIMIT: u64 = 512
 priv const OUTPUT_LIMIT: u64 = 256
 priv const WORD_LIMIT: u64 = 24
-priv const FILLER: str = "a an and are as at be bot by for from in is it of on or that the their this to using via with"
-priv const GENERAL: str = "analyzes automates checks collects handles helps manages monitors overlapping processes reconciles runs tracks watches"
-priv const STYLE: str = "automatically calmly cranky curious curiously fast frantic gently hangry hungry immediately overnight patiently quietly silently sleepy slow slowly strictly urgently"
+priv const FILLER: str = "a an and are as at be bot by for from in is it of on or overlapping that the their this to using via with"
+priv const GENERAL: str = "analyzes automates checks collects handles helps manages monitors processes reconciles runs tracks watches"
+priv const STYLE: str = "automatically calm calmly cranky curious curiously emergency fast frantic fussy gently hangry hungry immediately investigative meticulous overnight patiently pedantic quiet quietly silently sleepy slow slowly strict strictly urgent urgently"
 
 @derive(Copy, Eq, std.Hash)
 priv enum Job { Restore, Expenses, Database, Schedule, Lint, Dependencies, Patch, Cache, Guard }
@@ -75,10 +75,11 @@ priv fn adjective(mood: Mood) -> str {
 }
 
 priv fn title_word(word: str) -> str {
-    let shortened = word[..word.floor_char_boundary(std.num.min(WORD_LIMIT, word.len()))]
-    let first_end = std.text.decode_char(shortened, 0).len
-    let first = std.text.upper(shortened[..first_end])
-    "${first}${shortened[first_end..]}"
+    let first_end = std.text.decode_char(word, 0).len
+    let first = std.text.upper(word[..first_end])
+    let title = "${first}${word[first_end..]}"
+    let end = title.floor_char_boundary(std.num.min(WORD_LIMIT, title.len()))
+    title[..end].clone()
 }
 
 priv fn topic(tokens: Vec<str>) -> str {
@@ -86,10 +87,15 @@ priv fn topic(tokens: Vec<str>) -> str {
     let general = GENERAL.split(" ")
     let style = STYLE.split(" ")
     let first = ""
+    let action_seen = false
     for word in tokens {
-        if filler.contains(word) { continue }
+        if general.contains(word) {
+            action_seen = true
+            continue
+        }
+        if filler.contains(word) || style.contains(word) { continue }
+        if action_seen { return title_word(word) }
         if first.is_empty() { first = word.clone() }
-        if !general.contains(word) && !style.contains(word) { return title_word(word) }
     }
     if first.is_empty() { "" } else { title_word(first) }
 }

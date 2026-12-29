@@ -5,7 +5,7 @@ SITE := $(BUILD)/site
 WEB := web/index.html web/style.css web/app.mjs web/generator.mjs
 SOURCES := $(filter-out %_tests.blood,$(wildcard *.blood))
 
-.PHONY: build cli web check tests
+.PHONY: build cli web check tests browser-tests
 
 build: cli web
 
@@ -32,3 +32,6 @@ check:
 tests: build
 	$(BLOOD) test
 	node --test tests/parity.mjs
+
+browser-tests: web
+	node --test tests/browser.mjs

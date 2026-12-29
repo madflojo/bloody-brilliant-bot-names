@@ -1,5 +1,3 @@
-import { loadGenerator } from "./generator.mjs";
-
 const form = document.querySelector("#naming");
 const controls = document.querySelector("#controls");
 const input = document.querySelector("#description");
@@ -35,12 +33,14 @@ form.addEventListener("submit", event => {
   }
 });
 
+status.textContent = "Loading the name generator…";
 try {
+  const { loadGenerator } = await import("./generator.mjs");
   const response = await fetch("./botnames.wasm");
   if (!response.ok) throw new Error("Generator asset is unavailable");
   generator = await loadGenerator(await response.arrayBuffer());
   controls.disabled = false;
-  status.textContent = "";
+  status.textContent = "Generator ready.";
 } catch {
   loadError();
 }

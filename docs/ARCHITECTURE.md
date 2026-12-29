@@ -30,34 +30,43 @@ flowchart LR
 ## Generator contract
 
 - Accept up to 512 UTF-8 bytes. Reject malformed UTF-8, overlength input,
-  and descriptions without a usable word. A usable word contains a Unicode
-  letter or an ASCII digit and is outside the common filler list. Allow a
-  corrected submission.
+  and descriptions without a job word. Tokenize on non-alphanumeric
+  characters and exclude common filler and style cues. For fallback, prefer
+  the first eligible token after a recognized general action verb, such as
+  “reconciles.” Otherwise use the first eligible token. Common modifiers such
+  as “overlapping” do not become the topic. A description containing only
+  filler, style cues, or general verbs prompts for a job.
 - Match complete case-folded words against task cues. Strong cues identify
   jobs and weak cues count only alongside a strong cue in that category.
-  Evaluate all matching categories. Rank eligible candidates by strongest
-  task match, breadth of category matches, work-style fit, then catalog order. Select beast and mood independently.
-- Return exactly three single-line names in theme order. Compare names after
-  case folding and whitespace normalization. When a theme exhausts eligible
-  candidates, choose the first content word after excluding common filler,
-  general action verbs, and style cues. If the description contains only
-  general verbs or style cues, use its first non-filler word. Shorten the
-  word at a UTF-8 boundary to at most 24 bytes. Each theme has three distinct fallback alternatives, so no more
-  than two earlier names can exclude one.
-- A successful CLI invocation writes three lines. Invalid input writes an
-  explanation to stderr with exit status 2. A browser input error leaves the
-  form usable. An asset or runtime error asks the reader to reload.
-- The WebAssembly adapter receives UTF-8 in a bounded input buffer and
-  writes newline-delimited UTF-8 to a caller-supplied output buffer. The
-  browser allocates disjoint 512-byte and 256-byte spans in module memory
-  once using the Blood runtime allocator. The generator bounds the result to
-  256 bytes including separators. The browser reads a fresh memory view
-  after generation in case the module grows memory. It clears stale results
-  before generation and shows a status message on failure. The adapter rejects overlong
-  descriptions and checks the rendered size before copying. Its signed
-  result is a byte count on success, -1 for invalid input, or -2 for an
-  insufficient output buffer. The form enables submission only after load. The
-  browser renders names as text and sends no requests during generation.
+  Rank candidates by strongest task match, breadth of category matches,
+  work-style fit, then catalog order. Select beast and mood independently.
+- Return exactly three single-line names in theme order. Normalize case and
+  whitespace before checking uniqueness. If a curated pool is exhausted,
+  capitalize and shorten the selected job word to 24 bytes at a UTF-8
+  boundary and try the theme's three distinct alternatives. At most two
+  earlier names can exclude one. Curated names are tested at up to 70 bytes
+  before adding a mood (at most 8 bytes including the space). Each fallback
+  pattern adds at most 16 bytes. All three names and two LF separators fit
+  within the 256-byte serialization limit.
+- Invoke the CLI as `botnames "describe the job and working style"`. Success
+  exits 0 and writes exactly three LF-terminated UTF-8 lines in theme order.
+  Invalid input or an incorrect argument count exits 2 and writes a correction
+  to stderr. An output failure exits unsuccessfully. `--help` prints usage
+  and exits 0.
+- The browser starts with a disabled form and visible retry guidance even
+  if the entry script cannot download. The entry script announces loading
+  and catches JavaScript dependency, WebAssembly initialization, and runtime
+  errors. After initialization, it enables the form and announces readiness.
+  An input error keeps the form usable and focuses the description. An asset
+  or runtime error leaves the form disabled with reload guidance.
+- Initialize the freestanding module, call its constructor hook if exported,
+  then read the input and output limits and allocate disjoint spans with the
+  Blood runtime allocator. The adapter accepts byte lengths, writes three
+  LF-separated names without a trailing LF, and returns the written byte
+  count. Invalid input returns -1 and insufficient output space returns -2.
+  Neither error writes the output span. A later valid call on the same
+  instance succeeds. After generation the browser reads a fresh memory view
+  and renders complete names as text. Generation sends no requests.
 
 ## Verification
 

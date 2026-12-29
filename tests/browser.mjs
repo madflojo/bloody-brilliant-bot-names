@@ -579,6 +579,13 @@ test("analytics waits for consent, sends one scrubbed page view and clears its c
 }));
 
 test("withdrawing while the analytics script is loading prevents collection", () => withPage(async page => {
+  await page.addInitScript(() => {
+    document.addEventListener("load", event => {
+      if (event.target.src?.startsWith("https://www.googletagmanager.com/gtag/js?")) {
+        window.tagLoadCompleted = true;
+      }
+    }, true);
+  });
   const started = Promise.withResolvers();
   const release = Promise.withResolvers();
   const served = Promise.withResolvers();
@@ -597,6 +604,9 @@ test("withdrawing while the analytics script is loading prevents collection", ()
     await preference.click();
     release.resolve();
     await served.promise;
+    await page.waitForFunction(() => window.tagLoadCompleted);
+    assert.deepEqual(await page.evaluate(() => window.dataLayer), [], "the withdrawn tag issued no commands");
+    assert.equal(google.length, 1, "the loaded tag made no measurement request before reload");
     await page.reload();
     assert(await (await ready(page)).isEnabled());
     assert.equal(await preference.getAttribute("aria-pressed"), "false");

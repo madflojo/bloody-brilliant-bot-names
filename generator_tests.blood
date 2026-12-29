@@ -1,0 +1,50 @@
+namespace botnames
+
+test "job match selects each theme, with an independent beast mood" {
+    assert generate("restores backups overnight and takes its time") ==
+        "Restorey McFly\nSleepy Phoenix\nRestore Stork"
+    assert generate("restores backups urgently") ==
+        "Raiders of the Lost Backup\nHasty Phoenix\nRestore Stork"
+}
+
+test "strong task cues lead and a shared candidate serves multiple pools" {
+    assert generate("patches dependencies on a schedule").starts_with("Updatimus Prime\n")
+    assert generate("updates dependencies automatically").starts_with("Updatimus Prime\n")
+    assert generate("caches API responses urgently").starts_with("Cache Me If You Can\n")
+}
+
+test "fallback links every theme to the input and yields distinct names" {
+    let names = generate("quietly reconciles rehearsal bookings").lines()
+    assert names.len() == 3
+    assert names[0].contains("Rehearsal")
+    assert names[1].contains("Rehearsal")
+    assert names[2].contains("Rehearsal")
+    assert names[0] != names[1]
+    assert names[0] != names[2]
+    assert names[1] != names[2]
+}
+
+test "validation rejects absent words and inputs beyond the byte limit" {
+    assert generate(" ").is_empty()
+    assert generate("???").is_empty()
+    assert generate("and the").is_empty()
+    let bytes = Vec.filled<u8>(512, 97)
+    let longest = generate(bytes.view_of())
+    assert longest.lines().len() == 3
+    assert longest.len() <= OUTPUT_LIMIT
+    bytes.push(97)
+    assert generate(bytes.view_of()).is_empty()
+}
+
+test "normalizes duplicates and continues when preferred names are taken" {
+    assert !available(["  Cache   Cow  "], "cache cow")
+    assert fallback(.Animal, "Cache", .Neutral, ["Cache Otter", "Cache Fox"]) == "Cache Crow"
+}
+
+test "catalog entries fit the shared byte budget with the longest mood" {
+    for entry in catalog() {
+        assert entry.name.len() <= 70
+        assert entry.name.lines().len() == 1
+        assert !entry.name.trim().is_empty()
+    }
+}

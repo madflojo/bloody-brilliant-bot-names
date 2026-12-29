@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Bloody Brilliant Bot Names</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+<main>
+  <h1>Bloody Brilliant<br>Bot Names</h1>
+  <form id="naming">
+    <fieldset id="controls" disabled>
+      <label for="description">What does your bot do, and how?</label>
+      <textarea id="description" rows="3" aria-describedby="example status" autocomplete="off" spellcheck="false"></textarea>
+      <p id="example">Try “Restores backups overnight and takes its time.”</p>
+      <button type="submit">Generate names</button>
+    </fieldset>
+  </form>
+  <p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>
+  <noscript>Enable JavaScript to run the offline generator.</noscript>
+  <dl id="results" hidden>
+    <div><dt>Pun Intended</dt><dd></dd></div>
+    <div><dt>Mythical beast</dt><dd></dd></div>
+    <div><dt>Job and animal</dt><dd></dd></div>
+  </dl>
+</main>
+</html>

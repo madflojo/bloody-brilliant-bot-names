@@ -1,0 +1,22 @@
+namespace botnames
+
+pub fn main() -> u8 fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let args = std.os.args_bytes()
+        if args.len() == 1 && (args[0].to_str() ?? "") == "--help" {
+            std.sys.Stdio.write_out("Usage: botnames \"describe what the bot does and how it works\"\n")?
+            return 0
+        }
+        if args.len() != 1 {
+            std.sys.Stdio.eprintln("Usage: botnames \"describe what the bot does and how it works\"")
+            return 2
+        }
+        let names = generate(args[0].view_of())
+        if names.is_empty() {
+            std.sys.Stdio.eprintln("Enter a description with a task word and at most $INPUT_LIMIT UTF-8 bytes.")
+            return 2
+        }
+        std.sys.Stdio.write_out("$names\n")?
+        0
+    }
+}

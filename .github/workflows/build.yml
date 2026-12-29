@@ -1,0 +1,59 @@
+name: Build and test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download pinned toolchains
+        shell: bash
+        run: |
+          tool_dir="$RUNNER_TEMP/botnames-tools"
+          mkdir -p "$tool_dir/blood"
+          cd "$tool_dir"
+          curl -fsSL --retry 3 -O https://github.com/anomalyco/blood/releases/download/v0.0.25/blood-0.0.25-linux-x86_64.tar.gz
+          curl -fsSL --retry 3 -O https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-30/wasi-sdk-30.0-x86_64-linux.tar.gz
+          sha256sum -c <<'SUMS'
+          0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84  blood-0.0.25-linux-x86_64.tar.gz
+          0507679dff16814b74516cd969a9b16d2ced1347388024bc7966264648c78bfb  wasi-sdk-30.0-x86_64-linux.tar.gz
+          SUMS
+          tar -xzf blood-0.0.25-linux-x86_64.tar.gz -C blood
+          tar -xzf wasi-sdk-30.0-x86_64-linux.tar.gz
+          echo "$tool_dir/blood" >> "$GITHUB_PATH"
+          echo "WASM_CC=$tool_dir/wasi-sdk-30.0-x86_64-linux/bin/clang" >> "$GITHUB_ENV"
+          echo "BLOOD_WASM_LD=$tool_dir/wasi-sdk-30.0-x86_64-linux/bin/wasm-ld" >> "$GITHUB_ENV"
+          echo "BLOOD_DB=$tool_dir/store" >> "$GITHUB_ENV"
+
+      - name: Check, build, and test
+        run: |
+          make check
+          make tests
+          npm ci --ignore-scripts --no-audit --no-fund
+          make browser-tests
+
+      - name: Package checked builds
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          tar -czf build/botnames-linux-x86_64.tar.gz -C build botnames
+          tar -czf build/botnames-web.tar.gz -C build/site .
+
+      - name: Upload checked builds
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: botnames-builds-${{ github.sha }}
+          path: |
+            build/botnames-linux-x86_64.tar.gz
+            build/botnames-web.tar.gz
+          if-no-files-found: error

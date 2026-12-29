@@ -1,0 +1,54 @@
+namespace botnames
+
+priv fn tasks() -> Vec<Task> {
+    [
+        Task { id: .Restore, actions: "restore restores restoring", strong: "recovery backup backups", weak: "snapshot snapshots recover rollback" },
+        Task { id: .Expenses, actions: "", strong: "expense expenses receipts reimburse reimbursement", weak: "money receipt spending costs" },
+        Task { id: .Database, actions: "", strong: "database databases sql postgres mysql sqlite", weak: "query queries records rows" },
+        Task { id: .Schedule, actions: "schedule schedules scheduling", strong: "cron calendar", weak: "timer reminders jobs recurring" },
+        Task { id: .Lint, actions: "lint lints linting", strong: "linter format formatter", weak: "style formatting rules code" },
+        Task { id: .Dependencies, actions: "upgrade upgrades upgrading", strong: "dependency dependencies dependabot", weak: "updates update packages versions" },
+        Task { id: .Patch, actions: "patch patches patching", strong: "hotfix hotfixes", weak: "security vulnerabilities fixes fix" },
+        Task { id: .Cache, actions: "cache caches caching", strong: "memoizes memoization", weak: "latency responses speedy fast" },
+        Task { id: .Guard, actions: "", strong: "guard guards guarding watchdog", weak: "watch patrol protects security" }
+    ]
+}
+
+priv fn catalog() -> Vec<Entry> {
+    [
+        Entry { theme: .Pun, jobs: [.Restore], mood: .Neutral, name: "Restorey McFly" },
+        Entry { theme: .Pun, jobs: [.Restore], mood: .Urgent, name: "Raiders of the Lost Backup" },
+        Entry { theme: .Pun, jobs: [.Expenses], mood: .Neutral, name: "Cash Gordon" },
+        Entry { theme: .Pun, jobs: [.Expenses], mood: .Curious, name: "Receipt Witherspoon" },
+        Entry { theme: .Pun, jobs: [.Database], mood: .Neutral, name: "SQL Seagal" },
+        Entry { theme: .Pun, jobs: [.Database], mood: .Curious, name: "Query Potter" },
+        Entry { theme: .Pun, jobs: [.Schedule], mood: .Neutral, name: "Cron Swanson" },
+        Entry { theme: .Pun, jobs: [.Schedule], mood: .Urgent, name: "Clock Norris" },
+        Entry { theme: .Pun, jobs: [.Lint], mood: .Neutral, name: "Lint Eastwood" },
+        Entry { theme: .Pun, jobs: [.Lint], mood: .Strict, name: "The Lint of the Law" },
+        Entry { theme: .Pun, jobs: [.Dependencies, .Patch], mood: .Neutral, name: "Updatimus Prime" },
+        Entry { theme: .Pun, jobs: [.Dependencies], mood: .Curious, name: "Upgrade Expectations" },
+        Entry { theme: .Pun, jobs: [.Patch], mood: .Urgent, name: "Patch Adams" },
+        Entry { theme: .Pun, jobs: [.Cache], mood: .Neutral, name: "Cache Me If You Can" },
+        Entry { theme: .Pun, jobs: [.Cache], mood: .Calm, name: "Cache of the Day" },
+        Entry { theme: .Pun, jobs: [.Guard], mood: .Neutral, name: "Guardians of the Gateway" },
+        Entry { theme: .Beast, jobs: [.Restore], mood: .Neutral, name: "Phoenix" },
+        Entry { theme: .Beast, jobs: [.Expenses], mood: .Neutral, name: "Kobold" },
+        Entry { theme: .Beast, jobs: [.Database], mood: .Neutral, name: "Sphinx" },
+        Entry { theme: .Beast, jobs: [.Schedule], mood: .Neutral, name: "Hippogriff" },
+        Entry { theme: .Beast, jobs: [.Lint], mood: .Neutral, name: "Brownie" },
+        Entry { theme: .Beast, jobs: [.Dependencies], mood: .Neutral, name: "Hydra" },
+        Entry { theme: .Beast, jobs: [.Patch], mood: .Neutral, name: "Salamander" },
+        Entry { theme: .Beast, jobs: [.Cache], mood: .Neutral, name: "Hoard Dragon" },
+        Entry { theme: .Beast, jobs: [.Guard], mood: .Neutral, name: "Griffin" },
+        Entry { theme: .Animal, jobs: [.Restore], mood: .Neutral, name: "Restore Stork" },
+        Entry { theme: .Animal, jobs: [.Expenses], mood: .Neutral, name: "Receipt Raccoon" },
+        Entry { theme: .Animal, jobs: [.Database], mood: .Neutral, name: "Table Tern" },
+        Entry { theme: .Animal, jobs: [.Schedule], mood: .Neutral, name: "Cron Crane" },
+        Entry { theme: .Animal, jobs: [.Lint], mood: .Neutral, name: "Lint Lynx" },
+        Entry { theme: .Animal, jobs: [.Dependencies], mood: .Neutral, name: "Deptuna" },
+        Entry { theme: .Animal, jobs: [.Patch], mood: .Neutral, name: "Patch Panther" },
+        Entry { theme: .Animal, jobs: [.Cache], mood: .Neutral, name: "Cache Cow" },
+        Entry { theme: .Animal, jobs: [.Guard], mood: .Neutral, name: "Watch Wasp" }
+    ]
+}

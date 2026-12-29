@@ -41,7 +41,7 @@ distinctness for all job words, or compiled-code equivalence.
 ## Reproduce a failing check
 
 In a disposable copy of the checkout, set `pattern_stride: 0` in
-`theme_techbro.blood`, then run `make web` with the same toolchain. Run this
+`src/themes/techbro.blood`, then run `make web` with the same toolchain. Run this
 command on that rebuilt artifact.
 
 ```sh

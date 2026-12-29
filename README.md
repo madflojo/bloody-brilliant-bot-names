@@ -99,7 +99,7 @@ in an installed Google Chrome. Playwright is a development dependency only.
 
 Edit [the TechBro name catalog](data/techbro-names.json) to add curated
 names or vetted sound-alikes. Run `make update-techbro-names` to regenerate
-the [compiled catalog](catalog.blood). `make check` detects a stale projection.
+the [compiled catalog](src/themes/techbro_catalog.blood). `make check` detects a stale projection.
 
 Dependabot maintains Actions references and the browser-test dependency. For a Blood
 or WASI SDK update, change the workflow's version and published checksum,

@@ -1,4 +1,5 @@
 Package {
+    src: "src",
     name: "botnames"
     entry: "botnames.main"
     toolchain: "0.0.25"

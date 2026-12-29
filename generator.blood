@@ -1,0 +1,175 @@
+namespace botnames
+
+priv const INPUT_LIMIT: u64 = 512
+priv const OUTPUT_LIMIT: u64 = 256
+priv const WORD_LIMIT: u64 = 24
+priv const FILLER: str = "a an and are as at be bot by for from in is it of on or that the their this to using via with"
+priv const GENERAL: str = "analyzes automates checks collects handles helps manages monitors overlapping processes reconciles runs tracks watches"
+priv const STYLE: str = "automatically calmly cranky curious curiously fast frantic gently hangry hungry immediately overnight patiently quietly silently sleepy slow slowly strictly urgently"
+
+@derive(Copy, Eq, std.Hash)
+priv enum Job { Restore, Expenses, Database, Schedule, Lint, Dependencies, Patch, Cache, Guard }
+
+@derive(Copy, Eq)
+priv enum Theme { Pun, Beast, Animal }
+
+@derive(Copy, Eq)
+priv enum Mood { Neutral, Calm, Urgent, Curious, Strict, Hangry }
+
+priv struct Task {
+    id: Job
+    strong: str
+    weak: str
+}
+
+priv struct Entry {
+    theme: Theme
+    jobs: Vec<Job>
+    mood: Mood
+    name: str
+}
+
+priv fn words(description: str) -> Vec<str> {
+    let normalized = ""
+    for character in description.chars() {
+        if std.text.is_alphanumeric(character) {
+            std.text.push_char(mut normalized, std.text.fold_char(character))
+        } else {
+            normalized.push(" ")
+        }
+    }
+    std.text.split_whitespace(normalized)
+}
+
+priv fn matches(tokens: Vec<str>, terms: str) -> u64 {
+    let count: u64 = 0
+    for term in terms.split(" ") {
+        if tokens.contains(term) {
+            count += 1
+        }
+    }
+    count
+}
+
+priv fn describe_mood(tokens: Vec<str>) -> Mood {
+    if matches(tokens, "hangry hungry cranky") > 0 { return .Hangry }
+    if matches(tokens, "urgent urgently emergency frantic immediately") > 0 { return .Urgent }
+    if matches(tokens, "calm calmly slow slowly sleepy overnight gently") > 0 { return .Calm }
+    if matches(tokens, "strict strictly fussy meticulous pedantic") > 0 { return .Strict }
+    if matches(tokens, "curious curiously explores investigative") > 0 { return .Curious }
+    .Neutral
+}
+
+priv fn adjective(mood: Mood) -> str {
+    match mood {
+        .Neutral => "Steady"
+        .Calm => "Sleepy"
+        .Urgent => "Hasty"
+        .Curious => "Curious"
+        .Strict => "Fussy"
+        .Hangry => "Hangry"
+    }
+}
+
+priv fn title_word(word: str) -> str {
+    let shortened = word[..word.floor_char_boundary(std.num.min(WORD_LIMIT, word.len()))]
+    let first_end = std.text.decode_char(shortened, 0).len
+    let first = std.text.upper(shortened[..first_end])
+    "${first}${shortened[first_end..]}"
+}
+
+priv fn topic(tokens: Vec<str>) -> str {
+    let filler = FILLER.split(" ")
+    let general = GENERAL.split(" ")
+    let style = STYLE.split(" ")
+    let first = ""
+    for word in tokens {
+        if filler.contains(word) { continue }
+        if first.is_empty() { first = word.clone() }
+        if !general.contains(word) && !style.contains(word) { return title_word(word) }
+    }
+    if first.is_empty() { "" } else { title_word(first) }
+}
+
+priv fn name_key(name: str) -> str {
+    std.text.lower(std.text.join(std.text.split_whitespace(name), " "))
+}
+
+priv fn available(names: Vec<str>, name: str) -> bool {
+    let key = name_key(name)
+    for previous in names {
+        if name_key(previous) == key { return false }
+    }
+    true
+}
+
+priv fn fallback(theme: Theme, word: str, mood: Mood, used: Vec<str>) -> str {
+    let tone = adjective(mood)
+    let options: Vec<str> = match theme {
+        .Pun => ["$word Almighty", "The $word Whisperer", "$word of the Rings"]
+        .Beast => ["$tone $word Wyvern", "$tone $word Kelpie", "$tone $word Chimera"]
+        .Animal => ["$word Otter", "$word Fox", "$word Crow"]
+    }
+    for option in options {
+        if available(used, option) { return option.clone() }
+    }
+    // Each theme has three distinct choices and there are at most two earlier names.
+    assert false
+    ""
+}
+
+priv fn choose(theme: Theme, entries: Vec<Entry>, scores: Map<Job, u64>, mood: Mood, used: Vec<str>) -> str {
+    let best = ""
+    let best_job: u64 = 0
+    let best_tone: u64 = 0
+    for entry in entries {
+        if entry.theme != theme { continue }
+        let best_category: u64 = 0
+        let categories: u64 = 0
+        for job in entry.jobs {
+            if scores.lookup(job) is .Some(score) {
+                best_category = std.num.max(best_category, score)
+                categories += 1
+            }
+        }
+        let fit = best_category * 16 + categories
+        let tone_fit: u64 = if entry.mood == mood { 2 } else if entry.mood == .Neutral { 1 } else { 0 }
+        if fit == 0 || fit < best_job || (fit == best_job && tone_fit <= best_tone) { continue }
+        let rendered = if theme == .Beast { "${adjective(mood)} ${entry.name}" } else { entry.name.clone() }
+        if available(used, rendered) {
+            best = rendered
+            best_job = fit
+            best_tone = tone_fit
+        }
+    }
+    best
+}
+
+pub fn generate(description: [u8]) -> str {
+    if description.len() > INPUT_LIMIT { return "" }
+    let input = std.text.from_utf8_slice(description) catch { std.Malformed { .. } => return "" }
+    let tokens = words(input)
+    let word = topic(tokens)
+    if word.is_empty() { return "" }
+
+    let mood = describe_mood(tokens)
+    let scores: Map<Job, u64> = Map.new()
+    for task in tasks() {
+        let strong = matches(tokens, task.strong)
+        if strong > 0 {
+            scores.insert(task.id, strong * 16 + matches(tokens, task.weak))
+        }
+    }
+
+    let entries = catalog()
+    let names: Vec<str> = []
+    let themes: Vec<Theme> = [.Pun, .Beast, .Animal]
+    for theme in themes {
+        let selected = choose(theme, entries, scores, mood, names)
+        let name = if selected.is_empty() { fallback(theme, word, mood, names) } else { selected }
+        names.push(move name)
+    }
+    let result = std.text.join(names, "\n")
+    assert result.len() <= OUTPUT_LIMIT
+    result
+}

@@ -1,0 +1,7 @@
+Package {
+    name: "botnames"
+    entry: "botnames.main"
+    toolchain: "0.0.25"
+    caps: [.Env, .Stdio]
+    ffi: .Some { value: Ffi { symbols: ["bot_generate", "bot_input_limit", "bot_output_limit"] } }
+}

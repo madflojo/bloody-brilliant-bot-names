@@ -1,0 +1,18 @@
+namespace botnames
+
+@export("bot_input_limit")
+pub fn input_limit() -> u32 { INPUT_LIMIT.to_u32() }
+
+@export("bot_output_limit")
+pub fn output_limit() -> u32 { OUTPUT_LIMIT.to_u32() }
+
+@export("bot_generate")
+pub fn generate_wasm(input: [u8], mut output: [u8]) -> i32 {
+    let names = generate(input)
+    if names.is_empty() { return -1 }
+    if names.len() > output.len() { return -2 }
+    for index in 0..names.len() {
+        output[index] = names.byte(index)
+    }
+    names.len().to_i32()
+}

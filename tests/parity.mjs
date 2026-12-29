@@ -114,6 +114,16 @@ test("every reviewed name appears on initial seeded rolls and across rerolls", (
   }
 });
 
+test("curated library entries are appended without displacing fifth-slot sound names", () => {
+  assert.equal(generator.names(" EVALUATE ", 0, 0)[0], "Eval Knievel");
+  const mixed = generator.names("cache", 0, 6);
+  assert.deepEqual(mixed.slice(0, 3), ["Missy Cache Miss", "Invalidation Nation", "Cache Money"]);
+  assert.equal(mixed[4], "J. Cold");
+  const diff = generator.names("diff", 0, 3);
+  assert.equal(diff[0], "Hunk Hogan");
+  assert.equal(diff[4], "Diff Leopard");
+});
+
 test("all catalog entries are reachable in their assigned roles", () => {
   for (const cue of catalogWords) {
     const { curated, sound } = namePools(cue);
@@ -142,8 +152,8 @@ test("log and logs share curated names and generate with the caller's word", () 
 
 test("ordinary native CLI emits reviewed names on exact normalized cues", () => {
   for (const [input, expected] of [
-    [" ACCESS ", ["Ring Rubin"]],
-    [" VISIBILITY ", ["Ai Cube", "Ai-T", "Vanilla Ai"]],
+    [" ACCESS ", ["Ring Rubin", "Tabatha Key"]],
+    [" EVALUATE ", ["Eval Knievel"]],
   ]) {
     const result = cli(input);
     assert.equal(result.status, 0, result.stderr);
@@ -177,7 +187,9 @@ test("known jobs mix curated and generated names on every tested roll", () => {
     trace: ["Trace Khalifa", "Traceface Killah", "Busta Spans", "MC Hop Count"],
   };
   for (const [word, builtIn] of Object.entries(choices)) {
-    const curated = [...builtIn, ...(reviewed[word] ?? [])];
+    const previous = [...builtIn, ...(reviewed[word] ?? [])];
+    const { curated } = namePools(word);
+    assert.deepEqual(curated.slice(0, previous.length), previous, word);
     const seen = new Set();
     for (let roll = 0; roll < 16; roll++) {
       const names = generator.names(word, 33, roll);
@@ -240,7 +252,7 @@ test("CLI prints five lines and mixes known curated and generated names", () => 
     const names = result.stdout.slice(0, -1).split("\n");
     nameSet(names);
     if (word === "diff") {
-      assert.deepEqual(names.slice(0, 3).sort(), ["Diff Daddy", "Diff Jam", "Review-Tang"]);
+      assert.ok(names.slice(0, 3).every(name => namePools(word).curated.includes(name)));
       assert.ok(names.slice(3).every(name => name.includes("Diff")));
     }
     if (word === "cache") {

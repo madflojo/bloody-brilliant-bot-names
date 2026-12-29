@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { after, before, test } from "node:test";
+import { namePools } from "./catalog.mjs";
 import { chromium } from "playwright";
 
 const site = resolve(process.env.BOTNAMES_WEB_DIR || "build/site");
@@ -114,7 +115,8 @@ test("keyboard-only offline use announces validation and results through the sta
   await page.keyboard.press("Enter");
   const first = await entries.allTextContents();
   assert.equal(new Set(first).size, 5);
-  assert.ok(first.includes("Diff Daddy") && first.includes("Diff Jam"));
+  assert.ok(first.slice(0, 3).every(name => namePools("diff").curated.includes(name)));
+  assert.equal(first[4], "Diff Leopard");
   const firstAnnouncement = await status.ariaSnapshot();
   assert.match(firstAnnouncement, /Five names ready/);
   assert.equal(await page.getByRole("heading", { name: "Names for diff" }).count(), 1);
@@ -124,7 +126,7 @@ test("keyboard-only offline use announces validation and results through the sta
   const second = await entries.allTextContents();
   assert.equal(new Set(second).size, 5);
   assert.notDeepEqual([...second].sort(), [...first].sort());
-  assert.deepEqual(second.slice(0, 3).sort(), ["Diff Daddy", "Diff Jam", "Review-Tang"]);
+  assert.ok(second.slice(0, 3).every(name => namePools("diff").curated.includes(name)));
   assert.ok(second.slice(3).every(name => name.includes("Diff")));
   assert.equal(await input.inputValue(), "queue");
   const secondAnnouncement = await status.ariaSnapshot();

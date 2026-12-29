@@ -6,8 +6,8 @@ from the reference pool. Traits describe bots. The references imply no
 affiliation or endorsement.
 
 In the CLI, use `botnames --theme robotics [trait]`. Omit the trait or
-enter `surprise` for a mix. Presets are Sleepy, Nimble, Curious, Steady,
-and Zippy. The CLI trims surrounding whitespace, ignores case, and writes
+enter `surprise` for a mix. Presets are Sleepy, Nimble, Curious, Steady, Zippy,
+Bouncy, Dramatic, Fussy, Goofy, Grumpy, Sneaky, and Wobbly. The CLI trims surrounding whitespace, ignores case, and writes
 five LF-terminated UTF-8 names. Invalid input exits 2 with a correction on
 stderr and empty stdout.
 
@@ -27,15 +27,23 @@ and reroll state. Once the page loads, both themes generate offline.
 | Engelberger | Joseph Engelberger worked with Devol to develop the Unimate industrial robot. [Association for Advancing Automation](https://www.automate.org/robotics/engelberger/tribute-to-joseph-engelberger) |
 | Raibert | Marc Raibert founded Boston Dynamics and researched dynamically moving robots. [Robotics and AI Institute](https://rai-inst.com/about/leadership/marc-raibert/) |
 | Rus | Daniela Rus made recognized contributions to distributed and autonomous robotics. [MIT CSAIL](https://www.csail.mit.edu/news/rus-wins-2023-ieee-robotics-and-automation-award) |
+| Greiner | Helen Greiner co-founded iRobot and later founded the drone company CyPhy Works. [MIT Mechanical Engineering](https://meche.mit.edu/people/helen-greiner) |
+| Howard | Ayanna Howard worked on robotics at NASA and founded Zyrobotics. [Ohio State](https://car.osu.edu/news/2021/03/dean-ayanna-howard-pave-collaborative-inclusive-path-excellence) |
+| Kanade | Takeo Kanade advanced computer vision and led Carnegie Mellon's Robotics Institute. [Carnegie Mellon](https://www.csd.cs.cmu.edu/people/faculty/takeo-kanade) |
+| Khatib | Oussama Khatib led the team behind the humanoid underwater robot OceanOne. [Stanford](https://news.stanford.edu/stories/2019/01/stanfords-robot-makers-oussama-khatib) |
+| Matarić | Maja Matarić researches assistive, humanoid, and team robotics. [USC](https://today.usc.edu/profile/maja-j-mataric/) |
+| Moravec | Hans Moravec developed early autonomous mobile robots, including Neptune. [Carnegie Mellon Robotics Institute](https://www.ri.cmu.edu/about/) |
+| Whittaker | William “Red” Whittaker helped establish Carnegie Mellon's Field Robotics Center. [Carnegie Mellon Robotics Institute](https://www.ri.cmu.edu/about/) |
+| Thrun | Sebastian Thrun led Stanford's autonomous vehicle team for the 2005 DARPA Grand Challenge. [Stanford](https://robots.stanford.edu/personal) |
 
 ## Selector and Wasm contract
 
 The selector takes five consecutive positions along a stride of one or
-three in the eight-surname ring. The widened seed-plus-roll sum sets the
+three in the sixteen-surname ring. The widened seed-plus-roll sum sets the
 start. Both strides traverse the ring, and shifting the start changes
 which five surnames are selected. This also holds when the 32-bit roll
 wraps, since the ring length divides 2³². Surprise me rotates through
-the five bundled traits. A preset repeats the selected trait.
+the twelve bundled traits and uses five distinct traits per roll. A preset repeats the selected trait.
 
 The additive `bot_generate_robotics` export uses the same input and
 output spans, seed, roll, and limits as `bot_generate`. Pass `surprise`

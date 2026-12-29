@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { canonicalCatalogWords, catalogWords, namePools } from "./catalog.mjs";
+import { roboticsTraits, roboticsSurnames } from "./robotics-fixtures.mjs";
 import { loadGenerator } from "../build/site/generator.mjs";
 
 const cliPath = process.env.BOTNAMES_CLI || "build/botnames";
@@ -429,7 +430,32 @@ test("Robotics CLI accepts a preset or surprise and keeps five UTF-8 lines", () 
     assert.match(result.stderr, /trait|usage/i);
   }
   assert.equal(cli("--theme", "unknown").status, 2);
-  assert.match(cli("--help").stdout, /--theme robotics/);
+  const help = cli("--help").stdout;
+  assert.match(help, /--theme robotics/);
+  const rejection = cli("--theme", "robotics", "unknown").stderr;
+  const seen = new Set();
+  function checkPreset(trait) {
+    const result = cli("--theme", "robotics", ` ${trait.toUpperCase()} `);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout.endsWith("\n"));
+    const names = result.stdout.trimEnd().split("\n");
+    nameSet(names);
+    for (const name of names) {
+      const [actualTrait, surname] = name.split(" ");
+      assert.equal(actualTrait, trait);
+      assert.ok(roboticsSurnames.includes(surname), name);
+      seen.add(surname);
+    }
+  }
+  for (const trait of roboticsTraits) {
+    checkPreset(trait);
+    assert.ok(help.includes(trait.toLowerCase()), trait);
+    assert.ok(rejection.includes(trait.toLowerCase()), trait);
+  }
+  for (let attempt = 0; attempt < 128 && seen.size < roboticsSurnames.length; attempt++) {
+    checkPreset("Sleepy");
+  }
+  assert.deepEqual([...seen].sort(), [...roboticsSurnames].sort());
   const malformed = spawnSync("python3", [
     "-c",
     "import os, sys; os.execv(sys.argv[1], [os.fsencode(sys.argv[1]), b'--theme', b'robotics', bytes([255])])",
@@ -468,26 +494,35 @@ test("Robotics Wasm preserves output on error and recovers on the same instance"
 });
 
 test("Robotics seeded rolls cover every surname and change membership through wrap", () => {
-  const expected = ["Asimov", "Breazeal", "Brooks", "Devol", "Engelberger", "Raibert", "Rus", "Čapek"];
-  const traits = ["Sleepy", "Nimble", "Curious", "Steady", "Zippy"];
   const seen = new Set();
+  const surpriseTraits = new Set();
+  for (const trait of roboticsTraits) {
+    const names = generator.robotics(` ${trait.toUpperCase()} `, 0, 0);
+    nameSet(names);
+    assert.ok(names.every(name => name.startsWith(`${trait} `)), trait);
+  }
   assert.ok(generator.robotics("surprise", 0, 0).includes("Sleepy Asimov"));
+  assert.deepEqual(generator.robotics("sleepy", 8, 0), [
+    "Sleepy Greiner", "Sleepy Khatib", "Sleepy Whittaker", "Sleepy Breazeal", "Sleepy Devol",
+  ]);
   for (const seed of [0, 8, 0xffffffff]) {
-    for (const roll of [...Array(8).keys(), 0xffffffff]) {
+    for (const roll of [...Array(48).keys(), 0xffffffff]) {
       const names = generator.robotics("surprise", seed, roll);
       nameSet(names);
       const surnames = names.map(name => {
         const [trait, surname] = name.split(" ");
-        assert.ok(traits.includes(trait));
-        assert.ok(expected.includes(surname));
+        assert.ok(roboticsTraits.includes(trait));
+        surpriseTraits.add(trait);
+        assert.ok(roboticsSurnames.includes(surname));
         seen.add(surname);
         return surname;
       });
       assert.equal(new Set(surnames).size, 5);
-      assert.ok(new Set(names.map(name => name.split(" ")[0])).size >= 2);
+      assert.equal(new Set(names.map(name => name.split(" ")[0])).size, 5);
       const next = generator.robotics("surprise", seed, (roll + 1) >>> 0);
       assert.notDeepEqual(surnames.sort(), next.map(name => name.split(" ")[1]).sort());
     }
   }
-  assert.deepEqual([...seen].sort(), expected);
+  assert.deepEqual([...seen].sort(), [...roboticsSurnames].sort());
+  assert.deepEqual([...surpriseTraits].sort(), [...roboticsTraits].sort());
 });

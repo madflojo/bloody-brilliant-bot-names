@@ -41,6 +41,8 @@ test "selection excludes duplicates after case and whitespace normalization" {
 test "fixed Robotics entropy matches the WebAssembly fixture" {
     let names = "Sleepy Asimov\nSleepy Breazeal\nSleepy Brooks\nSleepy Čapek\nSleepy Devol"
     assert generate_robotics(" sLeEpY ", 0, 0) == names
+    assert generate_robotics(" wObBlY ", 8, 0) ==
+        "Wobbly Greiner\nWobbly Khatib\nWobbly Whittaker\nWobbly Breazeal\nWobbly Devol"
     assert generate_robotics("surprise", 0, 0) ==
         "Sleepy Asimov\nNimble Breazeal\nCurious Brooks\nSteady Čapek\nZippy Devol"
 }

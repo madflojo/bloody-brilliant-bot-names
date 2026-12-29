@@ -12,6 +12,8 @@ offline after the page loads. Enter letters and optional digits 0–9, up to
 64 UTF-8 bytes. Surrounding whitespace and case do not affect matching.
 
 Run `./botnames diff` in a terminal. Each invocation draws five names.
+For some job words, the fifth name is a curated sound-alike. Try `slice`
+for Slice-T.
 
 ### macOS CLI
 

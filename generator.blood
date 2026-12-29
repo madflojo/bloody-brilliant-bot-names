@@ -78,10 +78,15 @@ pub fn generate(input: [u8], seed: u32, roll: u32) -> str {
         if names.len() == 3 { break }
     }
 
+    let sound = sound_names(job)
     let generated = generated_names(title_job(job))
     // Odd strides visit every entry in the 16-name pool exactly once.
     let stride = 1 + 2 * ((seed.to_u64() / 16) % 8)
     for offset in 0..generated.len() {
+        if names.len() == NAME_COUNT - 1 && !sound.is_empty() {
+            let candidate = sound[start % sound.len()]
+            if append_unique(mut names, candidate) { break }
+        }
         let index = (start + offset * stride) % generated.len()
         let _ = append_unique(mut names, generated[index])
         if names.len() == NAME_COUNT { break }

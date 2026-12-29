@@ -37,6 +37,31 @@ test("seeded known and unknown words use the shared ordered selector", () => {
   assert.ok(generator.names("hydrate", 0, 13).includes("Hydrate Hype"));
 });
 
+test("a vetted sound name takes the fifth slot in both CLI and WebAssembly", () => {
+  const result = cli(" Slice ");
+  assert.equal(result.status, 0, result.stderr);
+  const names = result.stdout.trimEnd().split("\n");
+  nameSet(names);
+  assert.equal(names[4], "Slice-T");
+
+  assert.deepEqual(generator.names(" Slice ", 0, 0), [
+    "Big Slice Energy", "Slice on Wax", "Ctrl Alt Slice", "Slice No Chill", "Slice-T",
+  ]);
+});
+
+test("rerolls rotate vetted sound names while keeping the usual curated mix", () => {
+  const before = generator.names("cache", 0, 0);
+  const after = generator.names("cache", 0, 1);
+  for (const names of [before, after]) {
+    nameSet(names);
+    assert.deepEqual(names.slice(0, 3).sort(), [
+      "Cache Me Outside", "Cache Money", "The Notorious H.I.T.",
+    ]);
+    assert.ok(names[3].includes("Cache"));
+  }
+  assert.deepEqual([before[4], after[4]].sort(), ["Grandmaster Cache", "J. Cold"]);
+});
+
 test("known jobs mix curated and generated names on every tested roll", () => {
   const choices = {
     backup: ["Big Snapshot", "Back That App Up", "Backup Dancer"],
@@ -77,6 +102,14 @@ test("seeds and rerolls change the set while keeping exactly five unique names",
     }
   }
   assert.notDeepEqual(nameSet(generator.names("orbit", 0, 0)), nameSet(generator.names("orbit", 33, 0)));
+});
+
+test("broad cues keep job-based names when the pun depends on unstated context", () => {
+  for (const word of ["produce", "visibility"]) {
+    const names = generator.names(word, 0, 0);
+    nameSet(names);
+    assert.ok(names.every(name => name.toLowerCase().includes(word)), word);
+  }
 });
 
 test("unfamiliar words get both leading and trailing job-word shapes", () => {

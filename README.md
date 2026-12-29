@@ -82,12 +82,13 @@ contains 4,800 retained candidates, 40 per cue. Each tab-separated row
 begins with the cue, followed by the names in editorial rank order. The
 library is reference material for future selection.
 
-Before adding a name, check that its joke fits the exact job cue and sounds
-natural aloud. Favor varied wordplay and remove duplicates or weak filler.
-Reserve the sound-alike slot for vetted matches. The blocking catalog test
-requires ten distinct reviewed names per canonical cue across its curated
-and sound-alike pools. Aliases share their canonical cue's pool. Humor stays
-an editorial decision.
+Use the [project principles](docs/PRINCIPLES.md) to review names, themes,
+and generator changes. A name can stand alone in a general pool. A cued
+name should make its connection to the job clear on first read.
+
+The blocking TechBro catalog test requires ten distinct reviewed names per
+canonical cue across its curated and sound-alike pools. Aliases share their
+canonical cue's pool. Reserve the sound-alike slot for vetted matches.
 
 The [Food & Beverage catalog](data/food-names.json) requires at least 100
 distinct reviewed general names and ten for each supported job cue. Run

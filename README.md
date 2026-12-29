@@ -15,6 +15,10 @@ Run `./botnames diff` in a terminal. Each invocation draws five names.
 For some job words, the fifth name is a vetted sound-alike. Try `diff`
 for Diff Leopard or `slice` for Slice-T.
 
+For [Robotics names](docs/ROBOTICS.md), choose **Robotics** in the browser
+and pick a bot trait or **Surprise me**. In the CLI, try
+`./botnames --theme robotics sleepy`, or omit the trait for a mix.
+
 ### macOS CLI
 
 For Apple Silicon Macs running macOS 15 or later, download the

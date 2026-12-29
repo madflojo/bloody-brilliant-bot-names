@@ -104,6 +104,8 @@ test("keyboard-only offline use announces validation and results through the sta
   assert(await reroll.isDisabled());
 
   await page.keyboard.press("Tab");
+  assert(await page.getByRole("combobox", { name: "Theme" }).evaluate(element => element === document.activeElement));
+  await page.keyboard.press("Tab");
   assert(await input.evaluate(element => element === document.activeElement));
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
@@ -179,4 +181,55 @@ test("the offline browser reaches the reviewed names through real rerolls", () =
     }
     assert.deepEqual([...missing], [], cue);
   }
+}));
+
+test("Robotics works offline, retains the submitted trait, and clears stale state", () => withPage(async page => {
+  const requests = [];
+  page.on("request", request => requests.push(request.url()));
+  await page.goto(url);
+  const generate = await ready(page);
+  const requestCount = requests.length;
+  const originalURL = page.url();
+  await page.context().setOffline(true);
+  const theme = page.getByRole("combobox", { name: "Theme" });
+  const trait = page.getByRole("combobox", { name: "Bot trait" });
+  const reroll = page.getByRole("button", { name: "Reroll names" });
+  const entries = page.getByRole("listitem");
+  const status = page.getByRole("status");
+  assert.equal(await theme.inputValue(), "techbro");
+  await theme.selectOption("robotics");
+  assert.equal(await trait.inputValue(), "surprise");
+  await generate.press("Enter");
+  assert.ok(new Set((await entries.allTextContents()).map(name => name.split(" ")[0])).size > 1);
+  await trait.selectOption("sleepy");
+  await generate.press("Enter");
+  const first = await entries.allTextContents();
+  assert.equal(first.length, 5);
+  assert.ok(first.every(name => name.startsWith("Sleepy ")));
+  const announcement = await status.ariaSnapshot();
+  await trait.selectOption("nimble");
+  await reroll.press("Enter");
+  const next = await entries.allTextContents();
+  assert.ok(next.every(name => name.startsWith("Sleepy ")));
+  assert.notDeepEqual([...first].sort(), [...next].sort());
+  assert.match(await status.ariaSnapshot(), /Robotics.*Sleepy/s);
+  assert.notEqual(await status.ariaSnapshot(), announcement);
+  await theme.selectOption("techbro");
+  assert.equal(await entries.count(), 0);
+  assert.ok(await reroll.isDisabled());
+  await theme.selectOption("robotics");
+  assert.equal(await entries.count(), 0);
+  assert.ok(await reroll.isDisabled());
+  await generate.press("Enter");
+  await trait.evaluate(control => { control.selectedIndex = -1; });
+  await generate.press("Enter");
+  assert.equal(await entries.count(), 0);
+  assert.ok(await reroll.isDisabled());
+  assert.match(await status.ariaSnapshot(), /choose a bot trait/i);
+  await trait.selectOption("surprise");
+  await generate.press("Enter");
+  assert.equal(await entries.count(), 5);
+  assert.equal(requests.length, requestCount);
+  assert.equal(page.url(), originalURL);
+  assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
 }));

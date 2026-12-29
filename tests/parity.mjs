@@ -328,3 +328,85 @@ test("native CLI rejects malformed UTF-8 at the OS argument boundary", () => {
   assert.equal(result.stdout, "");
   assert.match(result.stderr, /one job word/);
 });
+
+test("Robotics CLI accepts a preset or surprise and keeps five UTF-8 lines", () => {
+  for (const args of [[], ["surprise"], [" sLeEpY "], [" ".repeat(58) + "sleepy"]]) {
+    const result = cli("--theme", "robotics", ...args);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, "");
+    assert.ok(result.stdout.endsWith("\n"));
+    const names = result.stdout.trimEnd().split("\n");
+    nameSet(names);
+    assert.equal(new Set(names.map(name => name.split(" ")[1])).size, 5);
+    if (args[0]?.trim().toLowerCase() === "sleepy") assert.ok(names.every(name => name.startsWith("Sleepy ")));
+    else assert.ok(new Set(names.map(name => name.split(" ")[0])).size > 1);
+  }
+  for (const args of [["unknown"], [""], ["sleepy", "extra"], [" ".repeat(59) + "sleepy"]]) {
+    const result = cli("--theme", "robotics", ...args);
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /trait|usage/i);
+  }
+  assert.equal(cli("--theme", "unknown").status, 2);
+  assert.match(cli("--help").stdout, /--theme robotics/);
+  const malformed = spawnSync("python3", [
+    "-c",
+    "import os, sys; os.execv(sys.argv[1], [os.fsencode(sys.argv[1]), b'--theme', b'robotics', bytes([255])])",
+    cliPath,
+  ], { encoding: "utf8" });
+  if (malformed.error) throw malformed.error;
+  assert.equal(malformed.status, 2);
+  assert.equal(malformed.stdout, "");
+  assert.match(malformed.stderr, /choose a bot trait/i);
+});
+
+test("Robotics Wasm preserves output on error and recovers on the same instance", async () => {
+  const { instance } = await WebAssembly.instantiate(wasm);
+  const runtime = instance.exports;
+  runtime.__wasm_call_ctors?.();
+  assert.equal(typeof runtime.bot_generate_robotics, "function");
+  const input = runtime.blood_alloc(65, 16) >>> 0;
+  const output = runtime.blood_alloc(1024, 16) >>> 0;
+  const out = () => new Uint8Array(runtime.memory.buffer, output, 1024);
+  const run = (bytes, capacity = 1024) => {
+    new Uint8Array(runtime.memory.buffer, input, bytes.length).set(bytes);
+    return runtime.bot_generate_robotics(input, bytes.length, output, capacity, 0, 0);
+  };
+  out().fill(0x2a);
+  for (const invalid of [encoder.encode(""), encoder.encode("fast"), Uint8Array.of(255),
+    encoder.encode(" ".repeat(59) + "sleepy")]) {
+    assert.equal(run(invalid), -1);
+    assert.ok(out().every(byte => byte === 0x2a));
+  }
+  assert.equal(run(encoder.encode("sleepy"), 1), -2);
+  assert.ok(out().every(byte => byte === 0x2a));
+  const length = run(encoder.encode(" ".repeat(58) + "sleepy"));
+  const decoded = new TextDecoder("utf-8", { fatal: true }).decode(out().slice(0, length));
+  assert.equal(decoded, "Sleepy Asimov\nSleepy Breazeal\nSleepy Brooks\nSleepy Čapek\nSleepy Devol");
+  assert.deepEqual(generator.names("diff", 0, 0), diffNames);
+});
+
+test("Robotics seeded rolls cover every surname and change membership through wrap", () => {
+  const expected = ["Asimov", "Breazeal", "Brooks", "Devol", "Engelberger", "Raibert", "Rus", "Čapek"];
+  const traits = ["Sleepy", "Nimble", "Curious", "Steady", "Zippy"];
+  const seen = new Set();
+  assert.ok(generator.robotics("surprise", 0, 0).includes("Sleepy Asimov"));
+  for (const seed of [0, 8, 0xffffffff]) {
+    for (const roll of [...Array(8).keys(), 0xffffffff]) {
+      const names = generator.robotics("surprise", seed, roll);
+      nameSet(names);
+      const surnames = names.map(name => {
+        const [trait, surname] = name.split(" ");
+        assert.ok(traits.includes(trait));
+        assert.ok(expected.includes(surname));
+        seen.add(surname);
+        return surname;
+      });
+      assert.equal(new Set(surnames).size, 5);
+      assert.ok(new Set(names.map(name => name.split(" ")[0])).size >= 2);
+      const next = generator.robotics("surprise", seed, (roll + 1) >>> 0);
+      assert.notDeepEqual(surnames.sort(), next.map(name => name.split(" ")[1]).sort());
+    }
+  }
+  assert.deepEqual([...seen].sort(), expected);
+});

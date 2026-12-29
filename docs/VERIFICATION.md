@@ -21,20 +21,19 @@ eight even indexes.
 
 ## Checks against built artifacts
 
-The Wasm campaign checks 2,688 combinations and 14 additional 32-bit
-boundary calls. The seven fixtures cover mixed, built-in, reviewed-only,
+The Wasm campaign covers every entropy class for seven named fixtures and
+makes two additional 32-bit boundary calls per fixture. The fixtures cover mixed, built-in, reviewed-only,
 sound-only, and generated-only cues, including a near miss and a 64-byte
 UTF-8 input. The checks verify five distinct names, curated order,
 generated job fit, fifth-slot sound placement, and the byte limit.
 
-The check requires the chosen period (48) to be a multiple of 16 and of
-each nonempty fixture pool's length. This guards the fixture assumptions.
-The entropy reduction also depends on the current selector formula, which
-uses the seed to choose one of eight stride buckets and the widened
-seed-plus-roll sum modulo each pool length to choose its start. One seed
-per bucket and 48 consecutive roll values therefore cover these classes
-under the inspected selector. Revisit the period and fixtures if pool
-lengths or entropy use change. The native CLI check makes one ordinary
+For each fixture, the check derives the period as the least common
+multiple of 16 and the nonempty curated and sound pool lengths. The
+selector uses the seed to choose one of eight stride buckets and the
+widened seed-plus-roll sum modulo each pool length to choose its start.
+One seed per bucket and a full period of rolls therefore cover those
+classes under the current formula. Revisit the calculation if the selector
+changes how it uses entropy. The native CLI check makes one ordinary
 invocation per fixture and verifies slot policy and UTF-8 line framing.
 The arithmetic model does not establish Unicode behavior, data
 distinctness for all job words, or compiled-code equivalence.

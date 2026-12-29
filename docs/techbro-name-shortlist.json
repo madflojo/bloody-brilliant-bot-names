@@ -1,6 +1,6 @@
 {
   "title": "Reviewed TechBro Rap Names",
-  "description": "Reviewed stage names that are bundled for matching job words in the CLI and browser.",
+  "description": "Historical record of the first shortlist review. The editable runtime source is data/techbro-names.json.",
   "source_catalog": "bot-types.json",
   "review": {
     "method": "One model rated saved drafts for humor, job fit, and stage-name feel without seeing how each name was generated.",

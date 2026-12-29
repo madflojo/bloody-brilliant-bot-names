@@ -25,8 +25,7 @@ test "$signature" = adhoc
 "$scratch/botnames" diff > "$scratch/actual"
 test "$(wc -l < "$scratch/actual" | tr -d ' ')" = 5
 test "$(LC_ALL=C sort -fu "$scratch/actual" | wc -l | tr -d ' ')" = 5
-grep -Fx 'Diff Daddy' "$scratch/actual"
-grep -Fx 'Diff Jam' "$scratch/actual"
+test "$(tail -n 1 "$scratch/actual")" = "Diff Leopard"
 
 status=0
 "$scratch/botnames" "two words" > "$scratch/invalid-out" 2> "$scratch/invalid-err" || status=$?

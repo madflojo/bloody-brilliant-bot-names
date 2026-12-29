@@ -68,11 +68,13 @@ generated pools to the shared selector. It also supplies the stride that
 visits its generated patterns. The selector owns input validation, ordering,
 uniqueness, fallback, and serialization. Both adapters use this theme.
 
-The [reviewed shortlist](techbro-name-shortlist.json) is the source for
-[reviewed_names.blood](../reviewed_names.blood). Run
-`make update-reviewed-names` to regenerate it. `make check` fails when the
-projection differs. Reviewed names are single-line strings of at most
-204 UTF-8 bytes. The builds compile this data into the binary and Wasm.
+The [TechBro name catalog](../data/techbro-names.json) holds ordered curated
+and sound-alike pools, source labels, and aliases. Aliases share entries
+while patterns use the caller's job word. Run `make update-techbro-names`
+to regenerate [catalog.blood](../catalog.blood). `make check` fails when the
+projection differs. Names are single-line strings of at most 204 UTF-8
+bytes. The builds compile the projection into the binary and Wasm. The
+[reviewed shortlist](techbro-name-shortlist.json) records an earlier review.
 
 ## Verification
 

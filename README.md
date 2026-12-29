@@ -51,7 +51,7 @@ python3 -m http.server --bind 127.0.0.1 8000
 The [bot type catalog](docs/bot-types.json) maps 120 one-word cues to job
 descriptions and public examples. The
 [reviewed name shortlist](docs/techbro-name-shortlist.json) provides 67
-additional names for matching job words in the CLI and browser. Try `access`
+names included in the CLI and browser. It records an earlier review. Try `access`
 for Ring Rubin or reroll `cache` to find Ca$he Out.
 
 ## Build from source
@@ -72,10 +72,9 @@ python3 -m http.server --directory build/site --bind 127.0.0.1 8000
 Run `npm ci --ignore-scripts` and `make browser-tests` to test the built page
 in an installed Google Chrome. Playwright is a development dependency only.
 
-Edit [catalog.blood](catalog.blood) for built-in names and vetted sound-alikes.
-When editing the [reviewed shortlist](docs/techbro-name-shortlist.json), run
-`make update-reviewed-names` to refresh the compiled data. `make check`
-detects a stale projection.
+Edit [the TechBro name catalog](data/techbro-names.json) to add curated
+names or vetted sound-alikes. Run `make update-techbro-names` to regenerate
+the [compiled catalog](catalog.blood). `make check` detects a stale projection.
 
 Dependabot maintains Actions references and the browser-test dependency. For a Blood
 or WASI SDK update, change the workflow's version and published checksum,

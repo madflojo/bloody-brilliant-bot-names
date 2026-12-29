@@ -1,12 +1,8 @@
 namespace botnames
 
 priv fn techbro_pools(job: str, title: str, seed: u32) -> ThemePools {
-    let curated = curated_names(job)
-    for name in reviewed_names(job) {
-        curated.push(name.clone())
-    }
     ThemePools {
-        curated: curated,
+        curated: curated_names(job),
         sound: sound_names(job),
         generated: generated_names(title),
         // Odd strides visit all 16 TechBro Rap patterns before repeating.

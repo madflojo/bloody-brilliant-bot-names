@@ -1,0 +1,896 @@
+{
+  "sources": {
+    "built-in": "Original curated TechBro Rap catalog.",
+    "vetted-sound": "Existing vetted fifth-slot sound-alike catalog.",
+    "reviewed-shortlist": "Historical reviewed shortlist in docs/techbro-name-shortlist.json.",
+    "independent-library": "Independent stage-name library. Editorial review approved these 128 entries for their exact cues.",
+    "independent-library-full-review": "Additional selections approved after full editorial review of the independent stage-name library.",
+    "user-supplied-reviewed": "Independently reviewed selections from a user-supplied name list."
+  },
+  "aliases": {"log": "logs"},
+  "cues": {
+    "accept": {
+      "curated": [
+        {"name": "Aye Criteria", "source": "independent-library"}
+      ]
+    },
+    "access": {
+      "curated": [
+        {"name": "Ring Rubin", "source": "reviewed-shortlist"},
+        {"name": "Tabatha Key", "source": "independent-library"},
+        {"name": "RBACstreet Boys", "source": "user-supplied-reviewed"}
+      ]
+    },
+    "analyze": {
+      "curated": [
+        {"name": "Statalie Imbruglia", "source": "reviewed-shortlist"},
+        {"name": "Scatter the Ripper", "source": "reviewed-shortlist"},
+        {"name": "Pivot Minaj", "source": "independent-library"},
+        {"name": "50 Percentile", "source": "user-supplied-reviewed"},
+        {"name": "Post-Mortem Malone", "source": "user-supplied-reviewed"}
+      ],
+      "sound": [
+        {"name": "Travis Plot", "source": "vetted-sound"}
+      ]
+    },
+    "architecture": {
+      "curated": [
+        {"name": "Load-Bearing Lou", "source": "independent-library"}
+      ]
+    },
+    "art": {
+      "curated": [
+        {"name": "Art Garfixel", "source": "independent-library"},
+        {"name": "Sprite Lee", "source": "independent-library"},
+        {"name": "Sprite and Let Live", "source": "independent-library-full-review"}
+      ]
+    },
+    "backlog": {
+      "curated": [
+        {"name": "Ticket to Done", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "MF Groom", "source": "vetted-sound"}
+      ]
+    },
+    "backup": {
+      "curated": [
+        {"name": "Big Snapshot", "source": "built-in"},
+        {"name": "Back That App Up", "source": "built-in"},
+        {"name": "Backup Dancer", "source": "built-in"}
+      ],
+      "sound": [
+        {"name": "The Backupstreet Boys", "source": "vetted-sound"}
+      ]
+    },
+    "bash": {
+      "sound": [
+        {"name": "Bash Money", "source": "vetted-sound"}
+      ]
+    },
+    "brief": {
+      "curated": [
+        {"name": "Back That Outline Up", "source": "reviewed-shortlist"},
+        {"name": "The Fresh Prince of Briefing", "source": "reviewed-shortlist"},
+        {"name": "Brief Richards", "source": "independent-library"},
+        {"name": "TL;DR Dre", "source": "user-supplied-reviewed"}
+      ]
+    },
+    "build": {
+      "curated": [
+        {"name": "Build Boi", "source": "built-in"},
+        {"name": "Busta Builds", "source": "built-in"},
+        {"name": "Compile E. Coyote", "source": "built-in"},
+        {"name": "Makefile Mike", "source": "built-in"},
+        {"name": "Nate Log", "source": "reviewed-shortlist"},
+        {"name": "Snoop Log", "source": "reviewed-shortlist"},
+        {"name": "Linker Park", "source": "independent-library"},
+        {"name": "Just One More Compile", "source": "independent-library-full-review"},
+        {"name": "CI/CDeez", "source": "user-supplied-reviewed"}
+      ],
+      "sound": [
+        {"name": "Linkin’ Parts", "source": "vetted-sound"}
+      ]
+    },
+    "cache": {
+      "curated": [
+        {"name": "Cache Money", "source": "built-in"},
+        {"name": "Cache Me Outside", "source": "built-in"},
+        {"name": "The Notorious H.I.T.", "source": "built-in"},
+        {"name": "Ca$he Out", "source": "reviewed-shortlist"},
+        {"name": "Sir Hits-a-Lot", "source": "reviewed-shortlist"},
+        {"name": "Straight Outta Hot Key", "source": "reviewed-shortlist"},
+        {"name": "Missy Cache Miss", "source": "independent-library"},
+        {"name": "Invalidation Nation", "source": "independent-library"},
+        {"name": "Flush Money", "source": "user-supplied-reviewed"}
+      ],
+      "sound": [
+        {"name": "J. Cold", "source": "vetted-sound"},
+        {"name": "Grandmaster Cache", "source": "vetted-sound"}
+      ]
+    },
+    "changelog": {
+      "curated": [
+        {"name": "Biggie Small Fixes", "source": "independent-library"}
+      ]
+    },
+    "chart": {
+      "curated": [
+        {"name": "Post Histogram", "source": "independent-library"},
+        {"name": "Axes of Evil", "source": "independent-library"},
+        {"name": "Big Bin Energy", "source": "independent-library-full-review"}
+      ]
+    },
+    "cli": {
+      "curated": [
+        {"name": "Command Line Dion", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Grandmaster Flag", "source": "vetted-sound"}
+      ]
+    },
+    "clip": {
+      "curated": [
+        {"name": "Snip Dogg", "source": "independent-library"},
+        {"name": "Clip Van Winkle", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Doja Cut", "source": "vetted-sound"},
+        {"name": "Trim Shady", "source": "vetted-sound"}
+      ]
+    },
+    "cluster": {
+      "curated": [
+        {"name": "K-Meanz Streets", "source": "independent-library"},
+        {"name": "Group Therapy", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Group Dogg", "source": "vetted-sound"}
+      ]
+    },
+    "coach": {
+      "curated": [
+        {"name": "J. Call", "source": "reviewed-shortlist"},
+        {"name": "Sales Call Saul", "source": "independent-library"},
+        {"name": "Pip-Master Flex", "source": "user-supplied-reviewed"}
+      ]
+    },
+    "compatibility": {
+      "curated": [
+        {"name": "Major Version Minor", "source": "independent-library"}
+      ]
+    },
+    "compliance": {
+      "curated": [
+        {"name": "The Real Slim Exceptions", "source": "reviewed-shortlist"},
+        {"name": "Control Alt Comply", "source": "independent-library"},
+        {"name": "SOC-2 Pac", "source": "user-supplied-reviewed"}
+      ]
+    },
+    "comply": {
+      "curated": [
+        {"name": "Bylaw Baller", "source": "independent-library"}
+      ]
+    },
+    "configure": {
+      "curated": [
+        {"name": "J. Role", "source": "reviewed-shortlist"}
+      ]
+    },
+    "connect": {
+      "curated": [
+        {"name": "DJ Handshake", "source": "independent-library"}
+      ]
+    },
+    "contract": {
+      "curated": [
+        {"name": "Clause Encounters", "source": "independent-library"}
+      ]
+    },
+    "coverage": {
+      "curated": [
+        {"name": "2Path", "source": "reviewed-shortlist"},
+        {"name": "Mock Miller", "source": "reviewed-shortlist"},
+        {"name": "Branch Streep", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Testlove", "source": "vetted-sound"}
+      ]
+    },
+    "credit": {
+      "curated": [
+        {"name": "Sir Credit Roll a Lot", "source": "reviewed-shortlist"},
+        {"name": "Props Ross", "source": "independent-library"},
+        {"name": "Sir Name", "source": "independent-library-full-review"}
+      ]
+    },
+    "critique": {
+      "curated": [
+        {"name": "Snark Helvetica", "source": "independent-library"}
+      ]
+    },
+    "cron": {
+      "curated": [
+        {"name": "Cron Boi", "source": "built-in"},
+        {"name": "Cron the Don", "source": "built-in"},
+        {"name": "Cron Job Marley", "source": "built-in"}
+      ]
+    },
+    "dedupe": {
+      "curated": [
+        {"name": "Copy Bye", "source": "independent-library"},
+        {"name": "Copy With a Side of Clone", "source": "independent-library-full-review"}
+      ],
+      "sound": [
+        {"name": "One-DMC", "source": "vetted-sound"}
+      ]
+    },
+    "define": {
+      "curated": [
+        {"name": "Glossary Gaynor", "source": "independent-library"}
+      ]
+    },
+    "dependabot": {
+      "curated": [
+        {"name": "Semver's Witness", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "T-Pin", "source": "vetted-sound"}
+      ]
+    },
+    "deploy": {
+      "curated": [
+        {"name": "Dr. Deploy", "source": "built-in"},
+        {"name": "Ship Hop", "source": "built-in"},
+        {"name": "Prod by Dre", "source": "built-in"},
+        {"name": "Push to Prod-Digy", "source": "independent-library"},
+        {"name": "Canary Wants a Word", "source": "independent-library-full-review"}
+      ]
+    },
+    "describe": {
+      "curated": [
+        {"name": "Cue-Tip", "source": "reviewed-shortlist"},
+        {"name": "Cue-Tang Clan", "source": "reviewed-shortlist"},
+        {"name": "Caption Obvious", "source": "independent-library"}
+      ]
+    },
+    "diagnose": {
+      "curated": [
+        {"name": "Log Angeles Coroner", "source": "independent-library"}
+      ]
+    },
+    "diff": {
+      "curated": [
+        {"name": "Diff Daddy", "source": "built-in"},
+        {"name": "Diff Jam", "source": "built-in"},
+        {"name": "Review-Tang", "source": "built-in"},
+        {"name": "Hunk Hogan", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Diff Leopard", "source": "vetted-sound"}
+      ]
+    },
+    "digest": {
+      "curated": [
+        {"name": "TL;Double Take", "source": "reviewed-shortlist"},
+        {"name": "TLDR Never Sleeps", "source": "reviewed-shortlist"},
+        {"name": "Sum 41 Tabs", "source": "independent-library"}
+      ]
+    },
+    "direct": {
+      "curated": [
+        {"name": "Busta Shots", "source": "reviewed-shortlist"},
+        {"name": "Travis Shot", "source": "reviewed-shortlist"},
+        {"name": "99 B Roll Problems", "source": "reviewed-shortlist"},
+        {"name": "The Real Slim Shot List", "source": "reviewed-shortlist"},
+        {"name": "Shot Clock Kubrick", "source": "independent-library"}
+      ]
+    },
+    "dispatch": {
+      "curated": [
+        {"name": "Router Vandross", "source": "independent-library"}
+      ]
+    },
+    "dock": {
+      "curated": [
+        {"name": "Ice Queue", "source": "reviewed-shortlist"},
+        {"name": "Docktor Dre", "source": "independent-library"},
+        {"name": "Roomba Service", "source": "independent-library"}
+      ]
+    },
+    "document": {
+      "curated": [
+        {"name": "Docs Holiday", "source": "independent-library"},
+        {"name": "How-To Malone", "source": "independent-library"}
+      ]
+    },
+    "draft": {
+      "curated": [
+        {"name": "Draft Punk", "source": "built-in"}
+      ]
+    },
+    "drift": {
+      "curated": [
+        {"name": "Brandmaster Flash", "source": "reviewed-shortlist"},
+        {"name": "Off-Brandito", "source": "independent-library"}
+      ]
+    },
+    "evaluate": {
+      "curated": [
+        {"name": "Eval Knievel", "source": "independent-library"}
+      ]
+    },
+    "experiment": {
+      "curated": [
+        {"name": "A/B See Ya", "source": "independent-library"}
+      ]
+    },
+    "factcheck": {
+      "curated": [
+        {"name": "True Chainz", "source": "independent-library"},
+        {"name": "Two False One Truth", "source": "independent-library-full-review"}
+      ]
+    },
+    "flag": {
+      "curated": [
+        {"name": "Dash Money", "source": "reviewed-shortlist"},
+        {"name": "Grandmaster Dash", "source": "reviewed-shortlist"},
+        {"name": "Dash Gordon", "source": "independent-library"},
+        {"name": "Count Dash", "source": "independent-library-full-review"}
+      ]
+    },
+    "followup": {
+      "curated": [
+        {"name": "Nudge Judy", "source": "independent-library"}
+      ]
+    },
+    "forecast": {
+      "curated": [
+        {"name": "The Notorious P.I.P.E.", "source": "reviewed-shortlist"},
+        {"name": "Straight Outta Quarter", "source": "reviewed-shortlist"},
+        {"name": "Forecast Gump", "source": "independent-library"}
+      ]
+    },
+    "ground": {
+      "curated": [
+        {"name": "Groundmaster Flash", "source": "reviewed-shortlist"},
+        {"name": "LL Cool Context", "source": "reviewed-shortlist"},
+        {"name": "A Tribe Called Citation", "source": "reviewed-shortlist"},
+        {"name": "Footnote Bouncer", "source": "independent-library"},
+        {"name": "Chunk-Master Flash", "source": "user-supplied-reviewed"}
+      ]
+    },
+    "guard": {
+      "curated": [
+        {"name": "Guardi B", "source": "reviewed-shortlist"},
+        {"name": "Bouncer as a Service", "source": "independent-library"},
+        {"name": "Gate Knox", "source": "independent-library-full-review"}
+      ]
+    },
+    "hash": {
+      "sound": [
+        {"name": "Hash Money", "source": "vetted-sound"}
+      ]
+    },
+    "headline": {
+      "curated": [
+        {"name": "Clickbait Stevens", "source": "independent-library"}
+      ]
+    },
+    "inbox": {
+      "curated": [
+        {"name": "Inbox Unchained", "source": "independent-library"}
+      ]
+    },
+    "incident": {
+      "curated": [
+        {"name": "Pager Rage", "source": "independent-library"},
+        {"name": "Outage Against the Machine", "source": "independent-library"},
+        {"name": "Major Pager", "source": "independent-library-full-review"}
+      ]
+    },
+    "inventory": {
+      "curated": [
+        {"name": "Stockula", "source": "independent-library"}
+      ]
+    },
+    "license": {
+      "curated": [
+        {"name": "Clause Cassidy", "source": "independent-library"},
+        {"name": "Copy Righteous", "source": "independent-library"},
+        {"name": "Captain Clause", "source": "independent-library-full-review"}
+      ]
+    },
+    "lint": {
+      "curated": [
+        {"name": "Lint Bizkit", "source": "built-in"},
+        {"name": "LL Cool Lint", "source": "built-in"},
+        {"name": "Linty Cent", "source": "built-in"},
+        {"name": "The Fresh Prints of CI", "source": "built-in"},
+        {"name": "The Static Cling", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Lint Eastwood", "source": "vetted-sound"}
+      ]
+    },
+    "literature": {
+      "curated": [
+        {"name": "PubMed Pusha", "source": "reviewed-shortlist"},
+        {"name": "Back That Preprint Up", "source": "reviewed-shortlist"},
+        {"name": "Meta Analyzzy", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Methods Man", "source": "vetted-sound"}
+      ]
+    },
+    "lockfile": {
+      "curated": [
+        {"name": "Lockfile and Key", "source": "independent-library"},
+        {"name": "Pinned Floyd", "source": "independent-library"},
+        {"name": "Tree Rex", "source": "independent-library-full-review"}
+      ],
+      "sound": [
+        {"name": "Grandmaster Hash", "source": "vetted-sound"}
+      ]
+    },
+    "logs": {
+      "curated": [
+        {"name": "Snoop Logg", "source": "built-in"},
+        {"name": "Notorious L.O.G.", "source": "built-in"},
+        {"name": "Ghostface Grepper", "source": "built-in"}
+      ]
+    },
+    "loop": {
+      "sound": [
+        {"name": "Loop Dogg", "source": "vetted-sound"}
+      ]
+    },
+    "map": {
+      "curated": [
+        {"name": "Map Damon", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Maplemore", "source": "vetted-sound"}
+      ]
+    },
+    "metrics": {
+      "curated": [
+        {"name": "Sir Delta a Lot", "source": "reviewed-shortlist"},
+        {"name": "Median Stallion", "source": "independent-library"},
+        {"name": "Churn-Baby-Churn Chief", "source": "user-supplied-reviewed"}
+      ]
+    },
+    "modernize": {
+      "curated": [
+        {"name": "Retrofit Rick", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "New-Tang Clan", "source": "vetted-sound"}
+      ]
+    },
+    "monitor": {
+      "curated": [
+        {"name": "Crash Money", "source": "reviewed-shortlist"},
+        {"name": "Uptime Funk", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Grandmaster Crash", "source": "vetted-sound"}
+      ]
+    },
+    "network": {
+      "curated": [
+        {"name": "Ping Crosby", "source": "independent-library"},
+        {"name": "Route Awakening", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Grandmaster Flap", "source": "vetted-sound"},
+        {"name": "Rick Loss", "source": "vetted-sound"},
+        {"name": "LAN Morrison", "source": "vetted-sound"}
+      ]
+    },
+    "office": {
+      "curated": [
+        {"name": "Facilities in Wonderland", "source": "independent-library"}
+      ]
+    },
+    "onboard": {
+      "curated": [
+        {"name": "Hello World Tour", "source": "independent-library"}
+      ]
+    },
+    "optimize": {
+      "curated": [
+        {"name": "Streamline Dion", "source": "independent-library"}
+      ]
+    },
+    "pack": {
+      "sound": [
+        {"name": "2Pack", "source": "vetted-sound"}
+      ]
+    },
+    "parallelize": {
+      "curated": [
+        {"name": "Rick Race", "source": "reviewed-shortlist"},
+        {"name": "Simul Taylor", "source": "independent-library"},
+        {"name": "Async-A$AP", "source": "user-supplied-reviewed"}
+      ],
+      "sound": [
+        {"name": "Shardi B", "source": "vetted-sound"}
+      ]
+    },
+    "patch": {
+      "curated": [
+        {"name": "Patch Lamar", "source": "built-in"},
+        {"name": "2Patch", "source": "built-in"},
+        {"name": "Patch the Ripper", "source": "built-in"},
+        {"name": "Patch Adams Family", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Patch Benatar", "source": "vetted-sound"}
+      ]
+    },
+    "pipeline": {
+      "curated": [
+        {"name": "ETL Cool J", "source": "independent-library"}
+      ]
+    },
+    "plan": {
+      "curated": [
+        {"name": "The Ganttfather", "source": "independent-library"}
+      ]
+    },
+    "poetry": {
+      "curated": [
+        {"name": "Meter Tosh", "source": "reviewed-shortlist"},
+        {"name": "The Real Slim Enjambment", "source": "reviewed-shortlist"},
+        {"name": "Back That Enjambment Up", "source": "reviewed-shortlist"},
+        {"name": "Rhyme Schemin'", "source": "independent-library"},
+        {"name": "Verse Case Scenario", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Busta Rhyme", "source": "vetted-sound"}
+      ]
+    },
+    "polish": {
+      "curated": [
+        {"name": "Proof Springsteen", "source": "independent-library"}
+      ]
+    },
+    "produce": {
+      "curated": [
+        {"name": "Guestface Killah", "source": "reviewed-shortlist"},
+        {"name": "Kanye Guest", "source": "reviewed-shortlist"},
+        {"name": "MF Room", "source": "reviewed-shortlist"},
+        {"name": "Guestlove", "source": "reviewed-shortlist"},
+        {"name": "Run of Show Biz", "source": "independent-library"}
+      ]
+    },
+    "profile": {
+      "curated": [
+        {"name": "Flame Graph Fieri", "source": "independent-library"},
+        {"name": "DJ Sample", "source": "independent-library-full-review"}
+      ]
+    },
+    "prospect": {
+      "curated": [
+        {"name": "Cold Open Cole", "source": "reviewed-shortlist"},
+        {"name": "Cold Calloway", "source": "independent-library"},
+        {"name": "Lead Zeppelin", "source": "independent-library"}
+      ]
+    },
+    "prototype": {
+      "curated": [
+        {"name": "Sketchin' Kendrick", "source": "reviewed-shortlist"},
+        {"name": "Wireframe Wayne", "source": "reviewed-shortlist"},
+        {"name": "Beta Max", "source": "independent-library"}
+      ]
+    },
+    "prune": {
+      "curated": [
+        {"name": "Lil Delete Key", "source": "reviewed-shortlist"},
+        {"name": "Branch Barber", "source": "independent-library"},
+        {"name": "Dead Code LLC", "source": "independent-library"},
+        {"name": "Tree & the No Callers", "source": "independent-library-full-review"}
+      ]
+    },
+    "qualify": {
+      "curated": [
+        {"name": "Deal or No Spiel", "source": "independent-library"}
+      ]
+    },
+    "query": {
+      "curated": [
+        {"name": "A Tribe Called Query", "source": "built-in"},
+        {"name": "Join Legend", "source": "built-in"},
+        {"name": "SQL Seagal", "source": "built-in"}
+      ]
+    },
+    "queue": {
+      "curated": [
+        {"name": "Queue-Tip", "source": "built-in"},
+        {"name": "Queue Latifah", "source": "built-in"},
+        {"name": "Queue-Tang Clan", "source": "built-in"}
+      ]
+    },
+    "recap": {
+      "curated": [
+        {"name": "Minutes to Win It", "source": "independent-library"}
+      ]
+    },
+    "refactor": {
+      "curated": [
+        {"name": "Riff Raffactor", "source": "independent-library"}
+      ]
+    },
+    "register": {
+      "curated": [
+        {"name": "Doja Cap", "source": "reviewed-shortlist"}
+      ]
+    },
+    "release": {
+      "curated": [
+        {"name": "Ship It Fitzgerald", "source": "independent-library"},
+        {"name": "Ship With Benefits", "source": "independent-library-full-review"}
+      ]
+    },
+    "rename": {
+      "curated": [
+        {"name": "Nom de Function", "source": "independent-library"},
+        {"name": "A.K.A. Better", "source": "independent-library"}
+      ]
+    },
+    "repair": {
+      "curated": [
+        {"name": "Errata Eazy", "source": "reviewed-shortlist"},
+        {"name": "Grandmaster Wrong Default", "source": "reviewed-shortlist"},
+        {"name": "Errata Franklin", "source": "independent-library"},
+        {"name": "Blame-Git-Biggie", "source": "user-supplied-reviewed"}
+      ]
+    },
+    "resilience": {
+      "curated": [
+        {"name": "Bounce Back Sabbath", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Fault-N-Pepa", "source": "vetted-sound"}
+      ]
+    },
+    "restore": {
+      "curated": [
+        {"name": "Restore the Score", "source": "built-in"}
+      ]
+    },
+    "resume": {
+      "curated": [
+        {"name": "CV Wonder", "source": "independent-library"}
+      ]
+    },
+    "retention": {
+      "curated": [
+        {"name": "Cohortney Love", "source": "independent-library"}
+      ]
+    },
+    "rollback": {
+      "curated": [
+        {"name": "Rollback Rocky", "source": "built-in"}
+      ]
+    },
+    "schedule": {
+      "curated": [
+        {"name": "CalenDarius", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Travis Slot", "source": "vetted-sound"}
+      ]
+    },
+    "schema": {
+      "curated": [
+        {"name": "Schema Colada", "source": "independent-library"},
+        {"name": "Type Fight", "source": "independent-library"}
+      ]
+    },
+    "scope": {
+      "curated": [
+        {"name": "Done-DMC", "source": "reviewed-shortlist"},
+        {"name": "Scope There It Ends", "source": "independent-library"},
+        {"name": "Last Call for Scope Creep", "source": "independent-library-full-review"}
+      ]
+    },
+    "screen": {
+      "curated": [
+        {"name": "Screener Turner", "source": "independent-library"}
+      ]
+    },
+    "secure": {
+      "curated": [
+        {"name": "Padlock Holmes", "source": "independent-library"}
+      ]
+    },
+    "slice": {
+      "sound": [
+        {"name": "Slice-T", "source": "vetted-sound"}
+      ]
+    },
+    "slides": {
+      "curated": [
+        {"name": "Powerpoint Break", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Slide and the Family Stone", "source": "vetted-sound"}
+      ]
+    },
+    "smoke": {
+      "curated": [
+        {"name": "Click Rubin", "source": "reviewed-shortlist"},
+        {"name": "Slick Click", "source": "reviewed-shortlist"},
+        {"name": "Smoke Check Chuck", "source": "independent-library"},
+        {"name": "Puff Daddy Issues", "source": "independent-library"}
+      ]
+    },
+    "source": {
+      "curated": [
+        {"name": "Match Miller", "source": "reviewed-shortlist"},
+        {"name": "Matchlemore", "source": "reviewed-shortlist"},
+        {"name": "Scoutkast", "source": "independent-library"},
+        {"name": "Sourcerer's Apprentice", "source": "independent-library"}
+      ]
+    },
+    "spend": {
+      "curated": [
+        {"name": "Cash Burn Notice", "source": "independent-library"},
+        {"name": "Burn Bill", "source": "independent-library-full-review"}
+      ]
+    },
+    "stack": {
+      "sound": [
+        {"name": "2Stack", "source": "vetted-sound"}
+      ]
+    },
+    "stale": {
+      "curated": [
+        {"name": "PRchaeologist", "source": "independent-library"},
+        {"name": "Stale and Oates", "source": "independent-library"}
+      ]
+    },
+    "stash": {
+      "sound": [
+        {"name": "Stash Money", "source": "vetted-sound"}
+      ]
+    },
+    "style": {
+      "curated": [
+        {"name": "Tabitha Spaces", "source": "independent-library"}
+      ]
+    },
+    "summarize": {
+      "curated": [
+        {"name": "Condense the Menace", "source": "independent-library"}
+      ]
+    },
+    "supervise": {
+      "curated": [
+        {"name": "Middle Managician", "source": "independent-library"}
+      ]
+    },
+    "sweep": {
+      "curated": [
+        {"name": "Curb Cobain", "source": "independent-library"},
+        {"name": "Sweep Dogg", "source": "independent-library"}
+      ]
+    },
+    "task": {
+      "curated": [
+        {"name": "Task Malone", "source": "built-in"},
+        {"name": "Taskmaster Flash", "source": "built-in"},
+        {"name": "T-Pending", "source": "built-in"},
+        {"name": "Backlog Boyz", "source": "built-in"}
+      ]
+    },
+    "test": {
+      "curated": [
+        {"name": "Run the Tests", "source": "built-in"},
+        {"name": "A Test Called Quest", "source": "built-in"},
+        {"name": "The Test Coast", "source": "built-in"},
+        {"name": "Assert ’Em All", "source": "built-in"},
+        {"name": "Assertive Bert", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Kanye Test", "source": "vetted-sound"}
+      ]
+    },
+    "testimonial": {
+      "curated": [
+        {"name": "Big Daddy Case", "source": "reviewed-shortlist"}
+      ]
+    },
+    "theme": {
+      "curated": [
+        {"name": "Monospace Mase", "source": "reviewed-shortlist"},
+        {"name": "Promptoncé", "source": "independent-library"},
+        {"name": "Shellvis", "source": "independent-library"}
+      ]
+    },
+    "tokens": {
+      "curated": [
+        {"name": "Tokonomics", "source": "independent-library"}
+      ]
+    },
+    "trace": {
+      "curated": [
+        {"name": "Trace Khalifa", "source": "built-in"},
+        {"name": "Traceface Killah", "source": "built-in"},
+        {"name": "Busta Spans", "source": "built-in"},
+        {"name": "MC Hop Count", "source": "built-in"}
+      ]
+    },
+    "triage": {
+      "curated": [
+        {"name": "Label Me Maybe", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Young Bug", "source": "vetted-sound"}
+      ]
+    },
+    "tune": {
+      "curated": [
+        {"name": "Explain Plan Clancy", "source": "independent-library"}
+      ]
+    },
+    "usability": {
+      "curated": [
+        {"name": "Vice President of Friction", "source": "independent-library"}
+      ]
+    },
+    "validate": {
+      "curated": [
+        {"name": "Hipothesis", "source": "independent-library"},
+        {"name": "Assumption Impossible", "source": "independent-library"}
+      ]
+    },
+    "verify": {
+      "curated": [
+        {"name": "Source of Truth Hurts", "source": "independent-library"}
+      ]
+    },
+    "visibility": {
+      "curated": [
+        {"name": "Ai Cube", "source": "reviewed-shortlist"},
+        {"name": "Ai-T", "source": "reviewed-shortlist"},
+        {"name": "Vanilla Ai", "source": "reviewed-shortlist"},
+        {"name": "Seen Penn", "source": "independent-library"}
+      ]
+    },
+    "visual": {
+      "curated": [
+        {"name": "P. X. Shift", "source": "independent-library"},
+        {"name": "Sir Render", "source": "independent-library-full-review"}
+      ]
+    },
+    "water": {
+      "curated": [
+        {"name": "Sproutkast", "source": "reviewed-shortlist"},
+        {"name": "Travis Pot", "source": "reviewed-shortlist"}
+      ],
+      "sound": [
+        {"name": "Big Daddy Can", "source": "vetted-sound"},
+        {"name": "Can-DMC", "source": "vetted-sound"}
+      ]
+    },
+    "wrap": {
+      "curated": [
+        {"name": "Host Malone", "source": "reviewed-shortlist"},
+        {"name": "Hostface Killah", "source": "reviewed-shortlist"},
+        {"name": "API Burrito", "source": "independent-library"},
+        {"name": "MC Wrapper", "source": "independent-library-full-review"}
+      ]
+    },
+    "write": {
+      "curated": [
+        {"name": "Prose Malone", "source": "independent-library"}
+      ],
+      "sound": [
+        {"name": "Write Said Fred", "source": "vetted-sound"}
+      ]
+    }
+  }
+}

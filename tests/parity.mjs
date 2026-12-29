@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { catalogWords, namePools } from "./catalog.mjs";
 import { loadGenerator } from "../build/site/generator.mjs";
 
 const cliPath = process.env.BOTNAMES_CLI || "build/botnames";
@@ -113,10 +114,68 @@ test("every reviewed name appears on initial seeded rolls and across rerolls", (
   }
 });
 
+test("curated library entries are appended without displacing fifth-slot sound names", () => {
+  assert.equal(generator.names(" EVALUATE ", 0, 0)[0], "Eval Knievel");
+  const mixed = generator.names("cache", 0, 6);
+  assert.deepEqual(mixed.slice(0, 2), ["Missy Cache Miss", "Invalidation Nation"]);
+  assert.equal(mixed[4], "J. Cold");
+  const diff = generator.names("diff", 0, 3);
+  assert.equal(diff[0], "Hunk Hogan");
+  assert.equal(diff[4], "Diff Leopard");
+});
+
+test("full-review winners reach curated slots on their exact cues", () => {
+  assert.deepEqual(generator.names(" ART ", 0, 0).slice(0, 3), [
+    "Art Garfixel", "Sprite Lee", "Sprite and Let Live",
+  ]);
+  const build = Array.from({ length: 16 }, (_, roll) => generator.names("build", 0, roll));
+  assert.ok(build.some(names => names.slice(0, 3).includes("Just One More Compile")));
+  assert.ok(build.every(names => names[4] === "Linkin’ Parts"));
+  const lockfile = Array.from({ length: 16 }, (_, roll) => generator.names("lockfile", 0, roll));
+  assert.ok(lockfile.some(names => names.slice(0, 3).includes("Tree Rex")));
+  assert.ok(lockfile.every(names => names[4] === "Grandmaster Hash"));
+  assert.ok(generator.names("art2", 0, 0).every(name => name.includes("Art2")));
+});
+
+test("reviewed user-supplied names reach curated slots and preserve sound eligibility", () => {
+  const access = generator.names(" ACCESS ", 0, 0);
+  assert.deepEqual(access.slice(0, 3), ["Ring Rubin", "Tabatha Key", "RBACstreet Boys"]);
+  assert.equal(generator.names("cache", 0, 6)[2], "Flush Money");
+  const parallelize = Array.from({ length: 16 }, (_, roll) => generator.names("parallelize", 0, roll));
+  assert.ok(parallelize.some(names => names.slice(0, 3).includes("Async-A$AP")));
+  assert.ok(parallelize.every(names => names[4] === "Shardi B"));
+});
+
+test("all catalog entries are reachable in their assigned roles", () => {
+  for (const cue of catalogWords) {
+    const { curated, sound } = namePools(cue);
+    const missingCurated = new Set(curated);
+    const missingSound = new Set(sound);
+    const limit = 16 * Math.max(curated.length, sound.length);
+    for (let roll = 0; roll < limit && (missingCurated.size || missingSound.size); roll++) {
+      const names = generator.names(` ${cue.toUpperCase()} `, 0, roll);
+      nameSet(names);
+      for (const name of names.slice(0, 3)) missingCurated.delete(name);
+      missingSound.delete(names[4]);
+    }
+    assert.deepEqual([...missingCurated, ...missingSound], [], cue);
+  }
+});
+
+test("log and logs share curated names and generate with the caller's word", () => {
+  for (let roll = 0; roll < 16; roll++) {
+    const singular = generator.names("log", 0, roll);
+    const plural = generator.names("logs", 0, roll);
+    assert.deepEqual(singular.slice(0, 3), plural.slice(0, 3));
+    assert.ok(singular.slice(3).every(name => /\bLog\b/.test(name)));
+    assert.ok(plural.slice(3).every(name => /\bLogs\b/.test(name)));
+  }
+});
+
 test("ordinary native CLI emits reviewed names on exact normalized cues", () => {
   for (const [input, expected] of [
-    [" ACCESS ", ["Ring Rubin"]],
-    [" VISIBILITY ", ["Ai Cube", "Ai-T", "Vanilla Ai"]],
+    [" ACCESS ", ["RBACstreet Boys", "Ring Rubin", "Tabatha Key"]],
+    [" EVALUATE ", ["Eval Knievel"]],
   ]) {
     const result = cli(input);
     assert.equal(result.status, 0, result.stderr);
@@ -150,7 +209,9 @@ test("known jobs mix curated and generated names on every tested roll", () => {
     trace: ["Trace Khalifa", "Traceface Killah", "Busta Spans", "MC Hop Count"],
   };
   for (const [word, builtIn] of Object.entries(choices)) {
-    const curated = [...builtIn, ...(reviewed[word] ?? [])];
+    const previous = [...builtIn, ...(reviewed[word] ?? [])];
+    const { curated } = namePools(word);
+    assert.deepEqual(curated.slice(0, previous.length), previous, word);
     const seen = new Set();
     for (let roll = 0; roll < 16; roll++) {
       const names = generator.names(word, 33, roll);
@@ -213,7 +274,7 @@ test("CLI prints five lines and mixes known curated and generated names", () => 
     const names = result.stdout.slice(0, -1).split("\n");
     nameSet(names);
     if (word === "diff") {
-      assert.deepEqual(names.slice(0, 3).sort(), ["Diff Daddy", "Diff Jam", "Review-Tang"]);
+      assert.ok(names.slice(0, 3).every(name => namePools(word).curated.includes(name)));
       assert.ok(names.slice(3).every(name => name.includes("Diff")));
     }
     if (word === "cache") {

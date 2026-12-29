@@ -3,5 +3,5 @@ Package {
     entry: "botnames.main"
     toolchain: "0.0.25"
     caps: [.Env, .Stdio, .Random]
-    ffi: .Some { value: Ffi { symbols: ["bot_generate", "bot_generate_robotics", "bot_input_limit", "bot_output_limit"] } }
+    ffi: .Some { value: Ffi { symbols: ["bot_generate", "bot_normalize_job", "bot_generate_robotics", "bot_input_limit", "bot_output_limit"] } }
 }

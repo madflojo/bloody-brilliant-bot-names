@@ -64,6 +64,15 @@ button:disabled { opacity: 0.65; cursor: default; }
 
 :focus-visible { outline: 3px solid #332077; outline-offset: 3px; }
 
+#cue-picker { margin-block-end: 0.85rem; }
+#cue-choices { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+#cue-choices button { background: #e8dfeb; color: #382341; padding: 0.45rem 0.8rem; }
+#cue-choices button:hover { background: #d9c8e0; }
+#roll-anyway { margin-block-start: 0.65rem; }
+#browse-cues { margin-block-start: 0.85rem; }
+#browse-cues summary { cursor: pointer; }
+#browse-cues label, #use-cue { margin-block-start: 0.65rem; }
+
 .actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
 
 #result-word { margin: 1.5rem 0 0.5rem; font-size: 1rem; overflow-wrap: anywhere; }

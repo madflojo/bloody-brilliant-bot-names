@@ -50,7 +50,12 @@ flowchart LR
   a correction or usage message to stderr and exit 2. System failures exit
   unsuccessfully. `--help` prints usage and exits 0.
 - The browser labels its job input and names the word in its results.
-  Reroll retains that word while the field can contain an unsubmitted edit.
+  It checks exact matches with the same Blood normalizer used for generation.
+  Prefixes and keywords help find active cues, and **Browse cues** lists them
+  all. Selecting a suggestion rolls
+  the exact cue. An unmatched valid word requires **Roll anyway** before it
+  uses the existing fallback. Reroll retains the word that produced results
+  while the field can contain an unsubmitted edit.
   Invalid input clears the list and previous roll and returns focus to the
   input. Asset or runtime errors leave the form disabled with reload
   guidance. Current results are announced through the status region.
@@ -72,7 +77,9 @@ The [TechBro name catalog](../data/techbro-names.json) holds ordered curated
 and sound-alike pools, source labels, and aliases. Aliases share entries
 while patterns use the caller's job word. Run `make update-techbro-names`
 to regenerate [catalog.blood](../catalog.blood). `make check` fails when the
-projection differs. Names are single-line strings of at most 204 UTF-8
+projection differs. The same command projects active cues, aliases, and
+search keywords into the bundled browser index. Names are single-line
+strings of at most 204 UTF-8
 bytes. The builds compile the projection into the binary and Wasm. The
 [reviewed shortlist](techbro-name-shortlist.json) records an earlier review.
 
@@ -84,7 +91,7 @@ The legacy CLI form and `bot_generate` export continue to select TechBro Rap.
 
 ## Verification
 
-Verify that each reviewed name appears verbatim through initial seeds and
+Verify that each active catalog entry appears verbatim through initial seeds and
 rerolls, and that vetted sound-alikes appear only in the fifth slot.
 Exercise fixed-entropy order, curated and generated choices, UTF-8 limits,
 and invalid-then-valid submissions. When changing names or patterns, compare

@@ -5,9 +5,19 @@
     "reviewed-shortlist": "Historical reviewed shortlist in docs/techbro-name-shortlist.json.",
     "independent-library": "Independent stage-name library. Editorial review approved these 128 entries for their exact cues.",
     "independent-library-full-review": "Additional selections approved after full editorial review of the independent stage-name library.",
-    "user-supplied-reviewed": "Independently reviewed selections from a user-supplied name list."
+    "user-supplied-reviewed": "Independently reviewed selections from a user-supplied name list.",
+    "cue-expansion-review": "Independently reviewed names for migration, reproduction, flaky tests, and handoffs."
   },
   "aliases": {"log": "logs"},
+  "keywords": {
+    "diagnose": [
+      "CI doctor"
+    ],
+    "schedule": [
+      "bookings",
+      "calendar"
+    ]
+  },
   "cues": {
     "accept": {
       "curated": [
@@ -288,6 +298,14 @@
         {"name": "Count Dash", "source": "independent-library-full-review"}
       ]
     },
+    "flake": {
+      "curated": [
+        {"name": "Flake Gyllenhaal", "source": "cue-expansion-review"},
+        {"name": "Fickleback", "source": "cue-expansion-review"},
+        {"name": "Fifty-Fifty Cent", "source": "cue-expansion-review"},
+        {"name": "Greenish Day", "source": "cue-expansion-review"}
+      ]
+    },
     "followup": {
       "curated": [
         {"name": "Nudge Judy", "source": "independent-library"}
@@ -310,6 +328,12 @@
         {"name": "Guardi B", "source": "reviewed-shortlist"},
         {"name": "Bouncer as a Service", "source": "independent-library"},
         {"name": "Gate Knox", "source": "independent-library-full-review"}
+      ]
+    },
+    "handoff": {
+      "curated": [
+        {"name": "Next of Git", "source": "cue-expansion-review"},
+        {"name": "Shift Happens", "source": "cue-expansion-review"}
       ]
     },
     "headline": {
@@ -385,6 +409,14 @@
       "curated": [
         {"name": "Sir Delta a Lot", "source": "reviewed-shortlist"},
         {"name": "Median Stallion", "source": "independent-library"}
+      ]
+    },
+    "migrate": {
+      "curated": [
+        {"name": "Migrate Expectations", "source": "cue-expansion-review"},
+        {"name": "Schema Chameleon", "source": "cue-expansion-review"},
+        {"name": "Cutoverdrive", "source": "cue-expansion-review"},
+        {"name": "Formerly Known as v1", "source": "cue-expansion-review"}
       ]
     },
     "modernize": {
@@ -559,6 +591,14 @@
       "curated": [
         {"name": "Errata Eazy", "source": "reviewed-shortlist"},
         {"name": "Errata Franklin", "source": "independent-library"}
+      ]
+    },
+    "repro": {
+      "curated": [
+        {"name": "Repro Man", "source": "cue-expansion-review"},
+        {"name": "Déjà Bug", "source": "cue-expansion-review"},
+        {"name": "Repeat Offender", "source": "cue-expansion-review"},
+        {"name": "Replay-Z", "source": "cue-expansion-review"}
       ]
     },
     "resilience": {

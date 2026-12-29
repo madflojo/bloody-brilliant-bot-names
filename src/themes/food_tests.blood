@@ -1,0 +1,31 @@
+namespace botnames
+
+test "Food normalizes a matched job and draws from that job pool" {
+    let roll = generate_food(" TrIaGe ", 17, 2)
+    assert !roll.fell_back
+    let names = roll.names.lines()
+    assert names.len() == 5
+    let pool = food_cue_names("triage")
+    for name in names {
+        assert pool.contains(name)
+    }
+}
+
+test "Food distinguishes blank, unsupported, and invalid jobs" {
+    let blank = generate_food(" \t", 17, 2)
+    assert !blank.fell_back
+    let names = blank.names.lines()
+    assert names.len() == 5
+    let general = food_general_names()
+    for name in names {
+        assert general.contains(name)
+    }
+
+    let unknown = generate_food("quasar", 17, 2)
+    assert unknown.fell_back
+    assert unknown.names == blank.names
+
+    let invalid = generate_food("two words", 17, 2)
+    assert !invalid.fell_back
+    assert invalid.names.is_empty()
+}

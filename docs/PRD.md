@@ -29,6 +29,7 @@ static browser page, and the curated catalog on-device.
 | FR-002 | Include at least one curated and one generated name for a job with curated entries. The fifth name can be a distinct, vetted sound-alike for the exact job word. Words absent from both catalogs return five generated names tied to the input. | Exercise curated, sound-alike, and unfamiliar jobs. Check uniqueness, source mix, and order at the CLI and WebAssembly boundaries. |
 | FR-003 | Make each set TechBro Rap stage names. Names should be easy to say and use alliteration or wordplay where natural. Start with strong choices such as Diff Daddy, Dr. Deploy, Queue-Tip, Cache Money, and Task Malone. | Read sample sets aloud and inspect familiar and unfamiliar cues for role fit and phrasing. |
 | FR-004 | Rerunning the CLI draws another set. The browser has labeled job-word input, generate and reroll actions, and identifies the word in the results. Reroll keeps the last validated word and changes the set when an alternative exists. Failed input clears stale results and can be corrected without reload. | Verify keyboard submission, reroll after editing the field, distinct result announcements, invalid-input recovery, and offline operation at the Pages project path. |
+| FR-005 | Make each [reviewed shortlist](techbro-name-shortlist.json) entry reachable for its exact normalized cue. | Check the complete shortlist with seeded WebAssembly rolls and offline browser rerolls. Smoke-test reviewed names through the native CLI. |
 
 ## Non-functional requirements
 

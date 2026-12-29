@@ -12,8 +12,8 @@ offline after the page loads. Enter letters and optional digits 0–9, up to
 64 UTF-8 bytes. Surrounding whitespace and case do not affect matching.
 
 Run `./botnames diff` in a terminal. Each invocation draws five names.
-For some job words, the fifth name is a curated sound-alike. Try `slice`
-for Slice-T.
+For some job words, the fifth name is a vetted sound-alike. Try `diff`
+for Diff Leopard or `slice` for Slice-T.
 
 ### macOS CLI
 
@@ -50,15 +50,15 @@ python3 -m http.server --bind 127.0.0.1 8000
 
 The [bot type catalog](docs/bot-types.json) maps 120 one-word cues to job
 descriptions and public examples. The
-[reviewed name shortlist](docs/techbro-name-shortlist.json) provides additional
-stage names by cue for offline editorial use. The CLI and browser use the
-built-in [name catalog](catalog.blood).
+[reviewed name shortlist](docs/techbro-name-shortlist.json) provides 67
+additional names for matching job words in the CLI and browser. Try `access`
+for Ring Rubin or reroll `cache` to find Ca$he Out.
 
 ## Build from source
 
 Use [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25),
 native Clang, a WebAssembly-capable Clang and `wasm-ld`, plus Node.js and
-Python 3 for the parity tests. If the WebAssembly tools are separate from
+Python 3 for checks and tests. If the WebAssembly tools are separate from
 your native compiler, set `WASM_CC` and `BLOOD_WASM_LD` to their full paths
 before running Make.
 
@@ -72,8 +72,12 @@ python3 -m http.server --directory build/site --bind 127.0.0.1 8000
 Run `npm ci --ignore-scripts` and `make browser-tests` to test the built page
 in an installed Google Chrome. Playwright is a development dependency only.
 
-Edit [catalog.blood](catalog.blood) to add curated names or job aliases. Dependabot
-maintains Actions references and the browser-test dependency. For a Blood
+Edit [catalog.blood](catalog.blood) for built-in names and vetted sound-alikes.
+When editing the [reviewed shortlist](docs/techbro-name-shortlist.json), run
+`make update-reviewed-names` to refresh the compiled data. `make check`
+detects a stale projection.
+
+Dependabot maintains Actions references and the browser-test dependency. For a Blood
 or WASI SDK update, change the workflow's version and published checksum,
 update the Blood package pin and this quickstart, and rerun both target
 builds and tests.

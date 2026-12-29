@@ -1,0 +1,40 @@
+namespace botnames
+
+priv fn techbro_pools(job: str, title: str, seed: u32) -> ThemePools {
+    let curated = curated_names(job)
+    for name in reviewed_names(job) {
+        curated.push(name.clone())
+    }
+    ThemePools {
+        curated: curated,
+        sound: sound_names(job),
+        generated: generated_names(title),
+        // Odd strides visit all 16 TechBro Rap patterns before repeating.
+        pattern_stride: 1 + 2 * ((seed.to_u64() / 16) % 8)
+    }
+}
+
+priv fn sound_hook(job: str) -> str {
+    match std.text.decode_char(job, 0).c {
+        'B' => "Boombox"
+        'D' => "Dubs"
+        'H' => "Hype"
+        'J' => "Jam"
+        'L' => "Loops"
+        'M' => "Mic Check"
+        'P' => "Posse"
+        'R' => "Racket"
+        'S' => "Soundcheck"
+        'T' => "Tracks"
+        _ => "Freestyle"
+    }
+}
+
+priv fn generated_names(job: str) -> Vec<str> {
+    [
+        "Big $job Energy", "$job on Wax", "Ctrl Alt $job", "$job No Chill",
+        "Drop the $job", "$job 4 Real", "The Notorious $job", "$job or Die",
+        "808 $job", "$job With Receipts", "No Cap $job", "$job Mic Drop",
+        "Lil $job", "$job ${sound_hook(job)}", "Too Much $job", "$job feat. Nobody"
+    ]
+}

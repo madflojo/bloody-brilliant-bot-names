@@ -4,7 +4,8 @@ const { aliases, cues } = JSON.parse(
   await readFile(new URL("../data/techbro-names.json", import.meta.url), "utf8"),
 );
 
-export const catalogWords = [...Object.keys(cues), ...Object.keys(aliases)];
+export const canonicalCatalogWords = Object.keys(cues);
+export const catalogWords = [...canonicalCatalogWords, ...Object.keys(aliases)];
 
 export function namePools(word) {
   const { curated = [], sound = [] } = cues[aliases[word] ?? word] ?? {};

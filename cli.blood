@@ -1,22 +1,25 @@
 namespace botnames
 
-priv const USAGE: str = "Usage: botnames <job-word>\n       botnames --theme robotics [sleepy|nimble|curious|steady|zippy|surprise]"
+priv fn usage() -> str {
+    let options = robotics_trait_options("|")
+    "Usage: botnames <job-word>\n       botnames --theme robotics [$options|surprise]"
+}
 
 pub fn main() -> u8 fails { std.sys.IoError } {
     provide { std.sys.Host } {
         let args = std.os.args_bytes()
         if args.len() == 1 && (args[0].to_str() ?? "") == "--help" {
-            std.sys.Stdio.write_out("$USAGE\n")?
+            std.sys.Stdio.write_out("${usage()}\n")?
             return 0
         }
         let robotics = args.len() > 0 && (args[0].to_str() ?? "") == "--theme"
         if robotics {
             if args.len() < 2 || args.len() > 3 || (args[1].to_str() ?? "") != "robotics" {
-                std.sys.Stdio.eprintln(USAGE)
+                std.sys.Stdio.eprintln(usage())
                 return 2
             }
         } else if args.len() != 1 {
-            std.sys.Stdio.eprintln(USAGE)
+            std.sys.Stdio.eprintln(usage())
             return 2
         }
         let entropy = std.sys.Random.bytes(4) catch {
@@ -35,7 +38,8 @@ pub fn main() -> u8 fails { std.sys.IoError } {
         }
         if names.is_empty() {
             if robotics {
-                std.sys.Stdio.eprintln("Choose a bot trait: sleepy, nimble, curious, steady, zippy, or surprise.")
+                let options = robotics_trait_options(", ")
+                std.sys.Stdio.eprintln("Choose a bot trait: $options, or surprise.")
                 return 2
             }
             std.sys.Stdio.eprintln("Enter one job word with letters and optional digits 0–9, up to $INPUT_LIMIT UTF-8 bytes.")

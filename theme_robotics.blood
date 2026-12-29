@@ -1,23 +1,38 @@
 namespace botnames
 
+priv fn robotics_traits() -> Vec<str> {
+    [
+        "Sleepy", "Nimble", "Curious", "Steady", "Zippy", "Bouncy",
+        "Dramatic", "Fussy", "Goofy", "Grumpy", "Sneaky", "Wobbly"
+    ]
+}
+
+priv fn robotics_trait_options(separator: str) -> str {
+    std.text.lower(std.text.join(robotics_traits(), separator))
+}
+
 priv fn generate_robotics(input: [u8], seed: u32, roll: u32) -> str {
     if input.len() > INPUT_LIMIT { return "" }
     let decoded = std.text.from_utf8_slice(input) catch { std.Malformed { .. } => return "" }
     let choice = std.text.lower(decoded.trim())
-    let trait = match choice {
-        "sleepy" => "Sleepy"
-        "nimble" => "Nimble"
-        "curious" => "Curious"
-        "steady" => "Steady"
-        "zippy" => "Zippy"
-        "surprise" => ""
-        _ => return ""
+    let traits = robotics_traits()
+    let trait = ""
+    if choice != "surprise" {
+        for preset in traits {
+            if std.text.lower(preset) == choice {
+                trait = preset.clone()
+                break
+            }
+        }
+        if trait.is_empty() { return "" }
     }
 
-    let surnames = ["Asimov", "Breazeal", "Brooks", "Čapek", "Devol", "Engelberger", "Raibert", "Rus"]
-    let traits = ["Sleepy", "Nimble", "Curious", "Steady", "Zippy"]
+    let surnames = [
+        "Asimov", "Breazeal", "Brooks", "Čapek", "Devol", "Engelberger", "Raibert", "Rus",
+        "Greiner", "Howard", "Kanade", "Khatib", "Matarić", "Moravec", "Whittaker", "Thrun"
+    ]
     let start = seed.to_u64() + roll.to_u64()
-    // Both strides traverse the eight surnames. Each roll changes the start.
+    // Both strides traverse all 16 surnames. Each roll changes the start.
     let stride = if (seed.to_u64() / 8) % 2 == 0 { 1 } else { 3 }
     let names: Vec<str> = []
     for offset in 0..NAME_COUNT {

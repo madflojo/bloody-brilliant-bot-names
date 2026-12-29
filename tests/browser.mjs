@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { after, before, test } from "node:test";
+import { roboticsTraits } from "./robotics-fixtures.mjs";
 import { namePools } from "./catalog.mjs";
 import { chromium } from "playwright";
 
@@ -204,6 +205,16 @@ test("Robotics works offline, retains the submitted trait, and clears stale stat
   assert.equal(await theme.inputValue(), "techbro");
   await theme.selectOption("robotics");
   assert.equal(await trait.inputValue(), "surprise");
+  const menu = await trait.locator("option").evaluateAll(options => options.map(option => option.value));
+  assert.deepEqual(menu, ["surprise", ...roboticsTraits.map(preset => preset.toLowerCase())]);
+  for (const preset of roboticsTraits) {
+    await trait.selectOption(preset.toLowerCase());
+    await generate.press("Enter");
+    const names = await entries.allTextContents();
+    assert.equal(names.length, 5, preset);
+    assert.ok(names.every(name => name.startsWith(`${preset} `)), preset);
+  }
+  await trait.selectOption("surprise");
   await generate.press("Enter");
   assert.ok(new Set((await entries.allTextContents()).map(name => name.split(" ")[0])).size > 1);
   await trait.selectOption("sleepy");

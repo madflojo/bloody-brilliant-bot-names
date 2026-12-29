@@ -117,7 +117,7 @@ test("every reviewed name appears on initial seeded rolls and across rerolls", (
 test("curated library entries are appended without displacing fifth-slot sound names", () => {
   assert.equal(generator.names(" EVALUATE ", 0, 0)[0], "Eval Knievel");
   const mixed = generator.names("cache", 0, 6);
-  assert.deepEqual(mixed.slice(0, 3), ["Missy Cache Miss", "Invalidation Nation", "Cache Money"]);
+  assert.deepEqual(mixed.slice(0, 2), ["Missy Cache Miss", "Invalidation Nation"]);
   assert.equal(mixed[4], "J. Cold");
   const diff = generator.names("diff", 0, 3);
   assert.equal(diff[0], "Hunk Hogan");
@@ -135,6 +135,15 @@ test("full-review winners reach curated slots on their exact cues", () => {
   assert.ok(lockfile.some(names => names.slice(0, 3).includes("Tree Rex")));
   assert.ok(lockfile.every(names => names[4] === "Grandmaster Hash"));
   assert.ok(generator.names("art2", 0, 0).every(name => name.includes("Art2")));
+});
+
+test("reviewed user-supplied names reach curated slots and preserve sound eligibility", () => {
+  const access = generator.names(" ACCESS ", 0, 0);
+  assert.deepEqual(access.slice(0, 3), ["Ring Rubin", "Tabatha Key", "RBACstreet Boys"]);
+  assert.equal(generator.names("cache", 0, 6)[2], "Flush Money");
+  const parallelize = Array.from({ length: 16 }, (_, roll) => generator.names("parallelize", 0, roll));
+  assert.ok(parallelize.some(names => names.slice(0, 3).includes("Async-A$AP")));
+  assert.ok(parallelize.every(names => names[4] === "Shardi B"));
 });
 
 test("all catalog entries are reachable in their assigned roles", () => {
@@ -165,7 +174,7 @@ test("log and logs share curated names and generate with the caller's word", () 
 
 test("ordinary native CLI emits reviewed names on exact normalized cues", () => {
   for (const [input, expected] of [
-    [" ACCESS ", ["Ring Rubin", "Tabatha Key"]],
+    [" ACCESS ", ["RBACstreet Boys", "Ring Rubin", "Tabatha Key"]],
     [" EVALUATE ", ["Eval Knievel"]],
   ]) {
     const result = cli(input);

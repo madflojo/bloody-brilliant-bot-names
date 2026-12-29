@@ -4,7 +4,8 @@
     "vetted-sound": "Existing vetted fifth-slot sound-alike catalog.",
     "reviewed-shortlist": "Historical reviewed shortlist in docs/techbro-name-shortlist.json.",
     "independent-library": "Independent stage-name library. Editorial review approved these 128 entries for their exact cues.",
-    "independent-library-full-review": "Additional selections approved after full editorial review of the independent stage-name library."
+    "independent-library-full-review": "Additional selections approved after full editorial review of the independent stage-name library.",
+    "user-supplied-reviewed": "Independently reviewed selections from a user-supplied name list."
   },
   "aliases": {"log": "logs"},
   "cues": {
@@ -16,14 +17,17 @@
     "access": {
       "curated": [
         {"name": "Ring Rubin", "source": "reviewed-shortlist"},
-        {"name": "Tabatha Key", "source": "independent-library"}
+        {"name": "Tabatha Key", "source": "independent-library"},
+        {"name": "RBACstreet Boys", "source": "user-supplied-reviewed"}
       ]
     },
     "analyze": {
       "curated": [
         {"name": "Statalie Imbruglia", "source": "reviewed-shortlist"},
         {"name": "Scatter the Ripper", "source": "reviewed-shortlist"},
-        {"name": "Pivot Minaj", "source": "independent-library"}
+        {"name": "Pivot Minaj", "source": "independent-library"},
+        {"name": "50 Percentile", "source": "user-supplied-reviewed"},
+        {"name": "Post-Mortem Malone", "source": "user-supplied-reviewed"}
       ],
       "sound": [
         {"name": "Travis Plot", "source": "vetted-sound"}
@@ -68,7 +72,8 @@
       "curated": [
         {"name": "Back That Outline Up", "source": "reviewed-shortlist"},
         {"name": "The Fresh Prince of Briefing", "source": "reviewed-shortlist"},
-        {"name": "Brief Richards", "source": "independent-library"}
+        {"name": "Brief Richards", "source": "independent-library"},
+        {"name": "TL;DR Dre", "source": "user-supplied-reviewed"}
       ]
     },
     "build": {
@@ -80,7 +85,8 @@
         {"name": "Nate Log", "source": "reviewed-shortlist"},
         {"name": "Snoop Log", "source": "reviewed-shortlist"},
         {"name": "Linker Park", "source": "independent-library"},
-        {"name": "Just One More Compile", "source": "independent-library-full-review"}
+        {"name": "Just One More Compile", "source": "independent-library-full-review"},
+        {"name": "CI/CDeez", "source": "user-supplied-reviewed"}
       ],
       "sound": [
         {"name": "Linkin’ Parts", "source": "vetted-sound"}
@@ -95,7 +101,8 @@
         {"name": "Sir Hits-a-Lot", "source": "reviewed-shortlist"},
         {"name": "Straight Outta Hot Key", "source": "reviewed-shortlist"},
         {"name": "Missy Cache Miss", "source": "independent-library"},
-        {"name": "Invalidation Nation", "source": "independent-library"}
+        {"name": "Invalidation Nation", "source": "independent-library"},
+        {"name": "Flush Money", "source": "user-supplied-reviewed"}
       ],
       "sound": [
         {"name": "J. Cold", "source": "vetted-sound"},
@@ -144,7 +151,8 @@
     "coach": {
       "curated": [
         {"name": "J. Call", "source": "reviewed-shortlist"},
-        {"name": "Sales Call Saul", "source": "independent-library"}
+        {"name": "Sales Call Saul", "source": "independent-library"},
+        {"name": "Pip-Master Flex", "source": "user-supplied-reviewed"}
       ]
     },
     "compatibility": {
@@ -155,7 +163,8 @@
     "compliance": {
       "curated": [
         {"name": "The Real Slim Exceptions", "source": "reviewed-shortlist"},
-        {"name": "Control Alt Comply", "source": "independent-library"}
+        {"name": "Control Alt Comply", "source": "independent-library"},
+        {"name": "SOC-2 Pac", "source": "user-supplied-reviewed"}
       ]
     },
     "comply": {
@@ -347,7 +356,8 @@
         {"name": "Groundmaster Flash", "source": "reviewed-shortlist"},
         {"name": "LL Cool Context", "source": "reviewed-shortlist"},
         {"name": "A Tribe Called Citation", "source": "reviewed-shortlist"},
-        {"name": "Footnote Bouncer", "source": "independent-library"}
+        {"name": "Footnote Bouncer", "source": "independent-library"},
+        {"name": "Chunk-Master Flash", "source": "user-supplied-reviewed"}
       ]
     },
     "guard": {
@@ -446,7 +456,8 @@
     "metrics": {
       "curated": [
         {"name": "Sir Delta a Lot", "source": "reviewed-shortlist"},
-        {"name": "Median Stallion", "source": "independent-library"}
+        {"name": "Median Stallion", "source": "independent-library"},
+        {"name": "Churn-Baby-Churn Chief", "source": "user-supplied-reviewed"}
       ]
     },
     "modernize": {
@@ -500,7 +511,8 @@
     "parallelize": {
       "curated": [
         {"name": "Rick Race", "source": "reviewed-shortlist"},
-        {"name": "Simul Taylor", "source": "independent-library"}
+        {"name": "Simul Taylor", "source": "independent-library"},
+        {"name": "Async-A$AP", "source": "user-supplied-reviewed"}
       ],
       "sound": [
         {"name": "Shardi B", "source": "vetted-sound"}
@@ -631,7 +643,8 @@
       "curated": [
         {"name": "Errata Eazy", "source": "reviewed-shortlist"},
         {"name": "Grandmaster Wrong Default", "source": "reviewed-shortlist"},
-        {"name": "Errata Franklin", "source": "independent-library"}
+        {"name": "Errata Franklin", "source": "independent-library"},
+        {"name": "Blame-Git-Biggie", "source": "user-supplied-reviewed"}
       ]
     },
     "resilience": {

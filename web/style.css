@@ -163,3 +163,19 @@ button:disabled { color: var(--muted); box-shadow: none; cursor: default; }
 @media (max-width: 22rem) {
   .actions button { flex-basis: 100%; }
 }
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  max-inline-size: 69rem;
+  margin-inline: auto;
+  padding: 0 clamp(1rem, 4vw, 3.2rem) 1.75rem;
+  font-size: 0.9rem;
+}
+
+.site-footer p { margin: 0; }
+.site-footer p a + a { margin-inline-start: 0.45em; }
+.site-footer a { color: inherit; font-weight: 720; text-underline-offset: 0.15em; }
+.site-footer a:hover { text-decoration-thickness: 0.15em; }

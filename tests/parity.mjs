@@ -29,12 +29,27 @@ function cli(...args) {
   return result;
 }
 
+function nameKey(name) {
+  return name.trim().toLowerCase().replace(/\s+/gu, " ");
+}
+
 function nameSet(names) {
   assert.equal(names.length, 5);
   assert.ok(names.every(name => name.trim().length));
-  const keys = names.map(name => name.trim().toLowerCase().replace(/\s+/gu, " "));
+  const keys = names.map(nameKey);
   assert.equal(new Set(keys).size, 5);
   return keys.sort();
+}
+
+function assertCatalogRoles(cue, names, { curated, sound }) {
+  nameSet(names);
+  const count = Math.min(curated.length, 3);
+  assert.ok(names.slice(0, count).every(name => curated.includes(name)), `${cue}: curated slots`);
+  const catalogKeys = new Set([...curated, ...sound].map(nameKey));
+  const generated = names.slice(count, sound.length ? 4 : 5);
+  assert.ok(generated.length > 0, `${cue}: at least one generated slot`);
+  assert.ok(generated.every(name => !catalogKeys.has(nameKey(name))), `${cue}: generated slots`);
+  if (sound.length) assert.ok(sound.includes(names[4]), `${cue}: fifth slot`);
 }
 
 test("WebAssembly has no host imports", async () => {
@@ -91,19 +106,19 @@ test("a vetted sound name takes the fifth slot in both CLI and WebAssembly", () 
   nameSet(names);
   assert.equal(names[4], "Slice-T");
 
-  assert.deepEqual(generator.names(" Slice ", 0, 0), [
-    "Big Slice Energy", "Slice on Wax", "Ctrl Alt Slice", "Slice No Chill", "Slice-T",
-  ]);
+  const seeded = generator.names(" Slice ", 0, 0);
+  const pools = namePools("slice");
+  assertCatalogRoles("slice", seeded, pools);
+  assert.deepEqual(seeded.slice(0, Math.min(pools.curated.length, 3)), pools.curated.slice(0, 3));
+  assert.equal(seeded[4], "Slice-T");
 });
 
 test("rerolls rotate vetted sound names while keeping the usual curated mix", () => {
   const before = generator.names("network", 0, 0);
   const after = generator.names("network", 0, 1);
-  for (const names of [before, after]) {
-    nameSet(names);
-    assert.deepEqual(names.slice(0, 2).sort(), ["Ping Crosby", "Route Awakening"]);
-    assert.ok(names.slice(2, 4).every(name => name.includes("Network")));
-  }
+  const pools = namePools("network");
+  assert.deepEqual(before.slice(0, 2), ["Ping Crosby", "Route Awakening"]);
+  for (const names of [before, after]) assertCatalogRoles("network", names, pools);
   assert.deepEqual([before[4], after[4]], ["Grandmaster Flap", "Rick Loss"]);
 });
 
@@ -128,7 +143,7 @@ test("every retained name from the earlier shortlist appears on initial seeded r
     const initial = new Set();
     const rerolls = new Set();
     let previous = nameSet(generator.names(cue, 0, 0));
-    for (let step = 0; step < 16; step++) {
+    for (let step = 0; step < namePools(cue).curated.length; step++) {
       const fresh = generator.names(` ${cue.toUpperCase()} `, step, 0);
       const reroll = generator.names(cue, 0, step + 1);
       nameSet(fresh);
@@ -186,23 +201,42 @@ test("cues emptied by the editorial cut use the generated fallback", () => {
   }
 });
 
-test("editorial names are separate from the active runtime catalog", async () => {
+test("the editorial library is reference material with explicit curated promotions", async () => {
   const text = await readFile(new URL("../docs/editorial/techbro-name-library.tsv", import.meta.url), "utf8");
   const rows = text.trimEnd().split("\n").map(row => row.split("\t"));
   assert.equal(rows.length, 120);
   assert.equal(new Set(rows.map(([cue]) => cue)).size, 120);
   const activeNames = new Set(catalogWords.flatMap(cue => {
     const { curated, sound } = namePools(cue);
-    return [...curated, ...sound];
+    return [...curated, ...sound].map(nameKey);
   }));
+  const { cues } = JSON.parse(await readFile(new URL("../data/techbro-names.json", import.meta.url), "utf8"));
   const seen = new Set();
   for (const [cue, ...names] of rows) {
     assert.equal(names.length, 40, cue);
     for (const name of names) {
-      assert.ok(name && !seen.has(name) && !activeNames.has(name), `${cue}: ${name}`);
-      seen.add(name);
+      const key = nameKey(name);
+      assert.ok(name && !seen.has(key), `${cue}: ${name}`);
+      if (activeNames.has(key)) {
+        const promotion = cues[cue]?.curated?.find(entry => nameKey(entry.name) === key);
+        assert.equal(promotion?.source, "expanded-pool-review", `${cue}: ${name}`);
+      }
+      seen.add(key);
     }
   }
+  assert.ok(seen.has("pin diesel"));
+  assert.ok(!activeNames.has("pin diesel"), "an unselected editorial name stays out of the catalog");
+});
+
+test("expanded pools keep existing prefixes and roll independently reviewed additions", () => {
+  assert.deepEqual(generator.names("cache", 0, 6).slice(0, 3), [
+    "Cache Flow Positive", "Prefill Phil", "Cache Money",
+  ]);
+  assert.deepEqual(generator.names("slice", 0, 0), [
+    "Dice Cube", "Chunk Norris", "Section 80/20", "Big Slice Energy", "Slice-T",
+  ]);
+  assert.equal(generator.names("log", 0, 3)[0], "Greps of Wrath");
+  assert.equal(generator.names("logs", 0, 3)[0], "Greps of Wrath");
 });
 
 test("all catalog entries are reachable in their assigned roles", () => {
@@ -210,11 +244,12 @@ test("all catalog entries are reachable in their assigned roles", () => {
     const { curated, sound } = namePools(cue);
     const missingCurated = new Set(curated);
     const missingSound = new Set(sound);
-    const limit = 16 * Math.max(curated.length, sound.length);
-    for (let roll = 0; roll < limit && (missingCurated.size || missingSound.size); roll++) {
+    const limit = Math.max(curated.length, sound.length);
+    for (let roll = 0; roll < limit; roll++) {
       const names = generator.names(` ${cue.toUpperCase()} `, 0, roll);
-      nameSet(names);
-      for (const name of names.slice(0, 3)) missingCurated.delete(name);
+      assertCatalogRoles(cue, names, { curated, sound });
+      const count = Math.min(curated.length, 3);
+      for (const name of names.slice(0, count)) missingCurated.delete(name);
       missingSound.delete(names[4]);
     }
     assert.deepEqual([...missingCurated, ...missingSound], [], cue);
@@ -222,7 +257,8 @@ test("all catalog entries are reachable in their assigned roles", () => {
 });
 
 test("log and logs share curated names and generate with the caller's word", () => {
-  for (let roll = 0; roll < 16; roll++) {
+  assert.equal(generator.names("log", 0, 0)[0], "Snoop Logg");
+  for (let roll = 0; roll < namePools("log").curated.length; roll++) {
     const singular = generator.names("log", 0, roll);
     const plural = generator.names("logs", 0, roll);
     assert.deepEqual(singular.slice(0, 3), plural.slice(0, 3));
@@ -232,15 +268,11 @@ test("log and logs share curated names and generate with the caller's word", () 
 });
 
 test("ordinary native CLI emits reviewed names on exact normalized cues", () => {
-  for (const [input, expected] of [
-    [" ACCESS ", ["Tabatha Key"]],
-    [" EVALUATE ", ["Eval Knievel"]],
-  ]) {
-    const result = cli(input);
+  for (const cue of ["access", "evaluate"]) {
+    const result = cli(` ${cue.toUpperCase()} `);
     assert.equal(result.status, 0, result.stderr);
-    const names = result.stdout.trimEnd().split("\n");
-    nameSet(names);
-    assert.deepEqual(names.slice(0, expected.length).sort(), expected);
+    assert.ok(result.stdout.endsWith("\n"), cue);
+    assertCatalogRoles(cue, result.stdout.slice(0, -1).split("\n"), namePools(cue));
   }
   const result = cli("access2");
   assert.equal(result.status, 0, result.stderr);
@@ -253,7 +285,7 @@ test("known jobs mix curated and generated names on every tested roll", () => {
     const { curated } = namePools(word);
     assert.ok(curated.length, word);
     const seen = new Set();
-    for (let roll = 0; roll < 16; roll++) {
+    for (let roll = 0; roll < curated.length; roll++) {
       const names = generator.names(word, 33, roll);
       nameSet(names);
       const hits = names.filter(name => curated.includes(name));

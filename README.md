@@ -1,7 +1,7 @@
 # Bloody Brilliant Bot Names
 
 Enter one job word and get five TechBro Rap bot names, from Diff Daddy
-to Dr. Deploy. The CLI and browser generate names on your device.
+to Prod by Dre. The CLI and browser generate names on your device.
 
 ## Quickstart
 

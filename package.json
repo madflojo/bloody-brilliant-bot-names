@@ -2,6 +2,6 @@
   "name": "bloody-brilliant-bot-names",
   "private": true,
   "devDependencies": {
-    "playwright": "1.60.0"
+    "bloodwright": "0.1.3"
   }
 }

@@ -3,10 +3,9 @@ import { once } from "node:events";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
-import { after, before, test } from "node:test";
+import { chromium, test } from "@playwright/test";
 import { roboticsTraits } from "./robotics-fixtures.mjs";
 import { namePools } from "./catalog.mjs";
-import { chromium } from "playwright";
 
 const site = resolve(process.env.BOTNAMES_WEB_DIR || "build/site");
 const basePath = "/bloody-brilliant-bot-names/";
@@ -28,7 +27,7 @@ let browser;
 let server;
 let url;
 
-before(async () => {
+test.beforeAll(async () => {
   const assets = new Map();
   for (const [path, [file, type]] of Object.entries(files)) {
     assets.set(`${basePath}${path}`, { body: await readFile(resolve(site, file)), type });
@@ -44,7 +43,7 @@ before(async () => {
   browser = await chromium.launch({ channel: "chrome" });
 });
 
-after(async () => {
+test.afterAll(async () => {
   await browser?.close();
   server?.close();
 });

@@ -45,7 +45,7 @@ tests: build
 	node --test tests/parity.mjs tests/projection.mjs
 
 browser-tests: web
-	node --test tests/browser.mjs
+	./node_modules/.bin/bloodwright test --workers 1 --reuse-browser tests/browser.mjs
 
 verify-selector: build
 	node --test tests/verify-selector.mjs

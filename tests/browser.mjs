@@ -680,3 +680,72 @@ test("a revocation in another page is honored by new and resumed tabs", () => wi
   assert.equal(await secondPage.getByRole("button", { name: "Analytics", exact: true }).getAttribute("aria-pressed"), "false");
   assert.equal(secondGoogle.length, 2);
 }));
+
+for (const savedConsent of [true, false]) {
+  test(`analytics waits for a connection after ${savedConsent ? "an offline startup" : "an offline opt-in"}`, () => withPage(async page => {
+    const google = await interceptAnalytics(page);
+    if (savedConsent) {
+      await page.context().addCookies([{
+        name: "botnames_analytics_preference", value: "on",
+        domain: new URL(publicSite).hostname, path: basePath, secure: true,
+      }]);
+      await page.context().setOffline(true);
+    }
+    await page.goto(publicSite);
+    const preference = page.getByRole("button", { name: "Analytics", exact: true });
+    if (!savedConsent) {
+      await page.context().setOffline(true);
+      await page.waitForFunction(() => !navigator.onLine);
+      await preference.click();
+    }
+    assert.equal(await preference.getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator('script[src*="googletagmanager.com"]').count(), 0);
+    assert.deepEqual(google, []);
+
+    const pageView = page.waitForRequest("https://www.google-analytics.com/g/collect?**");
+    await page.context().setOffline(false);
+    await (await pageView).response();
+    assert.equal(google.length, 2);
+  }));
+}
+
+test("analytics defers a pending tag's first page view until connectivity returns", () => withPage(async page => {
+  await page.addInitScript(() => {
+    window.simulatedOnline = true;
+    Object.defineProperty(navigator, "onLine", { get: () => window.simulatedOnline });
+    document.addEventListener("load", event => {
+      if (event.target.src?.startsWith("https://www.googletagmanager.com/gtag/js?")) {
+        window.tagLoadCompleted = true;
+      }
+    }, true);
+  });
+  const release = Promise.withResolvers();
+  const google = await interceptAnalytics(page, async route => {
+    await release.promise;
+    await route.fulfill({ contentType: "text/javascript", body: tagScript });
+  });
+  try {
+    await page.goto(publicSite);
+    const tagRequest = page.waitForRequest("https://www.googletagmanager.com/gtag/js?**");
+    await page.getByRole("button", { name: "Analytics", exact: true }).click();
+    await tagRequest;
+    await page.evaluate(() => {
+      window.simulatedOnline = false;
+      dispatchEvent(new Event("offline"));
+    });
+    release.resolve();
+    await page.waitForFunction(() => window.tagLoadCompleted);
+    assert.deepEqual(await page.evaluate(() => window.dataLayer), []);
+    assert.equal(google.length, 1);
+
+    const pageView = page.waitForRequest("https://www.google-analytics.com/g/collect?**");
+    await page.evaluate(() => {
+      window.simulatedOnline = true;
+      dispatchEvent(new Event("online"));
+    });
+    await (await pageView).response();
+    assert.equal(google.length, 2, "the already loaded tag is reused");
+  } finally {
+    release.resolve();
+  }
+}));

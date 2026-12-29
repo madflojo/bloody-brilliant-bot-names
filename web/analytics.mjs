@@ -52,7 +52,7 @@ function initializePreference() {
 
   function sendPageView() {
     refreshChoice();
-    if (!enabled || !tagReady || viewed) return;
+    if (!enabled || !navigator.onLine || !tagReady || viewed) return;
     viewed = true;
     window[disableKey] = false;
     function gtag() { window.dataLayer.push(arguments); }
@@ -77,6 +77,8 @@ function initializePreference() {
   }
 
   function loadTag() {
+    refreshChoice();
+    if (!enabled || !navigator.onLine || viewed) return;
     if (tag) {
       sendPageView();
       return;
@@ -131,6 +133,7 @@ function initializePreference() {
     }
   });
 
+  window.addEventListener("online", loadTag);
   window.addEventListener("pageshow", refreshChoice);
   document.addEventListener("visibilitychange", refreshChoice);
   if (enabled) loadTag();

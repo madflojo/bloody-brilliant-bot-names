@@ -124,6 +124,19 @@ test("curated library entries are appended without displacing fifth-slot sound n
   assert.equal(diff[4], "Diff Leopard");
 });
 
+test("full-review winners reach curated slots on their exact cues", () => {
+  assert.deepEqual(generator.names(" ART ", 0, 0).slice(0, 3), [
+    "Art Garfixel", "Sprite Lee", "Sprite and Let Live",
+  ]);
+  const build = Array.from({ length: 16 }, (_, roll) => generator.names("build", 0, roll));
+  assert.ok(build.some(names => names.slice(0, 3).includes("Just One More Compile")));
+  assert.ok(build.every(names => names[4] === "Linkin’ Parts"));
+  const lockfile = Array.from({ length: 16 }, (_, roll) => generator.names("lockfile", 0, roll));
+  assert.ok(lockfile.some(names => names.slice(0, 3).includes("Tree Rex")));
+  assert.ok(lockfile.every(names => names[4] === "Grandmaster Hash"));
+  assert.ok(generator.names("art2", 0, 0).every(name => name.includes("Art2")));
+});
+
 test("all catalog entries are reachable in their assigned roles", () => {
   for (const cue of catalogWords) {
     const { curated, sound } = namePools(cue);

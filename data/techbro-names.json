@@ -3,7 +3,8 @@
     "built-in": "Original curated TechBro Rap catalog.",
     "vetted-sound": "Existing vetted fifth-slot sound-alike catalog.",
     "reviewed-shortlist": "Historical reviewed shortlist in docs/techbro-name-shortlist.json.",
-    "independent-library": "Independent stage-name library. Editorial review approved these 128 entries for their exact cues."
+    "independent-library": "Independent stage-name library. Editorial review approved these 128 entries for their exact cues.",
+    "independent-library-full-review": "Additional selections approved after full editorial review of the independent stage-name library."
   },
   "aliases": {"log": "logs"},
   "cues": {
@@ -36,7 +37,8 @@
     "art": {
       "curated": [
         {"name": "Art Garfixel", "source": "independent-library"},
-        {"name": "Sprite Lee", "source": "independent-library"}
+        {"name": "Sprite Lee", "source": "independent-library"},
+        {"name": "Sprite and Let Live", "source": "independent-library-full-review"}
       ]
     },
     "backlog": {
@@ -77,7 +79,8 @@
         {"name": "Makefile Mike", "source": "built-in"},
         {"name": "Nate Log", "source": "reviewed-shortlist"},
         {"name": "Snoop Log", "source": "reviewed-shortlist"},
-        {"name": "Linker Park", "source": "independent-library"}
+        {"name": "Linker Park", "source": "independent-library"},
+        {"name": "Just One More Compile", "source": "independent-library-full-review"}
       ],
       "sound": [
         {"name": "Linkin’ Parts", "source": "vetted-sound"}
@@ -107,7 +110,8 @@
     "chart": {
       "curated": [
         {"name": "Post Histogram", "source": "independent-library"},
-        {"name": "Axes of Evil", "source": "independent-library"}
+        {"name": "Axes of Evil", "source": "independent-library"},
+        {"name": "Big Bin Energy", "source": "independent-library-full-review"}
       ]
     },
     "cli": {
@@ -187,7 +191,8 @@
     "credit": {
       "curated": [
         {"name": "Sir Credit Roll a Lot", "source": "reviewed-shortlist"},
-        {"name": "Props Ross", "source": "independent-library"}
+        {"name": "Props Ross", "source": "independent-library"},
+        {"name": "Sir Name", "source": "independent-library-full-review"}
       ]
     },
     "critique": {
@@ -204,7 +209,8 @@
     },
     "dedupe": {
       "curated": [
-        {"name": "Copy Bye", "source": "independent-library"}
+        {"name": "Copy Bye", "source": "independent-library"},
+        {"name": "Copy With a Side of Clone", "source": "independent-library-full-review"}
       ],
       "sound": [
         {"name": "One-DMC", "source": "vetted-sound"}
@@ -228,7 +234,8 @@
         {"name": "Dr. Deploy", "source": "built-in"},
         {"name": "Ship Hop", "source": "built-in"},
         {"name": "Prod by Dre", "source": "built-in"},
-        {"name": "Push to Prod-Digy", "source": "independent-library"}
+        {"name": "Push to Prod-Digy", "source": "independent-library"},
+        {"name": "Canary Wants a Word", "source": "independent-library-full-review"}
       ]
     },
     "describe": {
@@ -311,14 +318,16 @@
     },
     "factcheck": {
       "curated": [
-        {"name": "True Chainz", "source": "independent-library"}
+        {"name": "True Chainz", "source": "independent-library"},
+        {"name": "Two False One Truth", "source": "independent-library-full-review"}
       ]
     },
     "flag": {
       "curated": [
         {"name": "Dash Money", "source": "reviewed-shortlist"},
         {"name": "Grandmaster Dash", "source": "reviewed-shortlist"},
-        {"name": "Dash Gordon", "source": "independent-library"}
+        {"name": "Dash Gordon", "source": "independent-library"},
+        {"name": "Count Dash", "source": "independent-library-full-review"}
       ]
     },
     "followup": {
@@ -344,7 +353,8 @@
     "guard": {
       "curated": [
         {"name": "Guardi B", "source": "reviewed-shortlist"},
-        {"name": "Bouncer as a Service", "source": "independent-library"}
+        {"name": "Bouncer as a Service", "source": "independent-library"},
+        {"name": "Gate Knox", "source": "independent-library-full-review"}
       ]
     },
     "hash": {
@@ -365,7 +375,8 @@
     "incident": {
       "curated": [
         {"name": "Pager Rage", "source": "independent-library"},
-        {"name": "Outage Against the Machine", "source": "independent-library"}
+        {"name": "Outage Against the Machine", "source": "independent-library"},
+        {"name": "Major Pager", "source": "independent-library-full-review"}
       ]
     },
     "inventory": {
@@ -376,7 +387,8 @@
     "license": {
       "curated": [
         {"name": "Clause Cassidy", "source": "independent-library"},
-        {"name": "Copy Righteous", "source": "independent-library"}
+        {"name": "Copy Righteous", "source": "independent-library"},
+        {"name": "Captain Clause", "source": "independent-library-full-review"}
       ]
     },
     "lint": {
@@ -404,7 +416,8 @@
     "lockfile": {
       "curated": [
         {"name": "Lockfile and Key", "source": "independent-library"},
-        {"name": "Pinned Floyd", "source": "independent-library"}
+        {"name": "Pinned Floyd", "source": "independent-library"},
+        {"name": "Tree Rex", "source": "independent-library-full-review"}
       ],
       "sound": [
         {"name": "Grandmaster Hash", "source": "vetted-sound"}
@@ -542,7 +555,8 @@
     },
     "profile": {
       "curated": [
-        {"name": "Flame Graph Fieri", "source": "independent-library"}
+        {"name": "Flame Graph Fieri", "source": "independent-library"},
+        {"name": "DJ Sample", "source": "independent-library-full-review"}
       ]
     },
     "prospect": {
@@ -563,7 +577,8 @@
       "curated": [
         {"name": "Lil Delete Key", "source": "reviewed-shortlist"},
         {"name": "Branch Barber", "source": "independent-library"},
-        {"name": "Dead Code LLC", "source": "independent-library"}
+        {"name": "Dead Code LLC", "source": "independent-library"},
+        {"name": "Tree & the No Callers", "source": "independent-library-full-review"}
       ]
     },
     "qualify": {
@@ -602,7 +617,8 @@
     },
     "release": {
       "curated": [
-        {"name": "Ship It Fitzgerald", "source": "independent-library"}
+        {"name": "Ship It Fitzgerald", "source": "independent-library"},
+        {"name": "Ship With Benefits", "source": "independent-library-full-review"}
       ]
     },
     "rename": {
@@ -663,7 +679,8 @@
     "scope": {
       "curated": [
         {"name": "Done-DMC", "source": "reviewed-shortlist"},
-        {"name": "Scope There It Ends", "source": "independent-library"}
+        {"name": "Scope There It Ends", "source": "independent-library"},
+        {"name": "Last Call for Scope Creep", "source": "independent-library-full-review"}
       ]
     },
     "screen": {
@@ -707,7 +724,8 @@
     },
     "spend": {
       "curated": [
-        {"name": "Cash Burn Notice", "source": "independent-library"}
+        {"name": "Cash Burn Notice", "source": "independent-library"},
+        {"name": "Burn Bill", "source": "independent-library-full-review"}
       ]
     },
     "stack": {
@@ -831,7 +849,8 @@
     },
     "visual": {
       "curated": [
-        {"name": "P. X. Shift", "source": "independent-library"}
+        {"name": "P. X. Shift", "source": "independent-library"},
+        {"name": "Sir Render", "source": "independent-library-full-review"}
       ]
     },
     "water": {
@@ -848,7 +867,8 @@
       "curated": [
         {"name": "Host Malone", "source": "reviewed-shortlist"},
         {"name": "Hostface Killah", "source": "reviewed-shortlist"},
-        {"name": "API Burrito", "source": "independent-library"}
+        {"name": "API Burrito", "source": "independent-library"},
+        {"name": "MC Wrapper", "source": "independent-library-full-review"}
       ]
     },
     "write": {

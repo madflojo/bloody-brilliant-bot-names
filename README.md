@@ -68,10 +68,10 @@ library is reference material for future selection.
 
 Before adding a name, check that its joke fits the exact job cue and sounds
 natural aloud. Favor varied wordplay and remove duplicates or weak filler.
-Reserve the sound-alike slot for vetted matches. Aim for eight strong names
-per cue. The blocking catalog test requires at least 120 canonical cues
-and four distinct names per cue across the curated and sound-alike pools.
-Aliases do not count toward the cue total. Humor stays an editorial decision.
+Reserve the sound-alike slot for vetted matches. The blocking catalog test
+requires ten distinct reviewed names per canonical cue across its curated
+and sound-alike pools. Aliases share their canonical cue's pool. Humor stays
+an editorial decision.
 
 ## Build from source
 

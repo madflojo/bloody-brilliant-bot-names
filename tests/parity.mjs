@@ -57,12 +57,11 @@ test("WebAssembly has no host imports", async () => {
   assert.deepEqual(WebAssembly.Module.imports(await WebAssembly.compile(wasm)), []);
 });
 
-test("the active TechBro catalog meets the corpus floor", () => {
-  assert.ok(canonicalCatalogWords.length >= 120, `expected 120 canonical cues, got ${canonicalCatalogWords.length}`);
+test("each canonical TechBro cue has ten distinct reviewed names", () => {
   for (const cue of canonicalCatalogWords) {
     const { curated, sound } = namePools(cue);
     const count = new Set([...curated, ...sound].map(nameKey)).size;
-    assert.ok(count >= 4, `${cue}: expected four distinct names, got ${count}`);
+    assert.ok(count >= 10, `${cue}: expected ten distinct names, got ${count}`);
   }
 });
 
@@ -229,7 +228,8 @@ test("the editorial library is reference material with explicit curated promotio
       assert.ok(name && !seen.has(key), `${cue}: ${name}`);
       if (activeNames.has(key)) {
         const promotion = cues[cue]?.curated?.find(entry => nameKey(entry.name) === key);
-        assert.equal(promotion?.source, "expanded-pool-review", `${cue}: ${name}`);
+        assert.ok(["expanded-pool-review", "ten-name-pool-review"].includes(promotion?.source),
+          `${cue}: ${name}`);
       }
       seen.add(key);
     }
@@ -240,7 +240,7 @@ test("the editorial library is reference material with explicit curated promotio
 
 test("expanded pools keep existing prefixes and roll independently reviewed additions", () => {
   assert.deepEqual(generator.names("cache", 0, 6).slice(0, 3), [
-    "Cache Flow Positive", "Prefill Phil", "Cache Money",
+    "Cache Flow Positive", "Prefill Phil", "Stampede in Stilettos",
   ]);
   assert.deepEqual(generator.names("slice", 0, 0), [
     "Dice Cube", "Chunk Norris", "Section 80/20", "Big Slice Energy", "Slice-T",

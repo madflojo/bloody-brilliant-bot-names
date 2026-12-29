@@ -25,7 +25,7 @@ flowchart LR
     FORM["Static HTML form"] --> JS["JavaScript adapter"]
     JS --> WASM["WebAssembly adapter"]
     WASM --> CORE
-    CORE --> DATA["TechBro Rap pools and patterns"]
+    CORE --> DATA["TechBro Rap, Robotics, and Food & Beverage themes"]
 ```
 
 ## Generator contract
@@ -90,6 +90,23 @@ bytes. The builds compile the projection into the binary and Wasm. The
 [Robotics](ROBOTICS.md) is opt-in in both adapters. It uses a second
 bounded Blood selector and the additive `bot_generate_robotics` export.
 The legacy CLI form and `bot_generate` export continue to select TechBro Rap.
+
+## Food & Beverage theme
+
+Food & Beverage is available in both adapters. Call `botnames --theme food`
+for a general roll or pass a job word to choose an exact supported cue.
+A blank input uses the general pool. A valid unmatched cue also uses the
+general pool, with feedback in the browser status region or native stderr.
+Food uses the same one-word normalizer and 64-byte input limit as TechBro Rap.
+The additive `bot_generate_food` export follows the existing Wasm buffer
+contract.
+
+The [Food catalog](../data/food-names.json) supplies at least 100 reviewed
+general names and ten per exact cue. `make update-food-names` projects
+the pools into Blood and the cue list into the bundled site. The browser
+can use the list without a network request once startup completes. Each
+ordinary reroll shifts by four slots through its pool. All five names are
+distinct, and each successive roll changes the set, including on counter wrap.
 
 ## Verification
 

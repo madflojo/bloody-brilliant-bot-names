@@ -67,3 +67,43 @@ test("the projection check detects a missing or stale compiled pool", async () =
     await rm(cwd, { recursive: true, force: true });
   }
 });
+
+test("Food projection enforces both pool depths and checks the browser cue list", async () => {
+  const projectFood = fileURLToPath(new URL("../scripts/project-food-names.mjs", import.meta.url));
+  const cwd = await mkdtemp(join(tmpdir(), "botnames-food-projection-"));
+  const run = mode => {
+    const result = spawnSync(process.execPath, [projectFood, mode], { cwd, encoding: "utf8" });
+    if (result.error) throw result.error;
+    return result;
+  };
+  const catalog = join(cwd, "data", "food-names.json");
+  const cueList = join(cwd, "web", "food-cues.json");
+  const general = Array.from({ length: 100 }, (_, index) => `General dish ${index}`);
+  const triage = Array.from({ length: 10 }, (_, index) => `Triage dish ${index}`);
+  const write = (names, pool) => writeFile(catalog, JSON.stringify({ general: names, cues: { triage: pool } }));
+  try {
+    await mkdir(join(cwd, "data"));
+    await mkdir(join(cwd, "web"));
+    await mkdir(join(cwd, "src", "themes"), { recursive: true });
+    for (const [names, pool, message] of [
+      [general.slice(1), triage, /general pool needs at least 100/],
+      [general, triage.slice(1), /triage needs at least 10/],
+      [general, [...triage.slice(0, 9), "ＴＲＩＡＧＥ-dish 0"], /Duplicate Food name for triage/],
+    ]) {
+      await write(names, pool);
+      const invalid = run("--write");
+      assert.equal(invalid.status, 1, invalid.stderr);
+      assert.match(invalid.stderr, message);
+    }
+    await write(general, triage);
+    assert.equal(run("--write").status, 0);
+    assert.equal(run("--check").status, 0);
+    assert.deepEqual(JSON.parse(await readFile(cueList, "utf8")), ["triage"]);
+    await writeFile(cueList, "[]\n");
+    const stale = run("--check");
+    assert.equal(stale.status, 1, stale.stderr);
+    assert.match(stale.stderr, /Food name projection is stale: web\/food-cues\.json/);
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});

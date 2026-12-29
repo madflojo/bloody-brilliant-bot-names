@@ -5,6 +5,8 @@ const trait = document.querySelector("#bot-trait");
 const jobs = document.querySelector("#job-controls");
 const traits = document.querySelector("#trait-controls");
 const input = document.querySelector("#job-word");
+const jobLabel = document.querySelector("#job-label");
+const example = document.querySelector("#example");
 const browse = document.querySelector("#browse-cues");
 const available = document.querySelector("#available-cues");
 const useCue = document.querySelector("#use-cue");
@@ -18,7 +20,8 @@ const heading = document.querySelector("#result-word");
 const list = document.querySelector("#result-names");
 let generator;
 let lastRoll;
-let cueIndex;
+let techbroCues;
+let foodCues;
 let pendingFallback;
 
 function clearPicker() {
@@ -28,7 +31,17 @@ function clearPicker() {
   choices.replaceChildren();
 }
 
+function indexFor(selectedTheme) {
+  return selectedTheme === "food" ? foodCues : techbroCues;
+}
+
+function showAvailableCues() {
+  const index = indexFor(theme.value);
+  available.replaceChildren(...Object.keys(index).map(cue => new Option(cue, cue)));
+}
+
 function suggestions(query) {
+  const cueIndex = indexFor(theme.value);
   const text = query.slice(0, generator.limit).trim().toLowerCase();
   const tokens = text.split(/\s+/u);
   const matches = Object.entries(cueIndex).filter(([cue, terms]) => {
@@ -36,15 +49,16 @@ function suggestions(query) {
     return tokens.every(token => searchable.includes(token));
   });
   matches.sort(([left], [right]) => Number(right.startsWith(text)) - Number(left.startsWith(text)));
-  return (matches.length ? matches.map(([cue]) => cue) :
-    ["diagnose", "cache", "deploy"].filter(cue => Object.hasOwn(cueIndex, cue))).slice(0, 5);
+  if (matches.length) return matches.slice(0, 5).map(([cue]) => cue);
+  if (theme.value === "food") return [];
+  return ["diagnose", "cache", "deploy"].filter(cue => Object.hasOwn(cueIndex, cue));
 }
 
 function chooseCue(cue) {
   input.value = cue;
   input.focus();
   browse.open = false;
-  showRoll("techbro", cue, undefined, 0);
+  showRoll(theme.value, cue, undefined, 0);
 }
 
 function renderPicker(query, fallback) {
@@ -83,7 +97,9 @@ function showRoll(selectedTheme, word, seed, roll) {
   try {
     const entropy = seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
     const robotics = selectedTheme === "robotics";
-    const names = robotics ? generator.robotics(word, entropy, roll) : generator.names(word, entropy, roll);
+    const food = selectedTheme === "food";
+    const draw = robotics ? generator.robotics : food ? generator.food : generator.names;
+    const names = draw(word, entropy, roll);
     const field = robotics ? trait : input;
     if (!names) {
       clearResults();
@@ -98,7 +114,11 @@ function showRoll(selectedTheme, word, seed, roll) {
     reroll.disabled = false;
     field.removeAttribute("aria-invalid");
     const selection = robotics && [...trait.options].find(option => option.value === word).textContent;
-    heading.textContent = robotics ? `Robotics names for ${selection}` : `Names for ${word.trim()}`;
+    const foodCue = food ? generator.normalizeJob(word) : null;
+    const matchedFoodCue = foodCue && Object.hasOwn(foodCues, foodCue);
+    heading.textContent = robotics ? `Robotics names for ${selection}` :
+      food ? (matchedFoodCue ? `Food & Beverage names for ${foodCue}` : "Food & Beverage names") :
+      `Names for ${word.trim()}`;
     list.replaceChildren(...names.map(name => {
       const entry = document.createElement("li");
       entry.textContent = name;
@@ -107,9 +127,11 @@ function showRoll(selectedTheme, word, seed, roll) {
     results.hidden = false;
     const announcement = document.createElement("span");
     announcement.className = "visually-hidden";
-    const context = robotics ? heading.textContent : `TechBro Rap. ${heading.textContent}`;
+    const context = robotics || food ? heading.textContent : `TechBro Rap. ${heading.textContent}`;
     announcement.textContent = ` ${context}. ${names.join(". ")}.`;
-    status.replaceChildren("Five names ready.", announcement);
+    const notice = foodCue && !matchedFoodCue ?
+      "No food names for that job. Using the general food pool. Five names ready." : "Five names ready.";
+    status.replaceChildren(notice, announcement);
   } catch {
     loadError();
   }
@@ -124,8 +146,13 @@ form.addEventListener("submit", event => {
   }
 
   const word = input.value;
+  if (theme.value === "food") {
+    showRoll("food", word, undefined, 0);
+    return;
+  }
+
   const cue = generator.normalizeJob(word);
-  if (cue && Object.hasOwn(cueIndex, cue)) {
+  if (cue && Object.hasOwn(techbroCues, cue)) {
     showRoll("techbro", word, undefined, 0);
   } else if (cue) {
     clearResults();
@@ -149,7 +176,7 @@ input.addEventListener("input", () => {
   const word = input.value;
   const cue = generator.normalizeJob(word);
   input.removeAttribute("aria-invalid");
-  if (word.trim() && !(cue && Object.hasOwn(cueIndex, cue))) {
+  if (word.trim() && !(cue && Object.hasOwn(indexFor(theme.value), cue))) {
     const matches = renderPicker(word);
     status.textContent = matches.length ? `Suggested job cues: ${matches.join(", ")}.` : "";
   } else {
@@ -177,24 +204,30 @@ theme.addEventListener("change", () => {
   clearPicker();
   clearResults();
   const robotics = theme.value === "robotics";
+  const food = theme.value === "food";
   jobs.hidden = robotics;
   browse.hidden = robotics;
   browse.open = false;
   traits.hidden = !robotics;
   input.removeAttribute("aria-invalid");
   trait.removeAttribute("aria-invalid");
-  status.textContent = robotics ? "Robotics ready." : "TechBro Rap ready.";
+  jobLabel.textContent = food ? "Job word (optional)" : "Job word";
+  example.textContent = food ? "Try triage or leave it blank for a mixed roll." :
+    "Try diff or cache, or search for a cue such as CI doctor.";
+  if (!robotics) showAvailableCues();
+  status.textContent = robotics ? "Robotics ready." : food ? "Food & Beverage ready." : "TechBro Rap ready.";
 });
 
 status.textContent = "Loading the name generator…";
 try {
   const { loadGenerator } = await import("./generator.mjs");
-  const [response, indexResponse] = await Promise.all([
-    fetch("./botnames.wasm"), fetch("./techbro-cues.json"),
+  const [response, techbroIndex, foodIndex] = await Promise.all([
+    fetch("./botnames.wasm"), fetch("./techbro-cues.json"), fetch("./food-cues.json"),
   ]);
-  if (!response.ok || !indexResponse.ok) throw new Error("Generator asset is unavailable");
-  cueIndex = await indexResponse.json();
-  available.replaceChildren(...Object.keys(cueIndex).map(cue => new Option(cue, cue)));
+  if (!response.ok || !techbroIndex.ok || !foodIndex.ok) throw new Error("Generator asset is unavailable");
+  techbroCues = await techbroIndex.json();
+  foodCues = Object.fromEntries((await foodIndex.json()).map(cue => [cue, []]));
+  showAvailableCues();
   generator = await loadGenerator(await response.arrayBuffer());
   controls.disabled = false;
   status.textContent = "Generator ready.";

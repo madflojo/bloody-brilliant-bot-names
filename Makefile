@@ -3,10 +3,10 @@ WASM_CC ?= $(BLOOD_CC)
 BUILD := build
 SITE := $(BUILD)/site
 MACOS_ARCHIVE := botnames-macos-arm64.tar.gz
-WEB := web/mascot.webp web/favicon.png web/index.html web/style.css web/app.mjs web/analytics.mjs web/generator.mjs web/techbro-cues.json web/social-card.png web/sitemap.xml web/llms.txt
+WEB := web/mascot.webp web/favicon.png web/index.html web/style.css web/app.mjs web/analytics.mjs web/generator.mjs web/techbro-cues.json web/food-cues.json web/social-card.png web/sitemap.xml web/llms.txt
 SOURCES := package.blood $(filter-out %_tests.blood,$(wildcard src/*.blood src/themes/*.blood))
 
-.PHONY: build cli web check tests browser-tests macos-archive update-techbro-names verify-selector
+.PHONY: build cli web check tests browser-tests macos-archive update-techbro-names update-food-names verify-selector
 
 build: cli web
 
@@ -35,8 +35,12 @@ $(SITE)/%: web/%
 update-techbro-names:
 	node scripts/project-techbro-names.mjs --write
 
+update-food-names:
+	node scripts/project-food-names.mjs --write
+
 check:
 	node scripts/project-techbro-names.mjs --check
+	node scripts/project-food-names.mjs --check
 	$(BLOOD) check
 	$(BLOOD) lint
 

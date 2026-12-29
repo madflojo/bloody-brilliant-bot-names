@@ -1,0 +1,32 @@
+namespace botnames
+
+priv struct FoodRoll {
+    names: str,
+    fell_back: bool
+}
+
+priv fn generate_food(input: [u8], seed: u32, roll: u32) -> FoodRoll {
+    let invalid = FoodRoll { names: "", fell_back: false }
+    if input.len() > INPUT_LIMIT { return invalid }
+    let cue = normalized_job(input)
+    if cue.is_empty() {
+        let decoded = std.text.from_utf8_slice(input) catch { std.Malformed { .. } => return invalid }
+        if !decoded.trim().is_empty() { return invalid }
+    }
+
+    let cue_names = food_cue_names(cue)
+    let fell_back = !cue.is_empty() && cue_names.is_empty()
+    let pool = if cue_names.is_empty() { food_general_names() } else { cue_names }
+    // A one-name overlap leaves four fresh picks on each ordinary reroll.
+    let step_offset = roll.to_u64() * (NAME_COUNT - 1)
+    // The final u32 roll can align with zero when the counter wraps.
+    let wrap_offset = if roll == 4294967295 && step_offset % pool.len() == 0 { 2 } else { 0 }
+    let start = seed.to_u64() + step_offset + wrap_offset
+    let names: Vec<str> = []
+    for offset in 0..NAME_COUNT {
+        names.push(pool[(start + offset) % pool.len()].clone())
+    }
+    let result = std.text.join(names, "\n")
+    assert result.len() <= OUTPUT_LIMIT
+    FoodRoll { names: result, fell_back: fell_back }
+}

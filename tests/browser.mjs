@@ -13,6 +13,7 @@ const files = {
   "": ["index.html", "text/html"],
   "app.mjs": ["app.mjs", "text/javascript"],
   "generator.mjs": ["generator.mjs", "text/javascript"],
+  "techbro-cues.json": ["techbro-cues.json", "application/json"],
   "style.css": ["style.css", "text/css"],
   "botnames.wasm": ["botnames.wasm", "application/wasm"],
 };
@@ -60,7 +61,7 @@ async function ready(page) {
   return button;
 }
 
-for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm"]) {
+for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.json"]) {
   test(`failed ${asset} gives reload guidance and recovers`, () => withPage(async page => {
     const path = `${url}${asset}`;
     await page.route(path, route => route.fulfill({ status: 404 }));
@@ -144,6 +145,7 @@ test("keyboard-only offline use announces validation and results through the sta
 
   await input.fill("hydrate");
   await button.press("Enter");
+  await page.getByRole("button", { name: "Roll anyway", exact: true }).press("Enter");
   const recovered = await entries.allTextContents();
   assert.equal(new Set(recovered).size, 5);
   assert.ok(recovered.every(name => name.includes("Hydrate")));
@@ -234,4 +236,107 @@ test("Robotics works offline, retains the submitted trait, and clears stale stat
   assert.equal(requests.length, requestCount);
   assert.equal(page.url(), originalURL);
   assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
+}));
+
+test("TechBro cue search and explicit fallback work offline with keyboard", () => withPage(async page => {
+  const requests = [];
+  page.on("request", request => requests.push(request.url()));
+  await page.goto(url);
+  const generate = await ready(page);
+  const initialRequests = requests.length;
+  const initialURL = page.url();
+  await page.context().setOffline(true);
+
+  const input = page.getByRole("textbox", { name: "Job word", exact: true });
+  const reroll = page.getByRole("button", { name: "Reroll names" });
+  const results = page.locator("#result-names li");
+  const status = page.getByRole("status");
+  const rollAnyway = page.getByRole("button", { name: "Roll anyway" });
+  await input.fill(" DIFF ");
+  await generate.press("Enter");
+  assert.equal(await results.count(), 5);
+
+  await input.fill(" ſlice ");
+  await generate.press("Enter");
+  assert.equal((await results.allTextContents())[4], "Slice-T");
+  await input.fill("log");
+  await generate.press("Enter");
+  assert.ok((await results.allTextContents()).includes("Snoop Logg"));
+
+  await input.fill("CI doctor");
+  assert.match(await status.ariaSnapshot(), /suggested job cues: diagnose/i);
+  const diagnose = page.getByRole("button", { name: "diagnose", exact: true });
+  await diagnose.waitFor();
+  assert.equal(await rollAnyway.count(), 0);
+  await input.press("Tab");
+  assert.ok(await diagnose.evaluate(element => element === document.activeElement));
+  await page.keyboard.press("Enter");
+  assert.equal(await results.count(), 5);
+  assert.equal(await page.getByRole("heading", { name: "Names for diagnose" }).count(), 1);
+  assert.ok(await input.evaluate(element => element === document.activeElement));
+  const first = await results.allTextContents();
+
+  await input.fill("orbit");
+  await reroll.press("Enter");
+  assert.equal(await page.getByRole("heading", { name: "Names for diagnose" }).count(), 1);
+  assert.notDeepEqual((await results.allTextContents()).sort(), first.sort());
+
+  await generate.press("Enter");
+  assert.equal(await results.count(), 0);
+  assert.ok(await reroll.isDisabled());
+  assert.match(await status.ariaSnapshot(), /no exact cue/i);
+  assert.ok(await input.evaluate(element => element === document.activeElement));
+  await input.fill("calendar");
+  assert.equal(await rollAnyway.count(), 0);
+  await page.getByRole("button", { name: "schedule", exact: true }).waitFor();
+  await input.fill("constructor");
+  await generate.press("Enter");
+  assert.equal(await results.count(), 0);
+  assert.match(await status.ariaSnapshot(), /no exact cue/i);
+  await input.fill("orbit");
+  await generate.press("Enter");
+  const suggestionCount = await page.locator("#cue-choices button").count();
+  for (let step = 0; step <= suggestionCount; step++) await page.keyboard.press("Tab");
+  assert.ok(await rollAnyway.evaluate(element => element === document.activeElement));
+  await page.keyboard.press("Enter");
+  assert.ok(await input.evaluate(element => element === document.activeElement));
+  assert.equal(await results.count(), 5);
+  assert.ok((await results.allTextContents()).every(name => name.includes("Orbit")));
+  await input.fill("calendar");
+  assert.ok(await page.getByRole("button", { name: "schedule", exact: true }).isVisible());
+  const theme = page.getByRole("combobox", { name: "Theme" });
+  await theme.selectOption("robotics");
+  await theme.selectOption("techbro");
+  assert.equal(await results.count(), 0);
+  assert.ok(await reroll.isDisabled());
+  assert.equal(await page.getByRole("group", { name: "Suggested job cues" }).count(), 0);
+  assert.equal(requests.length, initialRequests);
+  assert.equal(page.url(), initialURL);
+  assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
+}));
+
+test("Browse cues lists every active cue and invalid submissions keep the word correction", () => withPage(async page => {
+  await page.goto(url);
+  const generate = await ready(page);
+  await page.context().setOffline(true);
+  const browse = page.getByText("Browse cues", { exact: true });
+  await browse.press("Enter");
+  const catalog = page.getByRole("combobox", { name: "Available job cues" });
+  const expected = JSON.parse(await readFile(resolve(site, "techbro-cues.json"), "utf8"));
+  assert.deepEqual(await catalog.locator("option").evaluateAll(nodes => nodes.map(node => node.value)),
+    Object.keys(expected));
+  await catalog.selectOption("handoff");
+  await page.getByRole("button", { name: "Use cue", exact: true }).press("Enter");
+  assert.equal(await page.getByRole("heading", { name: "Names for handoff" }).count(), 1);
+
+  const input = page.getByRole("textbox", { name: "Job word", exact: true });
+  const status = page.getByRole("status");
+  for (const invalid of ["CI doctor", " ".repeat(61) + "task"]) {
+    await input.fill(invalid);
+    await generate.press("Enter");
+    assert.match(await status.ariaSnapshot(), /one job word.*64 UTF-8 bytes/);
+    assert.equal(await page.locator("#result-names li").count(), 0);
+    assert.equal(await page.getByRole("button", { name: "Roll anyway" }).count(), 0);
+    assert.ok(await page.getByRole("button", { name: "Reroll names" }).isDisabled());
+  }
 }));

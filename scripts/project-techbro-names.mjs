@@ -1,6 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
-const output = "catalog.blood";
 // Leave room for four LF separators in the 1,024-byte, five-name result.
 const maxNameBytes = 204;
 const [mode] = process.argv.slice(2);
@@ -13,7 +12,7 @@ function literal(value) {
   return JSON.stringify(value).replaceAll("$", () => "$$");
 }
 
-const { sources, aliases, cues } = JSON.parse(readFileSync("data/techbro-names.json", "utf8"));
+const { sources, aliases, cues, keywords = {} } = JSON.parse(readFileSync("data/techbro-names.json", "utf8"));
 const cueKey = /^[a-z][a-z0-9]*$/;
 const namesSeen = new Set();
 const branches = { curated: [], sound: [] };
@@ -64,9 +63,25 @@ namespace botnames
 
 ${functions.join("\n")}`;
 
-if (mode === "--write") {
-  writeFileSync(output, code);
-} else if (!existsSync(output) || readFileSync(output, "utf8") !== code) {
-  console.error("TechBro name projection is stale. Run make update-techbro-names.");
-  process.exitCode = 1;
+for (const [cue, terms] of Object.entries(keywords)) {
+  if (!Object.hasOwn(cues, cue) || !Array.isArray(terms) || terms.length === 0 ||
+      terms.some(term => typeof term !== "string" || !term || term.trim() !== term ||
+        /[\p{Cc}\p{Cs}\p{Zl}\p{Zp}]/u.test(term) || Buffer.byteLength(term) > 64)) {
+    throw new Error(`Invalid search keywords for ${cue}.`);
+  }
+}
+const index = Object.fromEntries([...Object.keys(cues), ...Object.keys(aliases)].sort().map(cue =>
+  [cue, keywords[cue] ?? []],
+));
+
+for (const [output, contents] of [
+  ["catalog.blood", code],
+  ["web/techbro-cues.json", JSON.stringify(index, null, 2) + "\n"],
+]) {
+  if (mode === "--write") {
+    writeFileSync(output, contents);
+  } else if (!existsSync(output) || readFileSync(output, "utf8") !== contents) {
+    console.error(`TechBro name projection is stale: ${output}. Run make update-techbro-names.`);
+    process.exitCode = 1;
+  }
 }

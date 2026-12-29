@@ -6,7 +6,7 @@ export async function loadGenerator(source) {
   const {
     memory, blood_alloc: allocate, __wasm_call_ctors: initialize,
     bot_input_limit: inputLimit, bot_output_limit: outputLimit, bot_generate: generate,
-    bot_generate_robotics: generateRobotics,
+    bot_generate_robotics: generateRobotics, bot_normalize_job: normalizeJob,
   } = instance.exports;
 
   initialize?.();
@@ -16,21 +16,28 @@ export async function loadGenerator(source) {
   const output = allocate(outputCapacity, 16) >>> 0;
   if (!input || !output) throw new Error("Generator buffers could not be allocated");
 
-  function namesWith(generateNames, word, seed, roll) {
+  function readWith(operation, word, ...args) {
     const bytes = encoder.encode(word);
     if (bytes.length > limit) return null;
     new Uint8Array(memory.buffer, input, bytes.length).set(bytes);
 
-    const length = generateNames(input, bytes.length, output, outputCapacity, seed, roll);
+    const length = operation(input, bytes.length, output, outputCapacity, ...args);
     if (length === -1) return null;
     if (length <= 0 || length > outputCapacity) throw new Error("Invalid generator output length");
-    const names = decoder.decode(new Uint8Array(memory.buffer, output, length)).split("\n");
+    return decoder.decode(new Uint8Array(memory.buffer, output, length));
+  }
+
+  function namesWith(generateNames, word, seed, roll) {
+    const text = readWith(generateNames, word, seed, roll);
+    if (text === null) return null;
+    const names = text.split("\n");
     if (names.length !== 5 || names.some(name => !name)) throw new Error("Invalid generator output");
     return names;
   }
 
   return {
     limit,
+    normalizeJob: word => readWith(normalizeJob, word),
     names: (word, seed, roll = 0) => namesWith(generate, word, seed, roll),
     robotics: (trait, seed, roll = 0) => namesWith(generateRobotics, trait, seed, roll),
   };

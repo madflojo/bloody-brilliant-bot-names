@@ -19,6 +19,7 @@ test("the projection check detects a missing or stale compiled pool", async () =
   const fixture = names => JSON.stringify({
     sources: { reviewed: "Test data" },
     aliases: { log: "cache" },
+    keywords: { cache: ["cache doctor"] },
     cues: { cache: {
       curated: names.map(name => ({ name, source: "reviewed" })),
       sound: [{ name: "Master Cache", source: "reviewed" }],
@@ -26,6 +27,7 @@ test("the projection check detects a missing or stale compiled pool", async () =
   });
   try {
     await mkdir(join(cwd, "data"));
+    await mkdir(join(cwd, "web"));
     await writeFile(data, fixture(["Ca$he Out"]));
     const missing = run("--check");
     assert.equal(missing.status, 1, missing.stderr);
@@ -36,6 +38,13 @@ test("the projection check detects a missing or stale compiled pool", async () =
     const projection = await readFile(join(cwd, "catalog.blood"), "utf8");
     assert.match(projection, /"cache" \| "log" => \["Ca\$\$he Out"\]/);
     assert.match(projection, /"cache" \| "log" => \["Master Cache"\]/);
+    const index = join(cwd, "web", "techbro-cues.json");
+    assert.deepEqual(JSON.parse(await readFile(index, "utf8")), { cache: ["cache doctor"], log: [] });
+    await writeFile(index, "{}");
+    const staleIndex = run("--check");
+    assert.equal(staleIndex.status, 1, staleIndex.stderr);
+    assert.match(staleIndex.stderr, /techbro-cues\.json/i);
+    assert.equal(run("--write").status, 0);
     const current = run("--check");
     assert.equal(current.status, 0, current.stderr);
     await writeFile(data, fixture(["Ca$he Out", "Cache Flow Flo"]));

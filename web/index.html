@@ -18,7 +18,11 @@
       <div id="job-controls">
         <label for="job-word">Job word</label>
         <input id="job-word" type="text" aria-describedby="example status" autocomplete="off" spellcheck="false">
-        <p id="example">Try diff, cache, or queue for five TechBro Rap names.</p>
+        <p id="example">Try diff or cache, or search for a cue such as CI doctor.</p>
+        <div id="cue-picker" role="group" aria-label="Suggested job cues" hidden>
+          <div id="cue-choices"></div>
+          <button id="roll-anyway" type="button" hidden>Roll anyway</button>
+        </div>
       </div>
       <div id="trait-controls" hidden>
         <label for="bot-trait">Bot trait</label>
@@ -36,6 +40,12 @@
         <button type="submit">Generate names</button>
         <button id="reroll" type="button" disabled>Reroll names</button>
       </div>
+      <details id="browse-cues">
+        <summary>Browse cues</summary>
+        <label for="available-cues">Available job cues</label>
+        <select id="available-cues"></select>
+        <button id="use-cue" type="button">Use cue</button>
+      </details>
     </fieldset>
   </form>
   <p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>

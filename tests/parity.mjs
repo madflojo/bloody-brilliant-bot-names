@@ -41,6 +41,40 @@ test("WebAssembly has no host imports", async () => {
   assert.deepEqual(WebAssembly.Module.imports(await WebAssembly.compile(wasm)), []);
 });
 
+test("the browser index contains active cues plus aliases and only approved search keywords", async () => {
+  const index = JSON.parse(await readFile("build/site/techbro-cues.json", "utf8"));
+  assert.deepEqual(Object.keys(index).sort(), [...catalogWords].sort());
+  assert.deepEqual(Object.fromEntries(Object.entries(index).filter(([, terms]) => terms.length)), {
+    diagnose: ["CI doctor"],
+    schedule: ["bookings", "calendar"],
+  });
+});
+
+test("new job cues can roll the approved curated picks", () => {
+  for (const [cue, picks] of Object.entries({
+    migrate: ["Migrate Expectations", "Schema Chameleon", "Cutoverdrive", "Formerly Known as v1"],
+    repro: ["Repro Man", "Déjà Bug", "Repeat Offender", "Replay-Z"],
+    flake: ["Flake Gyllenhaal", "Fickleback", "Fifty-Fifty Cent", "Greenish Day"],
+    handoff: ["Next of Git", "Shift Happens"],
+  })) {
+    const seen = new Set();
+    for (let roll = 0; roll < 16; roll++) {
+      for (const name of generator.names(cue, 0, roll).slice(0, 3)) seen.add(name);
+    }
+    for (const name of picks) assert.ok(seen.has(name), `${cue}: ${name}`);
+  }
+});
+
+test("browser cue lookup uses the exact Blood word normalization", () => {
+  assert.equal(generator.normalizeJob("  TASK "), "task");
+  assert.equal(generator.normalizeJob(" Étage "), "étage");
+  assert.equal(generator.normalizeJob(" ſlice "), "slice");
+  assert.equal(generator.normalizeJob(" ".repeat(60) + "task"), "task");
+  for (const value of [" ", "CI doctor", "1", " ".repeat(61) + "task"]) {
+    assert.equal(generator.normalizeJob(value), null, value);
+  }
+});
+
 test("seeded known and unknown words use the shared ordered selector", () => {
   assert.deepEqual(generator.names(" Diff ", 0, 0), diffNames);
   assert.deepEqual(generator.names("orbit", 0, 0), [

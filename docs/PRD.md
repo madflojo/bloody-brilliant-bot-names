@@ -30,6 +30,7 @@ static browser page, and the curated catalog on-device.
 | FR-003 | Make each set TechBro Rap stage names. Names should be easy to say and use alliteration or wordplay where natural. Start with strong choices such as Diff Daddy, Prod by Dre, Queue-Tip, Cache Money, and Task Malone. | Read sample sets aloud and inspect familiar and unfamiliar cues for role fit and phrasing. |
 | FR-004 | Rerunning the CLI draws another set. The browser has labeled job-word input, generate and reroll actions, and identifies the word in the results. Reroll keeps the last validated word and changes the set when an alternative exists. Failed input clears stale results and can be corrected without reload. | Verify keyboard submission, reroll after editing the field, distinct result announcements, invalid-input recovery, and offline operation at the Pages project path. |
 | FR-005 | Make each [active catalog](../data/techbro-names.json) entry reachable for its exact normalized cue. | Check active entries with seeded WebAssembly rolls and exercise retained names through offline browser rerolls. Smoke-test reviewed names through the native CLI. |
+| FR-006 | Search or browse active job cues in the browser, including approved keyword matches. A supported exact cue can roll directly. An unmatched valid word requires **Roll anyway**. | Exercise suggestions, exact input, fallback, and reroll offline by keyboard. |
 
 ## Non-functional requirements
 

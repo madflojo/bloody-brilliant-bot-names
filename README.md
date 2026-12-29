@@ -6,8 +6,12 @@ to Prod by Dre. The CLI and browser generate names on your device.
 ## Quickstart
 
 Open the [browser app](https://madflojo.github.io/bloody-brilliant-bot-names/),
-enter a job word such as `diff`, and select **Generate names**.
-**Reroll names** uses the last valid job word. Generation and rerolls work
+enter a job word such as `diff`, and select **Generate names**. Search
+for cues by typing a word or phrase. For example, `CI doctor` suggests
+`diagnose`. Choose a suggestion, open **Browse cues** to see the full list,
+or submit an unfamiliar valid word
+and select **Roll anyway**.
+**Reroll names** uses the last successful selection. Generation and rerolls work
 offline after the page loads. Enter letters and optional digits 0–9, up to
 64 UTF-8 bytes. Surrounding whitespace and case do not affect matching.
 

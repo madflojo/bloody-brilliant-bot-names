@@ -2,14 +2,21 @@ BLOOD ?= blood
 WASM_CC ?= $(BLOOD_CC)
 BUILD := build
 SITE := $(BUILD)/site
+MACOS_ARCHIVE := botnames-macos-arm64.tar.gz
 WEB := web/index.html web/style.css web/app.mjs web/generator.mjs
 SOURCES := $(filter-out %_tests.blood,$(wildcard *.blood))
 
-.PHONY: build cli web check tests browser-tests
+.PHONY: build cli web check tests browser-tests macos-archive
 
 build: cli web
 
 cli: $(BUILD)/botnames
+
+macos-archive: cli
+	test "$$(uname -s)-$$(uname -m)" = Darwin-arm64
+	test "$$(lipo -archs $(BUILD)/botnames)" = arm64
+	COPYFILE_DISABLE=1 tar -czf $(BUILD)/$(MACOS_ARCHIVE) -C $(BUILD) botnames
+	cd $(BUILD) && shasum -a 256 $(MACOS_ARCHIVE) > $(MACOS_ARCHIVE).sha256
 
 web: $(SITE)/botnames.wasm $(patsubst web/%,$(SITE)/%,$(WEB))
 

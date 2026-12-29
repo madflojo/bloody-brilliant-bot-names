@@ -1,0 +1,32 @@
+#!/bin/sh
+set -eu
+
+archive=${1:?Pass the macOS archive path}
+archive_name=$(basename "$archive")
+if [ ! -f "$archive" ] || [ ! -f "$archive.sha256" ]; then
+    printf 'Missing macOS archive or checksum: %s\n' "$archive" >&2
+    exit 1
+fi
+
+archive_dir=$(cd "$(dirname "$archive")" && pwd)
+(cd "$archive_dir" && shasum -a 256 -c "$archive_name.sha256")
+test "$(tar -tzf "$archive")" = botnames
+
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+tar -xzf "$archive" -C "$scratch"
+test "$(lipo -archs "$scratch/botnames")" = arm64
+
+"$scratch/botnames" "Checks for backups" > "$scratch/actual"
+cat > "$scratch/expected" <<'NAMES'
+Restorey McFly
+Steady Phoenix
+Restore Stork
+NAMES
+diff -u "$scratch/expected" "$scratch/actual"
+
+status=0
+"$scratch/botnames" "sleepy" > "$scratch/invalid-out" 2> "$scratch/invalid-err" || status=$?
+test "$status" = 2
+test ! -s "$scratch/invalid-out"
+test -s "$scratch/invalid-err"

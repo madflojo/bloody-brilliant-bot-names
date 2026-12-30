@@ -780,7 +780,7 @@ test("Food rolls cue-free and supported names offline and rerolls the last selec
   const names = () => rows.allTextContents();
 
   await generate.click();
-  await heading.filter({ hasText: /^Food & Beverage names$/ }).waitFor();
+  await heading.filter({ hasText: /^Food & Beverage names · Mixed$/ }).waitFor();
   assert.equal(new Set(await names()).size, 5);
 
   await page.getByText("Browse cues").click();
@@ -800,7 +800,7 @@ test("Food rolls cue-free and supported names offline and rerolls the last selec
   assert.equal((await names()).filter(name => !prior.includes(name)).length, 4);
 
   await generate.click();
-  await heading.filter({ hasText: /^Food & Beverage names$/ }).waitFor();
+  await heading.filter({ hasText: /^Food & Beverage names · Mixed$/ }).waitFor();
   assert.match(await status.ariaSnapshot(), /No food names for that job.*general/i);
   assert.equal(new Set(await names()).size, 5);
 
@@ -809,6 +809,93 @@ test("Food rolls cue-free and supported names offline and rerolls the last selec
   assert.equal(await input.getAttribute("aria-invalid"), "true");
   assert.equal(await rows.count(), 0);
   assert.match(await status.ariaSnapshot(), /Enter one job word/);
+  assert.equal(requests.length, requestCount);
+}));
+
+test("Food style works offline and keyboard rerolls use the committed draft", () => withPage(async page => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.addInitScript(() => { crypto.getRandomValues = array => array.fill(0); });
+  const requests = [];
+  page.on("request", request => requests.push(request.url()));
+  await page.goto(url);
+  const generate = await ready(page);
+  const requestCount = requests.length;
+  await page.context().setOffline(true);
+  await page.getByRole("combobox", { name: "Theme" }).selectOption("food");
+  const style = page.getByRole("combobox", { name: "General name style" });
+  const word = page.getByRole("textbox", { name: "Job word (optional)" });
+  const reroll = page.getByRole("button", { name: "Reroll names" });
+  const heading = page.locator("#result-word");
+  const status = page.getByRole("status");
+  const rows = page.getByRole("listitem");
+  const catalog = async () => JSON.parse(await readFile(new URL("../data/food-names.json", import.meta.url), "utf8"));
+  const verifyPool = async pool => {
+    const names = await rows.allTextContents();
+    assert.equal(new Set(names).size, 5);
+    assert.ok(names.every(name => pool.includes(name)), names.join(", "));
+    return names;
+  };
+
+  await style.waitFor();
+  assert.deepEqual(await style.getByRole("option").allTextContents(), ["Mixed", "Simple", "Puns"]);
+  assert.equal(await style.inputValue(), "mixed");
+  await style.selectOption("puns");
+  await generate.press("Enter");
+  await heading.filter({ hasText: /· Puns$/ }).waitFor();
+  const { styles, general, cues } = await catalog();
+  const first = await verifyPool(styles.puns);
+  assert.match(await status.ariaSnapshot(), /Puns/);
+  await style.selectOption("simple");
+  await reroll.press("Enter");
+  assert.match(await heading.textContent(), /· Puns$/);
+  assert.match(await status.ariaSnapshot(), /Puns/);
+  assert.notDeepEqual(new Set(await verifyPool(styles.puns)), new Set(first));
+
+  await word.fill(" ".repeat(64));
+  await generate.press("Enter");
+  assert.match(await heading.textContent(), /· Simple$/);
+  const simple = await verifyPool(styles.simple);
+  await word.fill("triage");
+  assert.equal(await style.isDisabled(), true);
+  await reroll.press("Enter");
+  assert.match(await heading.textContent(), /· Simple$/);
+  assert.notDeepEqual(new Set(await verifyPool(styles.simple)), new Set(simple));
+  await word.fill(" ".repeat(65));
+  await generate.press("Enter");
+  assert.equal(await word.getAttribute("aria-invalid"), "true");
+  assert.equal(await rows.count(), 0);
+  assert.equal(await reroll.isDisabled(), true);
+  for (const invalid of ["\u00a0", "bad cue"]) {
+    await word.fill(invalid);
+    await generate.press("Enter");
+    assert.equal(await word.getAttribute("aria-invalid"), "true");
+    assert.equal(await rows.count(), 0);
+  }
+
+  await word.fill("orbit");
+  assert.equal(await style.isDisabled(), true);
+  assert.ok((await word.getAttribute("aria-describedby")).split(" ").includes("example"));
+  assert.match(await page.locator("#example").textContent(), /blank.*choose a style/i);
+  await generate.press("Enter");
+  assert.match(await heading.textContent(), /· Mixed$/);
+  assert.match(await status.ariaSnapshot(), /general food pool.*Mixed/i);
+  await verifyPool(general);
+  await word.fill("tri");
+  await page.getByRole("button", { name: "triage", exact: true }).press("Enter");
+  assert.match(await heading.textContent(), /for triage$/);
+  await verifyPool(cues.triage);
+  await word.fill("");
+  assert.equal(await style.isDisabled(), false);
+  assert.equal(await style.inputValue(), "simple");
+  await generate.press("Enter");
+  await verifyPool(styles.simple);
+  await page.getByText("Browse cues").press("Enter");
+  await page.getByRole("combobox", { name: "Available job cues" }).selectOption("test");
+  await page.getByRole("button", { name: "Use cue" }).press("Enter");
+  assert.match(await heading.textContent(), /for test$/);
+  assert.equal(await style.isDisabled(), true);
+  await verifyPool(cues.test);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.equal(requests.length, requestCount);
 }));
 

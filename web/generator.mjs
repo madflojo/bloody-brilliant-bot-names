@@ -7,6 +7,7 @@ export async function loadGenerator(source) {
     memory, blood_alloc: allocate, __wasm_call_ctors: initialize,
     bot_input_limit: inputLimit, bot_output_limit: outputLimit, bot_generate: generate,
     bot_generate_robotics: generateRobotics, bot_generate_food: generateFood,
+    bot_generate_food_style: generateFoodStyle,
     bot_generate_cryptids: generateCryptids, bot_normalize_job: normalizeJob,
   } = instance.exports;
 
@@ -22,18 +23,31 @@ export async function loadGenerator(source) {
     if (bytes.length > limit) return null;
     new Uint8Array(memory.buffer, input, bytes.length).set(bytes);
 
-    const length = operation(input, bytes.length, output, outputCapacity, ...args);
+    return readOutput(operation(input, bytes.length, output, outputCapacity, ...args));
+  }
+
+  function readOutput(length) {
     if (length === -1) return null;
     if (length <= 0 || length > outputCapacity) throw new Error("Invalid generator output length");
     return decoder.decode(new Uint8Array(memory.buffer, output, length));
   }
 
-  function namesWith(generateNames, word, seed, roll) {
-    const text = readWith(generateNames, word, seed, roll);
+  function splitNames(text) {
     if (text === null) return null;
     const names = text.split("\n");
     if (names.length !== 5 || names.some(name => !name)) throw new Error("Invalid generator output");
     return names;
+  }
+
+  function namesWith(generateNames, word, seed, roll) {
+    return splitNames(readWith(generateNames, word, seed, roll));
+  }
+
+  function food(word, seed, roll = 0, style = 0) {
+    if (!style || word.trim()) return namesWith(generateFood, word, seed, roll);
+    // The legacy export validates byte limits and Blood whitespace for a nonempty blank draft.
+    if (word && readWith(generateFood, word, seed, roll) === null) return null;
+    return splitNames(readOutput(generateFoodStyle(style, output, outputCapacity, seed, roll)));
   }
 
   return {
@@ -41,7 +55,7 @@ export async function loadGenerator(source) {
     normalizeJob: word => readWith(normalizeJob, word),
     names: (word, seed, roll = 0) => namesWith(generate, word, seed, roll),
     robotics: (trait, seed, roll = 0) => namesWith(generateRobotics, trait, seed, roll),
-    food: (word, seed, roll = 0) => namesWith(generateFood, word, seed, roll),
+    food,
     cryptids: (seed, roll = 0, cue = "") => namesWith(generateCryptids, cue, seed, roll),
   };
 }

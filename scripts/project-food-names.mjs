@@ -6,7 +6,7 @@ if (process.argv.length !== 3 || !["--check", "--write"].includes(mode)) {
   process.exit(2);
 }
 
-const { general, cues } = JSON.parse(readFileSync("data/food-names.json", "utf8"));
+const { general, cues, styles } = JSON.parse(readFileSync("data/food-names.json", "utf8"));
 
 function validatePool(names, minimum, label) {
   if (!Array.isArray(names) || names.length < minimum) {
@@ -30,6 +30,14 @@ function bloodLiteral(value) {
 }
 
 validatePool(general, 100, "general pool");
+validatePool(styles?.simple, 25, "Simple pool");
+validatePool(styles?.puns, 25, "Puns pool");
+for (const name of styles.simple) {
+  if (!/^\p{L}+$/u.test(name)) throw new Error(`Food Simple pool name must be one word: ${name}`);
+}
+for (const name of styles.puns) {
+  if (!general.includes(name)) throw new Error(`Food Puns pool name must also be in Mixed: ${name}`);
+}
 const cueNames = Object.keys(cues).sort();
 const branches = cueNames.map(cue => {
   if (!/^[a-z][a-z0-9]*$/.test(cue) || cue.length > 64) throw new Error(`Invalid Food cue: ${cue}`);
@@ -37,12 +45,25 @@ const branches = cueNames.map(cue => {
   validatePool(pool, 10, cue);
   return `        ${bloodLiteral(cue)} => [${pool.map(bloodLiteral).join(", ")}]`;
 });
+const renderPool = names => names.map(name => `        ${bloodLiteral(name)}`).join(",\n");
 const code = `// Generated from data/food-names.json by scripts/project-food-names.mjs.
 namespace botnames
 
 priv fn food_general_names() -> Vec<str> {
     [
-${general.map(name => `        ${bloodLiteral(name)}`).join(",\n")}
+${renderPool(general)}
+    ]
+}
+
+priv fn food_simple_names() -> Vec<str> {
+    [
+${renderPool(styles.simple)}
+    ]
+}
+
+priv fn food_pun_names() -> Vec<str> {
+    [
+${renderPool(styles.puns)}
     ]
 }
 

@@ -15,8 +15,9 @@ and select **Roll anyway**.
 offline after the page loads. Enter letters and optional digits 0–9, up to
 64 UTF-8 bytes. Surrounding whitespace and case do not affect matching.
 
-The hosted page has an optional **Analytics** switch in the footer. It starts
-off. Turning it on lets Google Analytics use cookies to count page views.
+On the hosted page, open **Privacy settings** in the footer to find the
+**Analytics** switch. It starts off. Turning it on lets Google Analytics use
+cookies to count page views.
 Job words and generated names stay in the browser. Turning it off clears the
 project’s analytics cookies. Other tabs pick up the change when they resume
 or reload.
@@ -155,3 +156,6 @@ The project source is available under the [MIT License](LICENSE). The native
 CLI archives and the Pages and offline web bundles include `LICENSE` and the
 upstream Blood and Unicode notices under `licenses/blood/`. See the
 [notice sources and update instructions](licenses/README.md).
+
+The [GitHub Invertocat](https://github.com/logos) is a GitHub trademark and links
+to the project repository.

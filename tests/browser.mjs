@@ -82,6 +82,7 @@ for (const width of [1280, 320]) {
     assert(await panel.isVisible());
     assert.match(await panel.innerText(), /\.\/botnames diff/);
     assert.equal(await page.locator("#results").isVisible(), false);
+    const panelTopBeforeRoll = await panel.evaluate(element => element.offsetTop);
 
     const mac = panel.getByRole("link", { name: "macOS CLI" });
     const linux = panel.getByRole("link", { name: "Linux CLI and local web bundle" });
@@ -92,32 +93,73 @@ for (const width of [1280, 320]) {
     await generate.focus();
     await page.keyboard.press("Tab");
     assert(await page.locator("#browse-cues summary").evaluate(element => element === document.activeElement));
-    await page.keyboard.press("Tab");
-    assert(await mac.evaluate(element => element === document.activeElement && element.matches(":focus-visible")));
-    await page.keyboard.press("Tab");
-    assert(await linux.evaluate(element => element === document.activeElement));
+    for (const label of ["CLI", "SDK", "Download builds"]) {
+      await page.keyboard.press("Tab");
+      const link = panel.getByRole("link", { name: label, exact: true });
+      assert(await link.evaluate(element => element === document.activeElement && element.matches(":focus-visible")), label);
+    }
 
     await page.context().setOffline(true);
     await page.getByRole("textbox", { name: "Job word", exact: true }).fill("diff");
     await generate.click();
     assert.equal(await page.locator("#result-names li").count(), 5);
     assert(await panel.isVisible());
-    assert(await panel.evaluate(element => {
+    assert(await panel.evaluate((element, { width, panelTopBeforeRoll }) => {
       const results = document.querySelector("#results");
       const controls = document.querySelector("#controls");
+      const resultBox = results.getBoundingClientRect();
+      const panelBox = element.getBoundingClientRect();
+      const placement = width === 320 ? resultBox.bottom < panelBox.top :
+        resultBox.right < panelBox.left && element.offsetTop === panelTopBeforeRoll;
       return Boolean(controls.compareDocumentPosition(results) & Node.DOCUMENT_POSITION_FOLLOWING)
         && Boolean(results.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING)
-        && results.getBoundingClientRect().bottom < element.getBoundingClientRect().top
+        && placement
         && document.documentElement.scrollWidth === window.innerWidth;
-    }), "controls precede results, which appear above the quickstart without horizontal overflow");
+    }, { width, panelTopBeforeRoll }), "results precede the quickstart in reading order, with stable desktop placement and no overflow");
   }));
 }
 
 test("the local quickstart works with JavaScript disabled", () => withPage(async page => {
   await page.goto(url);
   assert(await page.getByRole("button", { name: "Generate names" }).isDisabled());
-  assert(await quickstart(page).isVisible());
-  assert.equal(await quickstart(page).getByRole("link").count(), 2);
+  const panel = quickstart(page);
+  assert(await panel.isVisible());
+  for (const section of ["Command line", "Blood SDK"]) {
+    assert(await panel.getByRole("heading", { name: section, exact: true }).isVisible(), section);
+  }
+  const instructions = await panel.innerText();
+  for (const command of [
+    "./botnames diff",
+    "./botnames --theme food --style puns",
+    "./botnames --theme robotics sleepy",
+    "./botnames --theme cryptids triage",
+    "./botnames --help",
+  ]) {
+    assert(instructions.includes(command), command);
+  }
+  assert.match(instructions, /A public Blood SDK is in development\./);
+  assert.match(instructions, /Apple Silicon/);
+  assert.match(instructions, /Linux x86-64/);
+  for (const linkName of ["macOS CLI", "Linux CLI and local web bundle", "Download builds"]) {
+    assert(await panel.getByRole("link", { name: linkName, exact: true }).isVisible(), linkName);
+  }
+  const architecture = panel.getByRole("link", { name: "Architecture guide", exact: true });
+  assert(await architecture.isVisible());
+  assert.match(await architecture.getAttribute("href"), /\/docs\/ARCHITECTURE\.md$/);
+
+  const installation = panel.locator("summary").filter({ hasText: /^Extract and verify the CLI$/ });
+  assert(await installation.isVisible());
+  await installation.press("Enter");
+  const commands = await installation.locator("..").innerText();
+  assert.match(commands, /shasum -a 256 -c botnames-macos-arm64\.tar\.gz\.sha256\s*&&\s*tar -xzf botnames-macos-arm64\.tar\.gz/);
+  assert.match(commands, /tar -xzf botnames-linux-x86_64\.tar\.gz/);
+
+  const shortcuts = panel.getByRole("navigation", { name: "Documentation sections" });
+  for (const [label, fragment] of [["CLI", "#cli-title"], ["SDK", "#sdk-title"]]) {
+    await shortcuts.getByRole("link", { name: label, exact: true }).press("Enter");
+    await page.waitForURL(`${url}${fragment}`);
+    assert(await panel.locator(`${fragment}:target`).isVisible());
+  }
 }, { javaScriptEnabled: false }));
 
 for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.json", "food-cues.json", "cryptid-cues.json"]) {
@@ -442,18 +484,24 @@ const repository = "https://github.com/madflojo/bloody-brilliant-bot-names";
 const authorWebsite = "https://bencane.com";
 const authorProfiles = ["https://github.com/madflojo", "https://www.linkedin.com/in/bencane/"];
 
-test("the page explains the generator and credits its creator without JavaScript", async () => {
+test("the page explains the generator without JavaScript", () => withPage(async page => {
+  await page.goto(url);
+  assert.match(await page.title(), /Bot Name Generator/);
+  assert.match(await page.locator(".brand").innerText(), /Roll five bot names\. Works offline after loading\./);
+}, { javaScriptEnabled: false }));
+
+test("footer icon links retain accessible names and keyboard focus without JavaScript", async () => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const page = await context.newPage();
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto(url);
-    assert.match(await page.title(), /Bot Name Generator/);
-    assert.match(await page.locator(".brand").innerText(), /TechBro Rap.*Robotics/s);
     const footer = page.getByRole("contentinfo");
     const project = footer.getByRole("link", { name: "Project on GitHub", exact: true });
     const author = footer.getByRole("link", { name: "Benjamin Cane", exact: true });
     assert.ok(await project.isVisible());
+    assert.equal(await project.locator("svg").count(), 1, "the project link uses an icon");
+    assert.equal((await project.innerText()).trim(), "", "the project icon uses a non-visual accessible name");
     assert.ok(await author.isVisible());
     assert.equal(await project.getAttribute("href"), repository);
     assert.equal(await author.getAttribute("href"), authorProfiles[0]);
@@ -461,14 +509,21 @@ test("the page explains the generator and credits its creator without JavaScript
     assert.ok(await blood.isVisible());
     assert.equal(await blood.getAttribute("href"), "https://blood-lang.org/");
     assert.equal(await footer.getByRole("link").count(), 3);
-    assert.match(await footer.innerText(), /Made by Benjamin Cane · Made in 🩸$/);
+    assert.match(await footer.innerText(), /Made by Benjamin Cane · Made in\s+🩸$/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
-    await project.evaluate(element => element.focus());
-    assert.ok(await project.evaluate(element => element === document.activeElement));
+    for (const icon of [project, blood]) {
+      assert.equal(await icon.evaluate(element => getComputedStyle(element).textDecorationLine), "none");
+    }
+    await project.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    assert.ok(await project.evaluate(element => element === document.activeElement && element.matches(":focus-visible")));
+    assert.notEqual(await project.evaluate(element => getComputedStyle(element).outlineStyle), "none");
     await page.keyboard.press("Tab");
     assert.ok(await author.evaluate(element => element === document.activeElement));
     await page.keyboard.press("Tab");
-    assert.ok(await blood.evaluate(element => element === document.activeElement));
+    assert.ok(await blood.evaluate(element => element === document.activeElement && element.matches(":focus-visible")));
+    assert.notEqual(await blood.evaluate(element => getComputedStyle(element).outlineStyle), "none");
   } finally {
     await context.close();
   }
@@ -585,13 +640,48 @@ async function interceptAnalytics(page, provideTag = route => route.fulfill({
   return google;
 }
 
+function privacySettings(page) {
+  return page.locator("#analytics-preference > summary").filter({ hasText: /^Privacy settings$/ });
+}
+
+async function openPrivacySettings(page) {
+  await privacySettings(page).click();
+  return page.getByRole("button", { name: "Analytics", exact: true });
+}
+
 test("analytics stays unavailable locally and on adjacent project paths", () => withPage(async page => {
   const google = await interceptAnalytics(page);
+  const toggle = page.getByRole("button", { name: "Analytics", exact: true });
   await page.goto(url);
-  assert.equal(await page.getByRole("button", { name: "Analytics" }).isVisible(), false);
+  assert.equal(await privacySettings(page).isVisible(), false);
+  assert.equal(await toggle.isVisible(), false);
   await page.goto(`${publicSite}index.html`);
   assert(await (await ready(page)).isEnabled());
-  assert.equal(await page.getByRole("button", { name: "Analytics" }).isVisible(), false);
+  assert.equal(await privacySettings(page).isVisible(), false);
+  assert.equal(await toggle.isVisible(), false);
+  assert.deepEqual(google, []);
+}));
+
+test("hosted Privacy settings starts closed and opens by keyboard without changing consent", () => withPage(async page => {
+  const google = await interceptAnalytics(page);
+  await page.goto(publicSite);
+  await ready(page);
+  const summary = privacySettings(page);
+  const toggle = page.getByRole("button", { name: "Analytics", exact: true });
+  assert(await summary.isVisible(), "Privacy settings should be available on the hosted path");
+  assert.equal(await toggle.isVisible(), false);
+  await summary.press("Enter");
+  assert(await toggle.isVisible());
+  assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+  assert.equal(await toggle.getAttribute("aria-describedby"), "analytics-disclosure");
+  const policy = page.locator("#analytics-disclosure").getByRole("link", { name: /Google/ });
+  assert(await policy.isVisible());
+  await page.keyboard.press("Tab");
+  assert(await policy.evaluate(element => element === document.activeElement));
+  await page.keyboard.press("Tab");
+  assert(await toggle.evaluate(element => element === document.activeElement));
+  await summary.press("Enter");
+  assert.equal(await toggle.isVisible(), false);
   assert.deepEqual(google, []);
 }));
 
@@ -600,7 +690,7 @@ test("analytics waits for consent, sends one scrubbed page view and clears its c
   await page.goto(`${publicOrigin}/private-referrer?referrer-marker=private`);
   await page.getByRole("link", { name: "Open generator" }).click();
   await ready(page);
-  const preference = page.getByRole("button", { name: "Analytics", exact: true });
+  const preference = await openPrivacySettings(page);
   assert.equal(await preference.getAttribute("aria-pressed", { timeout: 500 }), "false");
   assert.match(await page.evaluate(() => document.referrer), /referrer-marker/);
 
@@ -637,6 +727,7 @@ test("analytics waits for consent, sends one scrubbed page view and clears its c
   await page.context().setOffline(false);
   await page.reload();
   await ready(page);
+  await openPrivacySettings(page);
   assert.equal(await preference.getAttribute("aria-pressed"), "false");
   assert.equal(google.length, 2);
 }));
@@ -660,7 +751,7 @@ test("withdrawing while the analytics script is loading prevents collection", ()
   });
   try {
     await page.goto(publicSite);
-    const preference = page.getByRole("button", { name: "Analytics", exact: true });
+    const preference = await openPrivacySettings(page);
     assert.equal(await preference.getAttribute("aria-pressed", { timeout: 500 }), "false");
     await preference.click();
     await started.promise;
@@ -672,6 +763,7 @@ test("withdrawing while the analytics script is loading prevents collection", ()
     assert.equal(google.length, 1, "the loaded tag made no measurement request before reload");
     await page.reload();
     assert(await (await ready(page)).isEnabled());
+    await openPrivacySettings(page);
     assert.equal(await preference.getAttribute("aria-pressed"), "false");
     assert.equal(google.length, 1, "only the interrupted tag request");
   } finally {
@@ -689,7 +781,7 @@ test("blocked preference storage keeps analytics off without breaking the genera
   const google = await interceptAnalytics(page);
   await page.goto(publicSite);
   assert(await (await ready(page)).isEnabled());
-  const preference = page.getByRole("button", { name: "Analytics", exact: true });
+  const preference = await openPrivacySettings(page);
   assert.equal(await preference.getAttribute("aria-pressed", { timeout: 500 }), "false");
   assert(await preference.isDisabled());
   assert.deepEqual(google, []);
@@ -703,7 +795,7 @@ test("re-enabling during a previously withdrawn load can send the first page vie
   });
   try {
     await page.goto(publicSite);
-    const preference = page.getByRole("button", { name: "Analytics", exact: true });
+    const preference = await openPrivacySettings(page);
     const tagRequest = page.waitForRequest("https://www.googletagmanager.com/gtag/js?**");
     await preference.click();
     await tagRequest;
@@ -724,7 +816,7 @@ test("re-enabling during a previously withdrawn load can send the first page vie
 test("a revocation in another page is honored by new and resumed tabs", () => withPage(async page => {
   const google = await interceptAnalytics(page);
   await page.goto(publicSite);
-  const preference = page.getByRole("button", { name: "Analytics", exact: true });
+  const preference = await openPrivacySettings(page);
   const firstView = page.waitForRequest("https://www.google-analytics.com/g/collect?**");
   await preference.click();
   await firstView;
@@ -734,13 +826,14 @@ test("a revocation in another page is honored by new and resumed tabs", () => wi
   const secondView = secondPage.waitForRequest("https://www.google-analytics.com/g/collect?**");
   await secondPage.goto(publicSite);
   await secondView;
-  await secondPage.getByRole("button", { name: "Analytics", exact: true }).click();
+  await (await openPrivacySettings(secondPage)).click();
 
   await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
   assert.equal(await preference.getAttribute("aria-pressed"), "false");
   assert.equal(google.length, 2);
   await secondPage.reload();
-  assert.equal(await secondPage.getByRole("button", { name: "Analytics", exact: true }).getAttribute("aria-pressed"), "false");
+  const reloadedPreference = await openPrivacySettings(secondPage);
+  assert.equal(await reloadedPreference.getAttribute("aria-pressed"), "false");
   assert.equal(secondGoogle.length, 2);
 }));
 
@@ -755,7 +848,7 @@ for (const savedConsent of [true, false]) {
       await page.context().setOffline(true);
     }
     await page.goto(publicSite);
-    const preference = page.getByRole("button", { name: "Analytics", exact: true });
+    const preference = await openPrivacySettings(page);
     if (!savedConsent) {
       await page.context().setOffline(true);
       await page.waitForFunction(() => !navigator.onLine);
@@ -798,7 +891,7 @@ for (const interrupted of [false, true]) {
     try {
       await page.goto(publicSite);
       const tagRequest = page.waitForRequest("https://www.googletagmanager.com/gtag/js?**");
-      await page.getByRole("button", { name: "Analytics", exact: true }).click();
+      await (await openPrivacySettings(page)).click();
       await tagRequest;
       await page.evaluate(() => {
         window.simulatedOnline = false;

@@ -57,100 +57,151 @@
   <header class="brand">
     <div class="brand-copy">
       <h1><span>Bloody Brilliant</span> <span>Bot Names</span></h1>
-      <p>Roll five bot names at a time. Try TechBro Rap, Robotics, Food &amp; Beverage, or Polite Monsters &amp; Cryptids. Works offline after loading.</p>
+      <p>Roll five bot names. Works offline after loading.</p>
     </div>
     <img class="brand-mark" src="mascot.webp" width="512" height="512" alt="">
   </header>
   <div class="console">
-    <div class="control-panel">
-      <form id="naming">
-        <fieldset id="controls" disabled>
-          <label for="theme">Theme</label>
-          <select id="theme">
-            <option value="techbro">TechBro Rap</option>
-            <option value="robotics">Robotics</option>
-            <option value="food">Food &amp; Beverage</option>
-            <option value="cryptids">Polite Monsters &amp; Cryptids</option>
-          </select>
-          <div id="job-controls">
-            <label for="job-word" id="job-label">Job word</label>
-            <input id="job-word" type="text" aria-describedby="example status" autocomplete="off" spellcheck="false">
-            <p id="example">Try diff or cache, or search for a cue such as CI doctor.</p>
-            <div id="food-style-controls" hidden>
-              <label for="food-style">General name style</label>
-              <select id="food-style" aria-describedby="food-style-hint">
-                <option value="mixed">Mixed</option>
-                <option value="simple">Simple</option>
-                <option value="puns">Puns</option>
-              </select>
-              <p id="food-style-hint">Mixed for variety, Simple for one-word food names, Puns for food wordplay.</p>
-            </div>
-            <div id="cue-picker" role="group" aria-label="Suggested job cues" hidden>
-              <div id="cue-choices"></div>
-              <button id="roll-anyway" type="button" hidden>Roll anyway</button>
-            </div>
-          </div>
-          <div id="trait-controls" hidden>
-            <label for="bot-trait">Bot trait</label>
-            <select id="bot-trait" aria-describedby="robotics-example status">
-              <option value="surprise">Surprise me</option>
-              <option value="sleepy">Sleepy</option>
-              <option value="nimble">Nimble</option>
-              <option value="curious">Curious</option>
-              <option value="steady">Steady</option>
-              <option value="zippy">Zippy</option>
-              <option value="bouncy">Bouncy</option>
-              <option value="dramatic">Dramatic</option>
-              <option value="fussy">Fussy</option>
-              <option value="goofy">Goofy</option>
-              <option value="grumpy">Grumpy</option>
-              <option value="sneaky">Sneaky</option>
-              <option value="wobbly">Wobbly</option>
+    <div class="generator-column">
+      <div class="control-panel">
+        <form id="naming">
+          <fieldset id="controls" disabled>
+            <label for="theme">Theme</label>
+            <select id="theme">
+              <option value="techbro">TechBro Rap</option>
+              <option value="robotics">Robotics</option>
+              <option value="food">Food &amp; Beverage</option>
+              <option value="cryptids">Polite Monsters &amp; Cryptids</option>
             </select>
-            <p id="robotics-example">Try Sleepy or Surprise me. Traits describe the bot. Surnames reference robotics figures and imply no affiliation or endorsement.</p>
-          </div>
-          <div class="actions">
-            <button type="submit">Generate names</button>
-            <button id="reroll" type="button" disabled>Reroll names</button>
-          </div>
-          <details id="browse-cues">
-            <summary>Browse cues</summary>
-            <label for="available-cues">Available job cues</label>
-            <select id="available-cues"></select>
-            <button id="use-cue" type="button">Use cue</button>
-          </details>
-        </fieldset>
-      </form>
-      <p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>
-      <noscript>Enable JavaScript to run the offline generator.</noscript>
-    </div>
-    <div class="result-column">
+            <div id="job-controls">
+              <label for="job-word" id="job-label">Job word</label>
+              <input id="job-word" type="text" aria-describedby="example status" autocomplete="off" spellcheck="false">
+              <p id="example">Try diff or cache, or search for a cue such as CI doctor.</p>
+              <div id="food-style-controls" hidden>
+                <label for="food-style">General name style</label>
+                <select id="food-style" aria-describedby="food-style-hint">
+                  <option value="mixed">Mixed</option>
+                  <option value="simple">Simple</option>
+                  <option value="puns">Puns</option>
+                </select>
+                <p id="food-style-hint">Mixed for variety, Simple for one-word food names, Puns for food wordplay.</p>
+              </div>
+              <div id="cue-picker" role="group" aria-label="Suggested job cues" hidden>
+                <div id="cue-choices"></div>
+                <button id="roll-anyway" type="button" hidden>Roll anyway</button>
+              </div>
+            </div>
+            <div id="trait-controls" hidden>
+              <label for="bot-trait">Bot trait</label>
+              <select id="bot-trait" aria-describedby="robotics-example status">
+                <option value="surprise">Surprise me</option>
+                <option value="sleepy">Sleepy</option>
+                <option value="nimble">Nimble</option>
+                <option value="curious">Curious</option>
+                <option value="steady">Steady</option>
+                <option value="zippy">Zippy</option>
+                <option value="bouncy">Bouncy</option>
+                <option value="dramatic">Dramatic</option>
+                <option value="fussy">Fussy</option>
+                <option value="goofy">Goofy</option>
+                <option value="grumpy">Grumpy</option>
+                <option value="sneaky">Sneaky</option>
+                <option value="wobbly">Wobbly</option>
+              </select>
+              <p id="robotics-example">Try Sleepy or Surprise me. Traits describe the bot. Surnames reference robotics figures and imply no affiliation or endorsement.</p>
+            </div>
+            <div class="actions">
+              <button type="submit">Generate names</button>
+              <button id="reroll" type="button" disabled>Reroll names</button>
+            </div>
+            <details id="browse-cues">
+              <summary>Browse cues</summary>
+              <label for="available-cues">Available job cues</label>
+              <select id="available-cues"></select>
+              <button id="use-cue" type="button">Use cue</button>
+            </details>
+          </fieldset>
+        </form>
+        <p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>
+        <noscript>Enable JavaScript to run the offline generator.</noscript>
+      </div>
       <section id="results" hidden aria-labelledby="result-word">
         <h2 id="result-word"></h2>
         <ul id="result-names" role="list"></ul>
       </section>
-      <section class="quickstart" aria-labelledby="quickstart-title">
-        <h2 id="quickstart-title">Run locally</h2>
-        <p>After extracting the CLI archive, run <code>./botnames diff</code>.</p>
-        <div class="quickstart-links">
-          <a href="https://github.com/madflojo/bloody-brilliant-bot-names#macos-cli">macOS CLI</a>
-          <a href="https://github.com/madflojo/bloody-brilliant-bot-names#linux-cli-and-local-web-bundle">Linux CLI and local web bundle</a>
-        </div>
-      </section>
     </div>
+    <section class="quickstart" aria-labelledby="quickstart-title">
+      <div class="docs-header">
+        <h2 id="quickstart-title">Run locally</h2>
+        <nav aria-label="Documentation sections">
+          <a href="#cli-title">CLI</a>
+          <a href="#sdk-title">SDK</a>
+        </nav>
+      </div>
+      <section class="doc-section" aria-labelledby="cli-title">
+        <h3 id="cli-title">Command line</h3>
+        <p><a href="https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain">Download builds</a> from the Artifacts section of a successful <code>main</code> run. Sign in to GitHub to download, then unzip the artifact.</p>
+        <div class="quickstart-links">
+          <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#macos-cli">macOS CLI</a><span>Apple Silicon, macOS 15+</span></div>
+          <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#linux-cli-and-local-web-bundle">Linux CLI and local web bundle</a><span>CLI for Linux x86-64</span></div>
+        </div>
+        <details class="install-instructions">
+          <summary>Extract and verify the CLI</summary>
+          <p>On macOS, check the SHA-256 file from the same download before extracting.</p>
+          <pre><code>shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &amp;&amp;
+  tar -xzf botnames-macos-arm64.tar.gz</code></pre>
+          <p>On Linux, extract the Linux archive.</p>
+          <pre><code>tar -xzf botnames-linux-x86_64.tar.gz</code></pre>
+        </details>
+        <p>From the extracted directory, run one of these commands. Each roll prints five names, one per line.</p>
+        <dl class="cli-examples">
+          <div><dt>TechBro Rap</dt><dd><code>./botnames diff</code></dd></div>
+          <div><dt>Food puns</dt><dd><code>./botnames --theme food --style puns</code></dd></div>
+          <div><dt>Robotics</dt><dd><code>./botnames --theme robotics sleepy</code></dd></div>
+          <div><dt>Cryptids</dt><dd><code>./botnames --theme cryptids triage</code></dd></div>
+        </dl>
+        <p>Run <code>./botnames --help</code> for the full command list.</p>
+      </section>
+      <details class="doc-section web-instructions">
+        <summary>Serve the web bundle locally</summary>
+        <p>Extract <code>botnames-web.tar.gz</code>. From the extracted site directory, run:</p>
+        <pre><code>python3 -m http.server --bind 127.0.0.1 8000</code></pre>
+        <p>Open <a href="http://127.0.0.1:8000/">localhost on port 8000</a>.</p>
+      </details>
+      <section class="doc-section" aria-labelledby="sdk-title">
+        <h3 id="sdk-title">Blood SDK</h3>
+        <p>A public Blood SDK is in development. For shell automation today, read the five names from CLI standard output.</p>
+        <a href="https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/ARCHITECTURE.md">Architecture guide</a>
+      </section>
+    </section>
   </div>
 </main>
 <footer class="site-footer">
-  <a href="https://github.com/madflojo/bloody-brilliant-bot-names">Project on GitHub</a>
+  <a class="icon-link github-link" href="https://github.com/madflojo/bloody-brilliant-bot-names" aria-label="Project on GitHub" title="Project on GitHub"><span aria-hidden="true">
+    <!-- Invertocat from the GitHub Brand Toolkit -->
+    <svg width="98" height="96" viewBox="0 0 98 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g clip-path="url(#clip0_730_27126)">
+    <path d="M41.4395 69.3848C28.8066 67.8535 19.9062 58.7617 19.9062 46.9902C19.9062 42.2051 21.6289 37.0371 24.5 33.5918C23.2559 30.4336 23.4473 23.7344 24.8828 20.959C28.7109 20.4805 33.8789 22.4902 36.9414 25.2656C40.5781 24.1172 44.4062 23.543 49.0957 23.543C53.7852 23.543 57.6133 24.1172 61.0586 25.1699C64.0254 22.4902 69.2891 20.4805 73.1172 20.959C74.457 23.543 74.6484 30.2422 73.4043 33.4961C76.4668 37.1328 78.0937 42.0137 78.0937 46.9902C78.0937 58.7617 69.1934 67.6621 56.3691 69.2891C59.623 71.3945 61.8242 75.9883 61.8242 81.252L61.8242 91.2051C61.8242 94.0762 64.2168 95.7031 67.0879 94.5547C84.4102 87.9512 98 70.6289 98 49.1914C98 22.1074 75.9883 6.69539e-07 48.9043 4.309e-07C21.8203 1.92261e-07 -1.9479e-07 22.1074 -4.3343e-07 49.1914C-6.20631e-07 70.4375 13.4941 88.0469 31.6777 94.6504C34.2617 95.6074 36.75 93.8848 36.75 91.3008L36.75 83.6445C35.4102 84.2188 33.6875 84.6016 32.1562 84.6016C25.8398 84.6016 22.1074 81.1563 19.4277 74.7441C18.375 72.1602 17.2266 70.6289 15.0254 70.3418C13.877 70.2461 13.4941 69.7676 13.4941 69.1934C13.4941 68.0449 15.4082 67.1836 17.3223 67.1836C20.0977 67.1836 22.4902 68.9063 24.9785 72.4473C26.8926 75.2227 28.9023 76.4668 31.2949 76.4668C33.6875 76.4668 35.2187 75.6055 37.4199 73.4043C39.0469 71.7773 40.291 70.3418 41.4395 69.3848Z" fill="black"/>
+    </g>
+    <defs>
+    <clipPath id="clip0_730_27126">
+    <rect width="98" height="96" fill="white"/>
+    </clipPath>
+    </defs>
+    </svg>
+  </span></a>
   <p><small>Made by <a href="https://github.com/madflojo">Benjamin Cane</a>
-    <span aria-hidden="true">·</span> Made in <a href="https://blood-lang.org/" aria-label="Blood"><span aria-hidden="true">🩸</span></a>
+    <span aria-hidden="true">·</span> Made in <a class="icon-link blood-link" href="https://blood-lang.org/" aria-label="Blood" title="Blood"><span aria-hidden="true">🩸</span></a>
   </small></p>
-  <div class="analytics-preference" id="analytics-preference" hidden>
-    <button id="analytics-toggle" type="button" aria-pressed="false" aria-describedby="analytics-disclosure">Analytics</button>
-    <p id="analytics-disclosure">Optional. Google Analytics uses cookies to count page views.
-      <a href="https://policies.google.com/privacy">Google privacy policy</a>
-    </p>
-    <p id="analytics-status" aria-live="polite"></p>
-  </div>
+  <details class="analytics-preference" id="analytics-preference" hidden>
+    <summary>Privacy settings</summary>
+    <div class="privacy-panel">
+      <p id="analytics-disclosure">Google Analytics counts page views after you opt in. It uses cookies. Job cues and generated names stay on your device.
+        <a href="https://policies.google.com/technologies/partner-sites">How Google uses this information</a>.
+      </p>
+      <button id="analytics-toggle" type="button" aria-pressed="false" aria-describedby="analytics-disclosure">Analytics</button>
+      <p id="analytics-status" aria-live="polite"></p>
+    </div>
+  </details>
 </footer>
 </html>

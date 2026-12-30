@@ -113,10 +113,13 @@ function showRoll(selectedTheme, word, seed, roll, style = 0) {
     const robotics = selectedTheme === "robotics";
     const food = selectedTheme === "food";
     const cryptids = selectedTheme === "cryptids";
+    const resource = selectedTheme === "resource";
     const draw = robotics ? generator.robotics : food ? generator.food : generator.names;
-    const names = cryptids ? generator.cryptids(entropy, roll, word) : draw(word, entropy, roll, style);
+    const names = resource ? generator.resource(entropy, roll) :
+      cryptids ? generator.cryptids(entropy, roll, word) : draw(word, entropy, roll, style);
     const field = robotics ? trait : input;
     if (!names) {
+      if (resource) throw new Error("Resource generator returned no names");
       clearResults();
       field.setAttribute("aria-invalid", "true");
       status.textContent = robotics ? "Choose a bot trait or Surprise me." :
@@ -127,12 +130,12 @@ function showRoll(selectedTheme, word, seed, roll, style = 0) {
 
     lastRoll = { theme: selectedTheme, word, seed: entropy, roll, style };
     reroll.disabled = false;
-    field.removeAttribute("aria-invalid");
+    if (!resource) field.removeAttribute("aria-invalid");
     const selection = robotics && [...trait.options].find(option => option.value === word).textContent;
     const cue = food || cryptids ? generator.normalizeJob(word) : null;
     const matchedCue = cue && Object.hasOwn(indexFor(selectedTheme), cue);
     const themeHeading = cryptids ? "Polite Monsters & Cryptids names" : "Food & Beverage names";
-    heading.textContent = robotics ? `Robotics names for ${selection}` :
+    heading.textContent = resource ? "Resource names" : robotics ? `Robotics names for ${selection}` :
       matchedCue ? `${themeHeading} for ${cue}` :
       food ? `${themeHeading} · ${styleLabels[style]}` : cryptids ? themeHeading :
       `Names for ${word.trim()}`;
@@ -159,6 +162,10 @@ function showRoll(selectedTheme, word, seed, roll, style = 0) {
 form.addEventListener("submit", event => {
   event.preventDefault();
   if (!generator) return;
+  if (theme.value === "resource") {
+    showRoll("resource", "", undefined, 0);
+    return;
+  }
   if (theme.value === "robotics") {
     showRoll("robotics", trait.value, undefined, 0);
     return;
@@ -226,7 +233,7 @@ theme.addEventListener("change", () => {
   clearResults();
   const robotics = theme.value === "robotics";
   const optionalJob = theme.value === "food" || theme.value === "cryptids";
-  jobs.hidden = robotics;
+  jobs.hidden = robotics || theme.value === "resource";
   browse.hidden = jobs.hidden;
   browse.open = false;
   traits.hidden = !robotics;

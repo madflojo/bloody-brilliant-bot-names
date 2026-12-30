@@ -831,3 +831,82 @@ test("Cryptids Wasm rejects invalid input and undersized output without writing,
   assert.equal(decoded, generator.cryptids(0, 0, "triage").join("\n"));
   assert.ok(out().slice(length).every(byte => byte === 0x2a));
 });
+
+test("Resource CLI prints five reviewed identifiers and rejects all positional input", async () => {
+  const result = cli("--theme", "resource");
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, "");
+  const names = result.stdout.split("\n");
+  assert.equal(names.pop(), "");
+  nameSet(names);
+  const { adjectives, surnames, excluded_pairs } =
+    JSON.parse(await readFile(new URL("../data/resource-names.json", import.meta.url), "utf8"));
+  for (const name of names) {
+    assert.match(name, /^[a-z]+_[a-z]+$/);
+    const [adjective, surname] = name.split("_");
+    assert.ok(adjectives.includes(adjective) && surnames.includes(surname), name);
+    assert.ok(!excluded_pairs.includes(name), name);
+  }
+  assert.match(cli("--help").stdout, /--theme resource\n/);
+  for (const args of [[""], ["triage"], ["--style", "simple"]]) {
+    const rejected = cli("--theme", "resource", ...args);
+    assert.equal(rejected.status, 2);
+    assert.equal(rejected.stdout, "");
+    assert.match(rejected.stderr, /--theme resource/);
+  }
+});
+
+test("Resource Wasm adds one export and reaches every eligible pair without repeats", async () => {
+  const { module, instance: { exports: runtime } } = await WebAssembly.instantiate(wasm);
+  runtime.__wasm_call_ctors?.();
+  assert.equal(typeof runtime.bot_generate_resource, "function");
+  assert.deepEqual(WebAssembly.Module.imports(module), []);
+  assert.deepEqual(Object.fromEntries(Object.entries(runtime)
+    .filter(([name]) => name.startsWith("bot_")).map(([name, fn]) => [name, fn.length])), {
+    bot_generate: 6, bot_generate_cryptids: 6, bot_generate_food: 6, bot_generate_food_style: 5,
+    bot_generate_resource: 4,
+    bot_generate_robotics: 6, bot_input_limit: 0, bot_normalize_job: 4, bot_output_limit: 0,
+  });
+
+  const { adjectives, surnames, excluded_pairs } =
+    JSON.parse(await readFile(new URL("../data/resource-names.json", import.meta.url), "utf8"));
+  const excluded = new Set(excluded_pairs);
+  const raw = adjectives.flatMap(adjective => surnames.map(surname => `${adjective}_${surname}`));
+  const eligible = new Set(raw.filter(name => !excluded.has(name)));
+  assert.equal(raw.length, 1600);
+  assert.equal(eligible.size, 1595);
+
+  const capacity = runtime.bot_output_limit();
+  assert.equal(capacity, 1024);
+  const output = runtime.blood_alloc(capacity, 16) >>> 0;
+  const bytes = () => new Uint8Array(runtime.memory.buffer, output, capacity);
+  const run = (seed, roll, space = capacity) => runtime.bot_generate_resource(output, space, seed, roll);
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  const draw = (seed, roll) => {
+    const length = run(seed, roll);
+    assert.ok(length > 0 && length <= 104, `bad length ${length}`);
+    const names = decoder.decode(bytes().subarray(0, length)).split("\n");
+    for (const name of names) assert.ok(eligible.has(name), `ineligible Resource name: ${name}`);
+    nameSet(names);
+    return names;
+  };
+
+  const seen = new Set();
+  for (let seed = 0; seed < raw.length; seed++) {
+    const first = draw(seed, 0);
+    if (eligible.has(raw[seed])) assert.equal(first[0], raw[seed], `start for seed ${seed}`);
+    for (const name of first) seen.add(name);
+    assert.notDeepEqual(nameSet(first), nameSet(draw(seed, 1)), `reroll for seed ${seed}`);
+    assert.notDeepEqual(nameSet(first), nameSet(draw(seed, 0xffff_ffff)), `wrap for seed ${seed}`);
+  }
+  assert.deepEqual(seen, eligible);
+
+  const expected = draw(0xffff_ffff, 0xffff_ffff).join("\n");
+  const length = Buffer.byteLength(expected);
+  bytes().fill(0x2a);
+  assert.equal(run(0xffff_ffff, 0xffff_ffff, length - 1), -2);
+  assert.ok(bytes().every(byte => byte === 0x2a));
+  assert.equal(run(0xffff_ffff, 0xffff_ffff, length), length);
+  assert.equal(decoder.decode(bytes().subarray(0, length)), expected);
+  assert.ok(bytes().subarray(length).every(byte => byte === 0x2a));
+});

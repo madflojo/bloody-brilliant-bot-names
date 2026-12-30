@@ -2,7 +2,7 @@ namespace botnames
 
 priv fn usage() -> str {
     let options = robotics_trait_options("|")
-    "Usage: botnames <job-word>\n       botnames --theme robotics [$options|surprise]\n       botnames --theme food [job-word]\n       botnames --theme food --style simple|puns\n       botnames --theme cryptids [job-word]"
+    "Usage: botnames <job-word>\n       botnames --theme robotics [$options|surprise]\n       botnames --theme food [job-word]\n       botnames --theme food --style simple|puns\n       botnames --theme cryptids [job-word]\n       botnames --theme resource"
 }
 
 pub fn main() -> u8 fails { std.sys.IoError } {
@@ -17,6 +17,7 @@ pub fn main() -> u8 fails { std.sys.IoError } {
         let robotics = theme == "robotics"
         let food = theme == "food"
         let cryptids = theme == "cryptids"
+        let resource = theme == "resource"
         let styled = themed && args.len() >= 3 && (args[2].to_str() ?? "") == "--style"
         let food_style: u32 = if styled && food && args.len() == 4 {
             match args[3].to_str() ?? "" {
@@ -25,8 +26,8 @@ pub fn main() -> u8 fails { std.sys.IoError } {
                 _ => 0
             }
         } else { 0 }
-        if (styled && food_style == 0) ||
-            (themed && (!robotics && !food && !cryptids || (args.len() > 3 && !styled))) ||
+        if (resource && args.len() != 2) || (styled && food_style == 0) ||
+            (themed && (!robotics && !food && !cryptids && !resource || (args.len() > 3 && !styled))) ||
             (!themed && args.len() != 1) {
             std.sys.Stdio.eprintln(usage())
             return 2
@@ -39,7 +40,9 @@ pub fn main() -> u8 fails { std.sys.IoError } {
         }
         let seed = entropy[0].to_u32() | (entropy[1].to_u32() << 8) |
             (entropy[2].to_u32() << 16) | (entropy[3].to_u32() << 24)
-        let names = if robotics {
+        let names = if resource {
+            generate_resource(seed, 0)
+        } else if robotics {
             if args.len() == 3 { generate_robotics(args[2].view_of(), seed, 0) }
             else { generate_robotics("surprise", seed, 0) }
         } else if food_style != 0 {

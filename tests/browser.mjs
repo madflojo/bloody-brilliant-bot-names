@@ -1114,3 +1114,73 @@ test("Cryptids uses optional job cues, keyboard browse and committed rerolls off
   assert.ok(await reroll.isDisabled());
   assert.equal(requests.length, requestCount);
 }));
+
+test("Resource names work offline by keyboard and theme switches reset reroll", () => withPage(async page => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const requests = [];
+  page.on("request", request => requests.push(request.url()));
+  await page.goto(url);
+  const generate = await ready(page);
+  await page.context().setOffline(true);
+  const initialRequests = requests.length;
+  const theme = page.getByRole("combobox", { name: "Theme" });
+  const job = page.getByRole("textbox", { name: "Job word", exact: true });
+  const trait = page.getByRole("combobox", { name: "Bot trait" });
+  const browse = page.getByText("Browse cues");
+  const reroll = page.getByRole("button", { name: "Reroll names" });
+  const heading = page.locator("#result-word");
+  const results = page.getByRole("listitem");
+  const status = page.getByRole("status");
+  const catalog = async () => JSON.parse(await readFile(new URL("../data/resource-names.json", import.meta.url), "utf8"));
+
+  await job.fill("diff");
+  await generate.press("Enter");
+  await heading.filter({ hasText: "Names for diff" }).waitFor();
+  await theme.selectOption("resource");
+  assert.equal(await theme.inputValue(), "resource");
+  assert.equal(await theme.getByRole("option", { name: "Resource names" }).count(), 1);
+  assert.match(await status.ariaSnapshot(), /Resource names ready/);
+  assert.equal(await job.isVisible(), false);
+  assert.equal(await trait.isVisible(), false);
+  assert.equal(await browse.isVisible(), false);
+  assert.equal(await results.count(), 0);
+  assert.equal(await reroll.isDisabled(), true);
+
+  await theme.focus();
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), "Generate names");
+  await page.keyboard.press("Enter");
+  await heading.filter({ hasText: /^Resource names$/ }).waitFor();
+  const { adjectives, surnames, excluded_pairs } = await catalog();
+  const names = async () => {
+    const roll = await results.allTextContents();
+    assert.equal(new Set(roll).size, 5);
+    for (const name of roll) {
+      assert.match(name, /^[a-z]+_[a-z]+$/);
+      const [adjective, surname] = name.split("_");
+      assert.ok(adjectives.includes(adjective) && surnames.includes(surname), name);
+      assert.ok(!excluded_pairs.includes(name), name);
+    }
+    return new Set(roll);
+  };
+  const first = await names();
+  const announcement = await status.ariaSnapshot();
+  assert.match(announcement, /Five names ready.*Resource names/s);
+  await reroll.press("Enter");
+  assert.notDeepEqual(await names(), first);
+  assert.notEqual(await status.ariaSnapshot(), announcement);
+
+  await theme.selectOption("techbro");
+  assert.equal(await theme.inputValue(), "techbro");
+  assert.equal(await reroll.isDisabled(), true);
+  assert.equal(await results.count(), 0);
+  assert.equal(await job.isVisible(), true);
+  assert.equal(await browse.isVisible(), true);
+  await generate.press("Enter");
+  await heading.filter({ hasText: "Names for diff" }).waitFor();
+  await theme.selectOption("resource");
+  assert.equal(await reroll.isDisabled(), true);
+  assert.equal(await results.count(), 0);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  assert.equal(requests.length, initialRequests);
+}));

@@ -42,6 +42,11 @@ or pick a cue such as `triage` from **Browse cues**. A valid unfamiliar job
 gets a general roll. In the CLI, try `./botnames --theme cryptids` or
 `./botnames --theme cryptids triage`.
 
+For **Resource names**, choose the theme and generate five identifiers such
+as `nimble_liskov` for local tools or files. In the CLI, use
+`./botnames --theme resource`. Check that your destination accepts underscores
+before using a name there.
+
 ### macOS CLI
 
 For Apple Silicon Macs running macOS 15 or later, download the
@@ -97,6 +102,10 @@ The [Food & Beverage catalog](data/food-names.json) requires at least 100
 distinct reviewed general names and ten for each supported job cue. Run
 `make update-food-names` after editing it to update the compiled catalog
 and browser cue list. Both checks run offline.
+
+The [Resource catalog](data/resource-names.json) defines the adjectives,
+surnames, and excluded combinations. Run `make update-resource-names` after
+editing it to refresh the compiled vocabulary.
 
 The [Polite Monsters & Cryptids catalog](data/cryptid-names.json) contains at
 least 100 distinct reviewed general names and ten per supported cue. Run

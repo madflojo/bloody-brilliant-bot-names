@@ -3,9 +3,6 @@
 Generate five names for bots, agents, or tools. Use the [web generator](./),
 a native CLI, or the [Blood SDK](docs/SDK.md). Generation runs on your device.
 
-- [Roll in a browser](#roll-in-a-browser)
-- [Install the CLI](#get-the-cli) and [run your first command](#run-your-first-command)
-
 ## Roll in a browser
 
 Open the [generator](./) and choose **Generate names**. **Robotics** starts

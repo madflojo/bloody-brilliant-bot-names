@@ -73,6 +73,27 @@ function quickstart(page) {
   return page.getByRole("region", { name: "Run locally" });
 }
 
+async function verifyGeneratorLayout(page, width) {
+  assert(await quickstart(page).evaluate((docs, viewportWidth) => {
+    const controls = document.querySelector(".control-panel");
+    const nameCard = document.querySelector(".name-card");
+    if (!controls || !nameCard) return false;
+    const formBox = controls.getBoundingClientRect();
+    const nameBox = nameCard.getBoundingClientRect();
+    const docsBox = docs.getBoundingClientRect();
+    const same = (first, second) => Math.abs(first - second) <= 1;
+    const placement = viewportWidth === 320 ? formBox.bottom < nameBox.top :
+      formBox.right < nameBox.left && same(formBox.top, nameBox.top) &&
+      same(formBox.height, nameBox.height) && same(docsBox.left, formBox.left) &&
+      same(docsBox.right, nameBox.right);
+
+    return Boolean(controls.compareDocumentPosition(nameCard) & Node.DOCUMENT_POSITION_FOLLOWING)
+      && Boolean(nameCard.compareDocumentPosition(docs) & Node.DOCUMENT_POSITION_FOLLOWING)
+      && placement && Math.max(formBox.bottom, nameBox.bottom) < docsBox.top
+      && document.documentElement.scrollWidth === window.innerWidth;
+  }, width), "generator, name card, and full-width quickstart follow the viewport layout without overflow");
+}
+
 for (const width of [1280, 320]) {
   test(`the local quickstart stays accessible before and after an offline roll at ${width}px`, () => withPage(async page => {
     await page.setViewportSize({ width, height: 800 });
@@ -82,7 +103,7 @@ for (const width of [1280, 320]) {
     assert(await panel.isVisible());
     assert.match(await panel.innerText(), /\.\/botnames diff/);
     assert.equal(await page.locator("#results").isVisible(), false);
-    const panelTopBeforeRoll = await panel.evaluate(element => element.offsetTop);
+    await verifyGeneratorLayout(page, width);
 
     const mac = panel.getByRole("link", { name: "macOS CLI" });
     const linux = panel.getByRole("link", { name: "Linux CLI and local web bundle" });
@@ -104,20 +125,76 @@ for (const width of [1280, 320]) {
     await generate.click();
     assert.equal(await page.locator("#result-names li").count(), 5);
     assert(await panel.isVisible());
-    assert(await panel.evaluate((element, { width, panelTopBeforeRoll }) => {
-      const results = document.querySelector("#results");
-      const controls = document.querySelector("#controls");
-      const resultBox = results.getBoundingClientRect();
-      const panelBox = element.getBoundingClientRect();
-      const placement = width === 320 ? resultBox.bottom < panelBox.top :
-        resultBox.right < panelBox.left && element.offsetTop === panelTopBeforeRoll;
-      return Boolean(controls.compareDocumentPosition(results) & Node.DOCUMENT_POSITION_FOLLOWING)
-        && Boolean(results.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING)
-        && placement
-        && document.documentElement.scrollWidth === window.innerWidth;
-    }, { width, panelTopBeforeRoll }), "results precede the quickstart in reading order, with stable desktop placement and no overflow");
+    await verifyGeneratorLayout(page, width);
   }));
 }
+
+test("the static Suggested name fits on a narrow screen without JavaScript", () => withPage(async page => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(url);
+  const starter = page.getByRole("region", { name: "Suggested name", exact: true });
+  assert(await starter.isVisible(), "the shipped suggestion should be visible without JavaScript");
+  assert.equal(await starter.getAttribute("id"), "starter");
+  const name = starter.locator("#starter-name");
+  assert(await name.isVisible());
+  const suggestedName = await name.innerText();
+  assert.equal(suggestedName, "Diff Daddy");
+  assert(namePools("diff").curated.includes(suggestedName));
+  assert.match(await starter.innerText(), /TechBro Rap/);
+  assert.match(await starter.innerText(), /\bdiff\b/);
+  assert(await name.evaluate(element => {
+    const card = element.closest(".name-card").getBoundingClientRect();
+    const text = document.createRange();
+    text.selectNodeContents(element);
+    return [...text.getClientRects()].every(rect => rect.left >= card.left && rect.right <= card.right);
+  }), "the entire visible suggestion fits within the narrow name card");
+  assert.equal(await page.locator("#results").isVisible(), false);
+}, { javaScriptEnabled: false }));
+
+test("the suggestion stays separate from an offline roll and returns when results clear", () => withPage(async page => {
+  const requests = [];
+  page.on("request", request => requests.push(request.url()));
+  await page.goto(url);
+  const generate = await ready(page);
+  const starter = page.getByRole("region", { name: "Suggested name", exact: true });
+  const input = page.getByRole("textbox", { name: "Job word", exact: true });
+  const reroll = page.getByRole("button", { name: "Reroll names", exact: true });
+  const results = page.locator("#results");
+  const rows = results.getByRole("listitem");
+  const status = page.getByRole("status");
+  assert(await starter.isVisible());
+  assert.equal(await input.inputValue(), "");
+  assert(await reroll.isDisabled());
+  assert.equal(await results.isVisible(), false);
+  assert.doesNotMatch(await status.ariaSnapshot(), /Five names ready/);
+  const knownAssets = new Set(Object.keys(files).map(path => `${url}${path}`));
+  assert(requests.every(request => knownAssets.has(request)), requests.join("\n"));
+  assert.equal(new Set(requests).size, requests.length, "each startup asset should be requested only once");
+
+  await page.context().setOffline(true);
+  await page.waitForFunction(() => !navigator.onLine);
+  const initialRequests = requests.length;
+  await input.fill("diff");
+  await generate.press("Enter");
+  assert.equal(await starter.isVisible(), false);
+  const rolled = await rows.allTextContents();
+  assert.equal(rolled.length, 5);
+  assert.equal(new Set(rolled).size, 5);
+  assert.match(await status.ariaSnapshot(), /Five names ready/);
+  await reroll.press("Enter");
+  const rerolled = await rows.allTextContents();
+  assert.equal(rerolled.length, 5);
+  assert.equal(new Set(rerolled).size, 5);
+  assert.notDeepEqual(new Set(rerolled), new Set(rolled));
+  assert.equal(await starter.isVisible(), false);
+
+  await input.fill("");
+  await generate.press("Enter");
+  assert(await starter.isVisible());
+  assert.equal(await results.isVisible(), false);
+  assert(await reroll.isDisabled());
+  assert.equal(requests.length, initialRequests);
+}));
 
 test("the local quickstart works with JavaScript disabled", () => withPage(async page => {
   await page.goto(url);

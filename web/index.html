@@ -125,10 +125,17 @@
         <p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>
         <noscript>Enable JavaScript to run the offline generator.</noscript>
       </div>
-      <section id="results" hidden aria-labelledby="result-word">
-        <h2 id="result-word"></h2>
-        <ul id="result-names" role="list"></ul>
-      </section>
+      <div class="name-card">
+        <section id="starter" aria-labelledby="starter-title">
+          <h2 id="starter-title">Suggested name</h2>
+          <p id="starter-name">Diff Daddy</p>
+          <p class="starter-context">TechBro Rap · <code>diff</code></p>
+        </section>
+        <section id="results" hidden aria-labelledby="result-word">
+          <h2 id="result-word"></h2>
+          <ul id="result-names" role="list"></ul>
+        </section>
+      </div>
     </div>
     <section class="quickstart" aria-labelledby="quickstart-title">
       <div class="docs-header">
@@ -138,41 +145,45 @@
           <a href="#sdk-title">SDK</a>
         </nav>
       </div>
-      <section class="doc-section" aria-labelledby="cli-title">
-        <h3 id="cli-title">Command line</h3>
-        <p><a href="https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain">Download builds</a> from the Artifacts section of a successful <code>main</code> run. Sign in to GitHub to download, then unzip the artifact.</p>
-        <div class="quickstart-links">
-          <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#macos-cli">macOS CLI</a><span>Apple Silicon, macOS 15+</span></div>
-          <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#linux-cli-and-local-web-bundle">Linux CLI and local web bundle</a><span>CLI for Linux x86-64</span></div>
-        </div>
-        <details class="install-instructions">
-          <summary>Extract and verify the CLI</summary>
-          <p>On macOS, check the SHA-256 file from the same download before extracting.</p>
-          <pre><code>shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &amp;&amp;
+      <div class="docs-content">
+        <section class="doc-section" aria-labelledby="cli-title">
+          <h3 id="cli-title">Command line</h3>
+          <p><a href="https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain">Download builds</a> from the Artifacts section of a successful <code>main</code> run. Sign in to GitHub to download, then unzip the artifact.</p>
+          <div class="quickstart-links">
+            <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#macos-cli">macOS CLI</a><span>Apple Silicon, macOS 15+</span></div>
+            <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#linux-cli-and-local-web-bundle">Linux CLI and local web bundle</a><span>CLI for Linux x86-64</span></div>
+          </div>
+          <details class="install-instructions">
+            <summary>Extract and verify the CLI</summary>
+            <p>On macOS, check the SHA-256 file from the same download before extracting.</p>
+            <pre><code>shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &amp;&amp;
   tar -xzf botnames-macos-arm64.tar.gz</code></pre>
-          <p>On Linux, extract the Linux archive.</p>
-          <pre><code>tar -xzf botnames-linux-x86_64.tar.gz</code></pre>
-        </details>
-        <p>From the extracted directory, run one of these commands. Each roll prints five names, one per line.</p>
-        <dl class="cli-examples">
-          <div><dt>TechBro Rap</dt><dd><code>./botnames diff</code></dd></div>
-          <div><dt>Food puns</dt><dd><code>./botnames --theme food --style puns</code></dd></div>
-          <div><dt>Robotics</dt><dd><code>./botnames --theme robotics sleepy</code></dd></div>
-          <div><dt>Cryptids</dt><dd><code>./botnames --theme cryptids triage</code></dd></div>
-        </dl>
-        <p>Run <code>./botnames --help</code> for the full command list.</p>
-      </section>
-      <details class="doc-section web-instructions">
-        <summary>Serve the web bundle locally</summary>
-        <p>Extract <code>botnames-web.tar.gz</code>. From the extracted site directory, run:</p>
-        <pre><code>python3 -m http.server --bind 127.0.0.1 8000</code></pre>
-        <p>Open <a href="http://127.0.0.1:8000/">localhost on port 8000</a>.</p>
-      </details>
-      <section class="doc-section" aria-labelledby="sdk-title">
-        <h3 id="sdk-title">Blood SDK</h3>
-        <p>A public Blood SDK is in development. For shell automation today, read the five names from CLI standard output.</p>
-        <a href="https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/ARCHITECTURE.md">Architecture guide</a>
-      </section>
+            <p>On Linux, extract the Linux archive.</p>
+            <pre><code>tar -xzf botnames-linux-x86_64.tar.gz</code></pre>
+          </details>
+          <p>From the extracted directory, run one of these commands. Each roll prints five names, one per line.</p>
+          <dl class="cli-examples">
+            <div><dt>TechBro Rap</dt><dd><code>./botnames diff</code></dd></div>
+            <div><dt>Food puns</dt><dd><code>./botnames --theme food --style puns</code></dd></div>
+            <div><dt>Robotics</dt><dd><code>./botnames --theme robotics sleepy</code></dd></div>
+            <div><dt>Cryptids</dt><dd><code>./botnames --theme cryptids triage</code></dd></div>
+          </dl>
+          <p>Run <code>./botnames --help</code> for the full command list.</p>
+        </section>
+        <div class="docs-secondary">
+          <details class="doc-section web-instructions">
+            <summary>Serve the web bundle locally</summary>
+            <p>Extract <code>botnames-web.tar.gz</code>. From the extracted site directory, run:</p>
+            <pre><code>python3 -m http.server --bind 127.0.0.1 8000</code></pre>
+            <p>Open <a href="http://127.0.0.1:8000/">localhost on port 8000</a>.</p>
+          </details>
+          <section class="doc-section" aria-labelledby="sdk-title">
+            <h3 id="sdk-title">Blood SDK</h3>
+            <p>A public Blood SDK is in development. For shell automation today, read the five names from CLI standard output.</p>
+            <a href="https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/ARCHITECTURE.md">Architecture guide</a>
+          </section>
+        </div>
+      </div>
     </section>
   </div>
 </main>

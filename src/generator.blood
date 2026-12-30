@@ -58,7 +58,10 @@ priv fn append_unique(mut names: Vec<str>, candidate: str) -> bool {
 pub fn generate(input: [u8], seed: u32, roll: u32) -> str {
     let job = normalized_job(input)
     if job.is_empty() { return "" }
+    generate_techbro(job, seed, roll)
+}
 
+priv fn generate_techbro(job: str, seed: u32, roll: u32) -> str {
     let names: Vec<str> = []
     let pools = techbro_pools(job, title_job(job), seed)
     let curated = pools.curated

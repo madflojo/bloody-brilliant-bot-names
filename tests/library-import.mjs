@@ -10,7 +10,7 @@ const project = fileURLToPath(new URL('../', import.meta.url));
 const compiler = process.env.BLOOD || 'blood';
 const blood = compiler.includes('/') ? resolve(compiler) : compiler;
 
-test('a file-only Git consumer can use default names with only Random granted', () => {
+test('a file-only Git consumer can roll Food and TechBro names with only Random granted', () => {
   const scratch = mkdtempSync(join(tmpdir(), 'botnames-library-import-'));
   try {
     const provider = join(scratch, 'provider');
@@ -95,6 +95,22 @@ pub fn main() -> u8 needs { std.sys.Random } fails { std.os.Errno } {
 `;
     writeFileSync(main, randomOnly);
     run(blood, ['pkg', 'lock', '--offline'], consumer);
+    run(blood, ['build', '-o', bin], consumer);
+    assert.equal(run(bin, [], scratch), '');
+
+    const techbroOnly = `namespace demo
+pub fn main() -> u8 needs { std.sys.Random } fails { botnames.InvalidJob, std.os.Errno } {
+    let recovered = try { botnames.techbro_names("two words")? } catch {
+        botnames.InvalidJob {} => botnames.techbro_names(" DIFF ")?
+        _ => ?
+    }
+    assert recovered.len() == 5
+    assert botnames.techbro_names("orbit")?.len() == 5
+    assert botnames.default_names()?.len() == 5
+    0
+}
+`;
+    writeFileSync(main, techbroOnly);
     run(blood, ['build', '-o', bin], consumer);
     assert.equal(run(bin, [], scratch), '');
 

@@ -8,6 +8,8 @@ Generate five names for bots and tools on your device, in the browser, at the te
 
 [Try the generator](https://madflojo.github.io/bloody-brilliant-bot-names/) · [Install the CLI](#cli) · [Use the Blood SDK](#blood-sdk)
 
+Try a roll directly from the extracted archive:
+
 ```console
 $ ./botnames diff
 Side by Side Syd
@@ -31,8 +33,7 @@ only if it succeeds.
 
 ```sh
 shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &&
-  tar -xzf botnames-macos-arm64.tar.gz &&
-  ./botnames diff
+  tar -xzf botnames-macos-arm64.tar.gz
 ```
 
 The binary uses an ad hoc signature and ships without Apple notarization.
@@ -46,25 +47,36 @@ unzipped folder, verify the checksum and extract the archive.
 
 ```sh
 sha256sum -c botnames-linux-x86_64.tar.gz.sha256 &&
-  tar -xzf botnames-linux-x86_64.tar.gz &&
-  ./botnames diff
+  tar -xzf botnames-linux-x86_64.tar.gz
 ```
 
 The same artifact includes `botnames-web.tar.gz`. Extract it into a directory,
 serve that directory with `python3 -m http.server --bind 127.0.0.1 8000`, and
 open [localhost on port 8000](http://127.0.0.1:8000/).
 
+### Install on your PATH
+
+After extracting the CLI on macOS or Linux, run these commands from the extracted directory.
+
+```sh
+mkdir -p "$HOME/.local/bin" &&
+  install -m 755 botnames "$HOME/.local/bin/botnames" &&
+  export PATH="$HOME/.local/bin:$PATH"
+```
+
+If needed, add the `export PATH` line to your shell startup file for new terminals.
+
 ### CLI recipes
 
-| I want to name… | Run from the extracted directory |
+| I want to name… | Run after installing |
 | --- | --- |
-| A code review bot | `./botnames diff` |
-| A bot with a food pun | `./botnames --theme food --style puns` |
-| A sleepy robot | `./botnames --theme robotics sleepy` |
-| A triage bot with a cryptid theme | `./botnames --theme cryptids triage` |
-| A tool or file with a Docker-style identifier | `./botnames --theme resource` |
+| A code review bot | `botnames diff` |
+| A bot with a food pun | `botnames --theme food --style puns` |
+| A sleepy robot | `botnames --theme robotics sleepy` |
+| A triage bot with a cryptid theme | `botnames --theme cryptids triage` |
+| A tool or file with a Docker-style identifier | `botnames --theme resource` |
 
-Each command prints five names, one per line. Run `./botnames --help` for
+Each command prints five names, one per line. Run `botnames --help` for
 all options. Check that your destination accepts underscores in Resource names.
 
 [builds]: https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain

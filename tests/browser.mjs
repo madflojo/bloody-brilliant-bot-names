@@ -108,7 +108,7 @@ for (const width of [1280, 320]) {
     const generate = await ready(page);
     const panel = quickstart(page);
     assert(await panel.isVisible());
-    assert.match(await panel.innerText(), /\.\/botnames diff/);
+    assert.equal(await panel.locator("pre code").first().innerText(), "botnames diff");
     assert.equal(await page.locator("#results").isVisible(), false);
     await verifyGeneratorLayout(page, width);
 
@@ -182,7 +182,9 @@ test("agents can find and fetch the Markdown quickstarts without JavaScript", ()
   assert.equal(link, await page.locator('link[rel="alternate"][type="text/markdown"]').getAttribute("href"));
   const quickstart = await fetch(new URL(link, url));
   assert.equal(quickstart.status, 200);
-  assert.match(await quickstart.text(), /\.\/botnames diff/);
+  const markdown = await quickstart.text();
+  assert.match(markdown, /\nbotnames diff\n/);
+  assert.match(markdown, /install -m 755 botnames "\$HOME\/\.local\/bin\/botnames"/);
 
   const sdk = await fetch(new URL("docs/SDK.md", url));
   assert.equal(sdk.status, 200);
@@ -246,15 +248,16 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
     assert(await panel.getByRole("heading", { name: section, exact: true }).isVisible(), section);
   }
   const instructions = await panel.innerText();
+  const snippets = await panel.locator("code").allTextContents();
   for (const command of [
-    "./botnames diff",
-    "./botnames --theme food --style puns",
-    "./botnames --theme robotics sleepy",
-    "./botnames --theme cryptids triage",
-    "./botnames --theme resource",
-    "./botnames --help",
+    "botnames diff",
+    "botnames --theme food --style puns",
+    "botnames --theme robotics sleepy",
+    "botnames --theme cryptids triage",
+    "botnames --theme resource",
+    "botnames --help",
   ]) {
-    assert(instructions.includes(command), command);
+    assert(snippets.includes(command), command);
   }
   assert.match(instructions, /let names = botnames\.default_names\(\)\?/);
   const sdk = panel.getByRole("link", { name: "SDK quickstart", exact: true });
@@ -269,12 +272,13 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   assert(await architecture.isVisible());
   assert.match(await architecture.getAttribute("href"), /\/docs\/ARCHITECTURE\.md$/);
 
-  const installation = panel.locator("summary").filter({ hasText: /^Extract and verify the CLI$/ });
+  const installation = panel.locator("summary").filter({ hasText: /^Verify and install the CLI$/ });
   assert(await installation.isVisible());
   await installation.press("Enter");
   const commands = await installation.locator("..").innerText();
   assert.match(commands, /shasum -a 256 -c botnames-macos-arm64\.tar\.gz\.sha256\s*&&\s*tar -xzf botnames-macos-arm64\.tar\.gz/);
   assert.match(commands, /sha256sum -c botnames-linux-x86_64\.tar\.gz\.sha256\s*&&\s*tar -xzf botnames-linux-x86_64\.tar\.gz/);
+  assert.match(commands, /install -m 755 botnames "\$HOME\/\.local\/bin\/botnames"\s*&&\s*export PATH="\$HOME\/\.local\/bin:\$PATH"/);
 
   const shortcuts = panel.getByRole("navigation", { name: "Documentation sections" });
   for (const [label, fragment] of [["CLI", "#cli-title"], ["SDK", "#sdk-title"]]) {

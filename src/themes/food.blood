@@ -14,3 +14,12 @@ priv fn generate_food(input: [u8], seed: u32, roll: u32) -> FoodRoll {
     let pool = if cue_names.is_empty() { food_general_names() } else { cue_names }
     FoodRoll { names: draw_reviewed_pool(pool, seed, roll), fell_back: fell_back }
 }
+
+priv fn generate_food_style(style: u32, seed: u32, roll: u32) -> str {
+    let pool = match style {
+        1 => food_simple_names()
+        2 => food_pun_names()
+        _ => return ""
+    }
+    draw_reviewed_pool(pool, seed, roll)
+}

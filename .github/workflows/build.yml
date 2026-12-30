@@ -50,11 +50,13 @@ jobs:
       - name: Verify selector
         run: make verify-selector
 
-      - name: Package checked builds
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Package builds and verify distribution notices
         run: |
-          tar -czf build/botnames-linux-x86_64.tar.gz -C build botnames
+          tool_dir="$RUNNER_TEMP/botnames-tools/blood"
+          tar -czf build/botnames-linux-x86_64.tar.gz -C build botnames LICENSE licenses
           tar -czf build/botnames-web.tar.gz -C build/site .
+          sh tests/distribution-notices.sh build/botnames-linux-x86_64.tar.gz "$tool_dir"
+          sh tests/distribution-notices.sh build/botnames-web.tar.gz "$tool_dir"
 
       - name: Upload checked builds
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -98,7 +100,7 @@ jobs:
           make check
           blood test
           make macos-archive
-          sh tests/macos-archive.sh build/botnames-macos-arm64.tar.gz
+          sh tests/macos-archive.sh build/botnames-macos-arm64.tar.gz "$RUNNER_TEMP/botnames-tools/blood"
 
       - name: Upload the checked macOS release files
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

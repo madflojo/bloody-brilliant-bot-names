@@ -68,7 +68,7 @@ test("the projection check detects a missing or stale compiled pool", async () =
   }
 });
 
-test("Food projection enforces both pool depths and checks the browser cue list", async () => {
+test("Food projection enforces Mixed, styled, and cue pool depths and checks the browser cue list", async () => {
   const projectFood = fileURLToPath(new URL("../scripts/project-food-names.mjs", import.meta.url));
   const cwd = await mkdtemp(join(tmpdir(), "botnames-food-projection-"));
   const run = mode => {
@@ -80,7 +80,12 @@ test("Food projection enforces both pool depths and checks the browser cue list"
   const cueList = join(cwd, "web", "food-cues.json");
   const general = Array.from({ length: 100 }, (_, index) => `General dish ${index}`);
   const triage = Array.from({ length: 10 }, (_, index) => `Triage dish ${index}`);
-  const write = (names, pool) => writeFile(catalog, JSON.stringify({ general: names, cues: { triage: pool } }));
+  const styles = {
+    simple: Array.from({ length: 25 }, (_, index) => `Ingredient${String.fromCharCode(97 + index)}`),
+    puns: general.slice(0, 25),
+  };
+  const write = (names, pool, selectedStyles = styles) => writeFile(catalog,
+    JSON.stringify({ general: names, cues: { triage: pool }, styles: selectedStyles }));
   try {
     await mkdir(join(cwd, "data"));
     await mkdir(join(cwd, "web"));
@@ -95,10 +100,27 @@ test("Food projection enforces both pool depths and checks the browser cue list"
       assert.equal(invalid.status, 1, invalid.stderr);
       assert.match(invalid.stderr, message);
     }
+    for (const [selectedStyles, error] of [
+      [{ ...styles, simple: styles.simple.slice(1) }, /Simple.*at least 25/],
+      [{ ...styles, puns: styles.puns.slice(1) }, /Puns.*at least 25/],
+      [{ ...styles, simple: [...styles.simple.slice(0, -1), "Ｉｎｇｒｅｄｉｅｎｔａ"] }, /Duplicate.*Simple/],
+      [{ ...styles, simple: [...styles.simple.slice(0, -1), "Two Words"] }, /Simple.*one word/],
+      [{ ...styles, puns: [...styles.puns.slice(0, -1), "Unknown pun"] }, /Puns.*Mixed/],
+    ]) {
+      await write(general, triage, selectedStyles);
+      const invalid = run("--write");
+      assert.equal(invalid.status, 1, invalid.stderr);
+      assert.match(invalid.stderr, error);
+    }
     await write(general, triage);
     assert.equal(run("--write").status, 0);
     assert.equal(run("--check").status, 0);
     assert.deepEqual(JSON.parse(await readFile(cueList, "utf8")), ["triage"]);
+    await write(general, triage, { ...styles, simple: [...styles.simple.slice(0, -1), "Mochi"] });
+    const staleStyle = run("--check");
+    assert.equal(staleStyle.status, 1, staleStyle.stderr);
+    assert.match(staleStyle.stderr, /Food name projection is stale: src\/themes\/food_catalog\.blood/);
+    await write(general, triage);
     await writeFile(cueList, "[]\n");
     const stale = run("--check");
     assert.equal(stale.status, 1, stale.stderr);

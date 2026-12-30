@@ -76,7 +76,7 @@ async function ready(page) {
 }
 
 function quickstart(page) {
-  return page.getByRole("region", { name: "Run locally" });
+  return page.getByRole("region", { name: "Documentation" });
 }
 
 async function verifyGeneratorLayout(page, width) {
@@ -126,7 +126,7 @@ for (const width of [1280, 320]) {
     assert(await page.locator("#browse-cues summary").evaluate(element => element === document.activeElement));
     await page.keyboard.press("Tab");
     assert(await page.getByRole("button", { name: "Roll this example" }).evaluate(element => element === document.activeElement));
-    for (const label of ["CLI", "SDK", "Quickstart", "Markdown for agents", "download a current build"]) {
+    for (const label of ["Browser", "CLI", "SDK", "Quickstart", "Markdown for agents", "Browser guide"]) {
       await page.keyboard.press("Tab");
       const link = panel.getByRole("link", { name: label, exact: true });
       assert(await link.evaluate(element => element === document.activeElement && element.matches(":focus-visible")), label);
@@ -198,6 +198,7 @@ test("agents can find and fetch the Markdown quickstarts without JavaScript", ()
 }, { javaScriptEnabled: false }));
 
 test("first-party docs have HTML and paired Markdown without JavaScript", () => withPage(async page => {
+  await page.setViewportSize({ width: 320, height: 800 });
   const publicSite = "https://madflojo.github.io/bloody-brilliant-bot-names/";
   const docs = [
     ["Quickstart", "guide.html", "index.md", "Bloody Brilliant Bot Names", "botnames diff"],
@@ -210,7 +211,9 @@ test("first-party docs have HTML and paired Markdown without JavaScript", () => 
     await page.goto(url);
     await page.getByRole("link", { name: label, exact: true }).click();
     assert.equal(page.url(), new URL(html, url).href);
+    await page.waitForLoadState("load");
     assert(await page.getByRole("heading", { level: 1, name: title, exact: true }).isVisible());
+    assert(await page.evaluate(() => document.documentElement.scrollWidth === window.innerWidth), html);
     assert((await page.getByRole("main").innerText()).includes(example), example);
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), new URL(html, publicSite).href);
     const alternate = await page.locator('link[rel="alternate"][type="text/markdown"]').getAttribute("href");
@@ -225,14 +228,18 @@ test("first-party docs have HTML and paired Markdown without JavaScript", () => 
     assert.match(raw.headers.get("content-type"), /^text\/markdown\b/);
     assert((await raw.text()).startsWith(`# ${title}\n`));
   }
-  for (const [label, anchor] of [
-    ["macOS CLI", "macos-cli"],
-    ["Linux CLI and local web bundle", "linux-cli-and-local-web-bundle"],
+  for (const [label, anchor, heading] of [
+    ["Browser guide", "roll-in-a-browser", "h2"],
+    ["macOS CLI", "macos-cli", "h3"],
+    ["Linux CLI and local web bundle", "linux-cli-and-local-web-bundle", "h3"],
+    ["CLI recipes by job", "recipes-by-job", "h3"],
+    ["Troubleshoot the CLI", "troubleshoot-the-cli", "h2"],
+    ["Serve the web bundle locally", "run-the-web-bundle-locally", "h2"],
   ]) {
     await page.goto(url);
     await page.getByRole("link", { name: label, exact: true }).click();
     assert.equal(page.url(), new URL(`guide.html#${anchor}`, url).href);
-    assert(await page.locator(`h3#${anchor}`).isVisible());
+    assert(await page.locator(`${heading}#${anchor}`).isVisible());
   }
 }, { javaScriptEnabled: false }));
 
@@ -286,48 +293,46 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   assert(await page.getByRole("button", { name: "Generate names" }).isDisabled());
   const panel = quickstart(page);
   assert(await panel.isVisible());
-  for (const section of ["Command line", "Blood SDK"]) {
+  for (const section of ["Browser generator", "Command line", "Blood SDK"]) {
     assert(await panel.getByRole("heading", { name: section, exact: true }).isVisible(), section);
   }
   const instructions = await panel.innerText();
-  const snippets = await panel.locator("code").allTextContents();
-  for (const command of [
-    "botnames diff",
-    "botnames --theme food --style puns",
-    "botnames --theme robotics sleepy",
-    "botnames --theme cryptids triage",
-    "botnames --theme resource",
-    "botnames --help",
-  ]) {
-    assert(snippets.includes(command), command);
-  }
+  assert.match(instructions, /Browse cues[\s\S]*Resource names/);
+  assert.equal(await panel.locator("pre code").first().innerText(), "botnames diff");
   assert.match(instructions, /let names = botnames\.default_names\(\)\?/);
   const sdk = panel.getByRole("link", { name: "SDK quickstart", exact: true });
   assert(await sdk.isVisible());
   assert.equal(await sdk.getAttribute("href"), "docs/SDK.html");
   assert.match(instructions, /Apple Silicon/);
   assert.match(instructions, /Linux x86-64/);
-  for (const linkName of ["macOS CLI", "Linux CLI and local web bundle", "download a current build"]) {
+  for (const linkName of ["macOS CLI", "Linux CLI and local web bundle", "CLI recipes by job"]) {
     assert(await panel.getByRole("link", { name: linkName, exact: true }).isVisible(), linkName);
   }
   const architecture = panel.getByRole("link", { name: "Architecture guide", exact: true });
   assert(await architecture.isVisible());
   assert.equal(await architecture.getAttribute("href"), "docs/ARCHITECTURE.html");
 
-  const installation = panel.locator("summary").filter({ hasText: /^Verify and install the CLI$/ });
-  assert(await installation.isVisible());
-  await installation.press("Enter");
-  const commands = await installation.locator("..").innerText();
-  assert.match(commands, /shasum -a 256 -c botnames-macos-arm64\.tar\.gz\.sha256\s*&&\s*tar -xzf botnames-macos-arm64\.tar\.gz/);
-  assert.match(commands, /sha256sum -c botnames-linux-x86_64\.tar\.gz\.sha256\s*&&\s*tar -xzf botnames-linux-x86_64\.tar\.gz/);
-  assert.match(commands, /install -m 755 botnames "\$HOME\/\.local\/bin\/botnames"\s*&&\s*export PATH="\$HOME\/\.local\/bin:\$PATH"/);
-
   const shortcuts = panel.getByRole("navigation", { name: "Documentation sections" });
-  for (const [label, fragment] of [["CLI", "#cli-title"], ["SDK", "#sdk-title"]]) {
+  for (const [label, fragment] of [["Browser", "#browser-title"], ["CLI", "#cli-title"], ["SDK", "#sdk-title"]]) {
     await shortcuts.getByRole("link", { name: label, exact: true }).press("Enter");
     await page.waitForURL(`${url}${fragment}`);
     assert(await panel.locator(`${fragment}:target`).isVisible());
   }
+
+  await panel.getByRole("link", { name: "CLI recipes by job", exact: true }).click();
+  const guide = await page.getByRole("main").innerText();
+  for (const recipe of [
+    "botnames diff",
+    "botnames --theme food --style puns",
+    "botnames --theme robotics sleepy",
+    "botnames --theme cryptids triage",
+    "botnames --theme resource",
+  ]) {
+    assert(guide.includes(recipe), recipe);
+  }
+  assert.match(guide, /shasum -a 256 -c botnames-macos-arm64\.tar\.gz\.sha256\s*&&\s*tar -xzf botnames-macos-arm64\.tar\.gz/);
+  assert.match(guide, /sha256sum -c botnames-linux-x86_64\.tar\.gz\.sha256\s*&&\s*tar -xzf botnames-linux-x86_64\.tar\.gz/);
+  assert.match(guide, /install -m 755 botnames "\$HOME\/\.local\/bin\/botnames"\s*&&\s*export PATH="\$HOME\/\.local\/bin:\$PATH"/);
 }, { javaScriptEnabled: false }));
 
 for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.json", "food-cues.json", "cryptid-cues.json"]) {
@@ -604,7 +609,7 @@ test("Browse cues lists every active cue and invalid submissions keep the word c
   await page.goto(url);
   const generate = await ready(page);
   await page.context().setOffline(true);
-  const browse = page.getByText("Browse cues", { exact: true });
+  const browse = page.locator("#browse-cues summary");
   await browse.press("Enter");
   const catalog = page.getByRole("combobox", { name: "Available job cues" });
   const expected = JSON.parse(await readFile(resolve(site, "techbro-cues.json"), "utf8"));
@@ -1108,7 +1113,7 @@ test("Food rolls cue-free and supported names offline and rerolls the last selec
   await heading.filter({ hasText: /^Food & Beverage names · Mixed$/ }).waitFor();
   assert.equal(new Set(await names()).size, 5);
 
-  await page.getByText("Browse cues").click();
+  await page.locator("#browse-cues summary").click();
   const cues = page.getByRole("combobox", { name: "Available job cues" });
   assert.deepEqual(await cues.getByRole("option").allTextContents(), [
     "access", "brief", "cache", "forecast", "schedule", "test", "triage",
@@ -1214,7 +1219,7 @@ test("Food style works offline and keyboard rerolls use the committed draft", ()
   assert.equal(await style.inputValue(), "simple");
   await generate.press("Enter");
   await verifyPool(styles.simple);
-  await page.getByText("Browse cues").press("Enter");
+  await page.locator("#browse-cues summary").press("Enter");
   await page.getByRole("combobox", { name: "Available job cues" }).selectOption("test");
   await page.getByRole("button", { name: "Use cue" }).press("Enter");
   assert.match(await heading.textContent(), /for test$/);
@@ -1230,7 +1235,7 @@ test("Cryptids uses optional job cues, keyboard browse and committed rerolls off
   await page.goto(url);
   const generate = await ready(page);
   const theme = page.getByRole("combobox", { name: "Theme" });
-  const browse = page.getByText("Browse cues", { exact: true });
+  const browse = page.locator("#browse-cues summary");
   const reroll = page.getByRole("button", { name: "Reroll names" });
   const rows = page.getByRole("listitem");
   const names = () => rows.allTextContents();
@@ -1296,7 +1301,7 @@ test("Resource names work offline by keyboard and theme switches reset reroll", 
   const theme = page.getByRole("combobox", { name: "Theme" });
   const job = page.getByRole("textbox", { name: "Job word", exact: true });
   const trait = page.getByRole("combobox", { name: "Bot trait" });
-  const browse = page.getByText("Browse cues");
+  const browse = page.locator("#browse-cues summary");
   const reroll = page.getByRole("button", { name: "Reroll names" });
   const heading = page.locator("#result-word");
   const results = page.getByRole("listitem");

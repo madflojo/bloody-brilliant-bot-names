@@ -121,7 +121,7 @@ the [architecture guide](docs/ARCHITECTURE.md) for runtime boundaries.
 
 ## Build from source
 
-Use [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25),
+Use [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26),
 native Clang, a WebAssembly-capable Clang and `wasm-ld`, plus Node.js and
 Python 3 for checks and tests. If the WebAssembly tools are separate from
 your native compiler, set `WASM_CC` and `BLOOD_WASM_LD` to their full paths

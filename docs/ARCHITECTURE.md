@@ -15,7 +15,7 @@ JavaScript adapter. Job words remain in process memory.
    build but would duplicate ranking and fallback behavior, violating P-001.
 
 Use option 1. Native and WebAssembly builds run the same catalog and
-selector from Blood 0.0.25. The root package builds the [CLI entry point](../src/main.blood)
+selector from the pinned Blood toolchain. The root package builds the [CLI entry point](../src/main.blood)
 and [Wasm adapter](../src/wasm.blood) against the [shared selector](../src/generator.blood)
 and [theme sources](../src/themes).
 

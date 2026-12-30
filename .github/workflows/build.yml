@@ -27,13 +27,13 @@ jobs:
           tool_dir="$RUNNER_TEMP/botnames-tools"
           mkdir -p "$tool_dir/blood"
           cd "$tool_dir"
-          curl -fsSL --retry 3 -O https://github.com/anomalyco/blood/releases/download/v0.0.25/blood-0.0.25-linux-x86_64.tar.gz
+          curl -fsSL --retry 3 -O https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-linux-x86_64.tar.gz
           curl -fsSL --retry 3 -O https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-30/wasi-sdk-30.0-x86_64-linux.tar.gz
           sha256sum -c <<'SUMS'
-          0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84  blood-0.0.25-linux-x86_64.tar.gz
+          48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6  blood-0.0.26-linux-x86_64.tar.gz
           0507679dff16814b74516cd969a9b16d2ced1347388024bc7966264648c78bfb  wasi-sdk-30.0-x86_64-linux.tar.gz
           SUMS
-          tar -xzf blood-0.0.25-linux-x86_64.tar.gz -C blood
+          tar -xzf blood-0.0.26-linux-x86_64.tar.gz -C blood
           tar -xzf wasi-sdk-30.0-x86_64-linux.tar.gz
           echo "$tool_dir/blood" >> "$GITHUB_PATH"
           echo "WASM_CC=$tool_dir/wasi-sdk-30.0-x86_64-linux/bin/clang" >> "$GITHUB_ENV"
@@ -89,9 +89,9 @@ jobs:
           tool_dir="$RUNNER_TEMP/botnames-tools"
           mkdir -p "$tool_dir/blood"
           cd "$tool_dir"
-          curl -fsSL --retry 3 -O https://github.com/anomalyco/blood/releases/download/v0.0.25/blood-0.0.25-macos-arm64.tar.gz
-          echo "d480f13c805a11a829297fd5dcc9cb0cef71fbcbbacae87725dd3edaabdbe566  blood-0.0.25-macos-arm64.tar.gz" | shasum -a 256 -c
-          tar -xzf blood-0.0.25-macos-arm64.tar.gz -C blood
+          curl -fsSL --retry 3 -O https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-macos-arm64.tar.gz
+          echo "d057a989731a975d68da322a5cee546b72dff5a0553ae9a7df0bf3cdbe2bf028  blood-0.0.26-macos-arm64.tar.gz" | shasum -a 256 -c
+          tar -xzf blood-0.0.26-macos-arm64.tar.gz -C blood
           echo "$tool_dir/blood" >> "$GITHUB_PATH"
           echo "BLOOD_DB=$tool_dir/store" >> "$GITHUB_ENV"
 

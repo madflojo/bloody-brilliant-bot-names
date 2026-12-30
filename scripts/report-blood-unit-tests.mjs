@@ -77,7 +77,7 @@ function reachabilitySummary() {
     "## Unit-test reachability (static)",
     "",
     "Counts handwritten functions with related tests in Blood’s dependency graph. " +
-      "Blood 0.0.25 supplies no source line, branch, or function-execution coverage for this run.",
+      "This report does not measure source line, branch, or function-execution coverage.",
     "Generated catalog and test functions are excluded. CLI and Wasm also have separate integration checks.",
     "",
     "| Area | Functions with listed unit tests | Handwritten functions |",

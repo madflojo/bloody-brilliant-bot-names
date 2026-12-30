@@ -19,7 +19,7 @@ Use option 1. The [root Blood package](https://github.com/madflojo/bloody-brilli
 It declares only local Random for the [Blood SDK](SDK.md). The [application package](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/app/package.blood)
 owns the [CLI entry point](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/app/src/main.blood), the [Wasm adapter](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/app/src/wasm.blood),
 and their runtime capabilities and exports. The [workspace](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/workspace.blood)
-pins Blood 0.0.25 for both packages. A separate Blood project grants
+pins the Blood compiler for both packages. A separate Blood project grants
 only Random to the SDK dependency and calls `default_names()` or
 `techbro_names(job)`. The other imported functions serve the adapters
 and may change independently of the SDK.
@@ -133,7 +133,7 @@ theme shares the seeded draw and reroll behavior with Food & Beverage.
 [The preview package](https://github.com/madflojo/bloody-brilliant-bot-names/tree/main/preview)
 uses Blood's `http.serve_file` with a finite list of routes for the built
 site. The [package lock](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/preview/package.lock)
-pins `http` and its dependencies to the Blood 0.0.25 release. The separate
+pins `http` and its dependencies to the Blood 0.0.26 release. The separate
 package keeps those dependencies out of the generator and SDK.
 `make preview` uses a separate temporary compiler store. The native
 archive and the optional Docker image use the same preview source and

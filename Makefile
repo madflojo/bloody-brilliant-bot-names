@@ -16,22 +16,25 @@ SITE_NOTICES := $(addprefix $(SITE)/,$(NOTICE_FILES))
 BLOOD_UNIT_REPORT = node scripts/report-blood-unit-tests.mjs "$(BLOOD)"
 CATALOGS := src/themes/techbro_catalog.blood src/themes/food_catalog.blood src/themes/cryptids_catalog.blood src/themes/resource_catalog.blood
 SOURCES := $(CATALOGS) package.blood workspace.blood app/package.blood $(filter-out %_tests.blood,$(wildcard app/src/*.blood)) $(filter-out %_tests.blood,$(wildcard src/*.blood src/themes/*.blood))
+PREVIEW_SOURCES := preview/package.blood preview/package.lock preview/src/main.blood
 
-.PHONY: build cli web check tests unit-report browser-tests linux-archive macos-archive update-techbro-names update-food-names update-cryptid-names update-resource-names verify-selector performance-check
+.PHONY: build cli web preview check tests unit-report browser-tests linux-archive macos-archive update-techbro-names update-food-names update-cryptid-names update-resource-names verify-selector performance-check
 
 build: cli web
 
 cli: $(BUILD)/botnames $(BUILD_NOTICES)
 
-linux-archive: cli
+preview: $(BUILD)/botnames-preview
+
+linux-archive: cli preview $(BUILD)/Dockerfile
 	test "$$(uname -s)-$$(uname -m)" = Linux-x86_64
-	tar -czf $(BUILD)/$(LINUX_ARCHIVE) -C $(BUILD) botnames LICENSE licenses
+	tar -czf $(BUILD)/$(LINUX_ARCHIVE) -C $(BUILD) botnames botnames-preview LICENSE licenses
 	cd $(BUILD) && sha256sum $(LINUX_ARCHIVE) > $(LINUX_ARCHIVE).sha256
 
-macos-archive: cli
+macos-archive: cli preview
 	test "$$(uname -s)-$$(uname -m)" = Darwin-arm64
 	test "$$(lipo -archs $(BUILD)/botnames)" = arm64
-	COPYFILE_DISABLE=1 tar -czf $(BUILD)/$(MACOS_ARCHIVE) -C $(BUILD) botnames LICENSE licenses
+	COPYFILE_DISABLE=1 tar -czf $(BUILD)/$(MACOS_ARCHIVE) -C $(BUILD) botnames botnames-preview LICENSE licenses
 	cd $(BUILD) && shasum -a 256 $(MACOS_ARCHIVE) > $(MACOS_ARCHIVE).sha256
 
 web: $(SITE)/botnames.wasm $(WEB_ASSETS) $(SITE)/guide.html $(DOC_PAGES) $(DOC_SOURCES) $(SITE_NOTICES)
@@ -47,6 +50,22 @@ $(SITE_NOTICES): $(SITE)/%: $(BUILD)/%
 $(BUILD)/botnames: app/src/main.blood $(SOURCES)
 	mkdir -p $(BUILD)
 	$(BLOOD) build botnames_app.main --release -o $@
+
+$(BUILD)/botnames-preview: $(PREVIEW_SOURCES)
+	mkdir -p $(BUILD)
+	@set -eu; \
+	  store=$$(mktemp -d); \
+	  trap 'rm -rf "$$store"' EXIT; \
+	  export BLOOD_DB="$$store"; \
+	  cd preview; \
+	  $(BLOOD) pkg fetch; \
+	  BLOOD_OFFLINE=1 $(BLOOD) check; \
+	  BLOOD_OFFLINE=1 $(BLOOD) lint; \
+	  BLOOD_OFFLINE=1 $(BLOOD) build --release -o ../$@
+
+$(BUILD)/Dockerfile: preview/Dockerfile
+	mkdir -p $(BUILD)
+	cp $< $@
 
 $(SITE)/botnames.wasm: app/src/wasm.blood $(SOURCES)
 	mkdir -p $(SITE)

@@ -127,6 +127,54 @@ distinct general names and ten per supported cue. `make update-cryptid-names`
 projects the pools into Blood and the cue index into the bundled site. The
 theme shares the seeded draw and reroll behavior with Food & Beverage.
 
+## Local web preview
+
+[The preview package](https://github.com/madflojo/bloody-brilliant-bot-names/tree/main/preview)
+uses Blood's `http.serve_file` with a finite list of routes for the built
+site. The [package lock](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/preview/package.lock)
+pins `http` and its dependencies to the Blood 0.0.25 release. The separate
+package keeps those dependencies out of the generator and SDK.
+`make preview` uses a separate temporary compiler store. The native
+archive and the optional Docker image use the same preview source and
+static web bundle.
+
+`botnames-preview SITE [PORT]` serves a trusted, extracted bundle on
+`127.0.0.1:8000` by default. GET and HEAD use the bundle's asset MIME types
+with `nosniff`. Unknown paths and directory paths return 404. Write
+methods return 405 for known routes. Blood rejects symlinked files under
+the bundle. An invalid port or missing index exits 2. The Dockerfile
+runs the Linux x86-64 binary as a non-root user and selects a container-wide
+listener with `--container`. Publish that port to host loopback.
+
+From a clean checkout, install the pinned Blood compiler, native Clang,
+WASI SDK Clang and `wasm-ld`, and Node.js. Set `WASM_CC` and
+`BLOOD_WASM_LD` to the WASI SDK binaries if they are separate from the native
+compiler. The first build fetches the locked Node.js and Blood
+dependencies. Preview and generation run locally once built.
+
+```sh
+npm ci --ignore-scripts
+make web preview
+node --test tests/preview.mjs
+./build/botnames-preview build/site
+```
+
+On Linux x86-64 with Docker and Google Chrome available, assemble and
+verify the same container inputs used by
+[CI](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/.github/workflows/build.yml).
+
+```sh
+make linux-archive
+tar -czf build/botnames-web.tar.gz -C build/site .
+sh tests/docker-preview.sh build
+```
+
+The Docker check builds and starts the image, compares served assets with
+the archive, and rolls five distinct Robotics names after putting Chrome
+offline. The first image build may pull the Ubuntu base image pinned in
+the Dockerfile. See the [local web guide](https://madflojo.github.io/bloody-brilliant-bot-names/index.md#run-the-web-bundle-locally)
+for commands that use downloaded artifacts.
+
 ## Verification
 
 Verify that each active catalog entry appears verbatim through initial seeds and

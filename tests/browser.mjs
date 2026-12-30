@@ -81,7 +81,7 @@ function quickstart(page) {
 
 test("the first roll generates five Robotics names offline without input", () => withPage(async page => {
   await page.setViewportSize({ width: 320, height: 740 });
-  await page.goto(url);
+  await page.goto(process.env.BOTNAMES_PREVIEW_URL || url);
   const generate = await ready(page);
   assert.equal(await page.getByRole("combobox", { name: "Theme" }).inputValue(), "robotics");
   assert.equal(await page.getByRole("combobox", { name: "Bot trait" }).inputValue(), "surprise");

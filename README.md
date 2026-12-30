@@ -50,9 +50,22 @@ sha256sum -c botnames-linux-x86_64.tar.gz.sha256 &&
   tar -xzf botnames-linux-x86_64.tar.gz
 ```
 
-The same artifact includes `botnames-web.tar.gz`. Extract it into a directory,
-serve that directory with `python3 -m http.server --bind 127.0.0.1 8000`, and
-open [localhost on port 8000](http://127.0.0.1:8000/).
+The same artifact includes `botnames-web.tar.gz` and a Dockerfile.
+
+### Preview the website locally
+
+Put the extracted `botnames-preview` for your platform and
+`botnames-web.tar.gz` from the same build in a fresh directory.
+
+```sh
+mkdir site &&
+  tar -xzf botnames-web.tar.gz -C site &&
+  ./botnames-preview site
+```
+
+Open [127.0.0.1:8000](http://127.0.0.1:8000/). See the
+[local web guide](https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#run-the-web-bundle-locally)
+for Docker and alternate ports.
 
 ### Install on your PATH
 
@@ -197,7 +210,8 @@ Reuse the existing stack where it meets the need.
 | Generator and CLI | Blood. One generator and catalog serve the native CLI and the WebAssembly build. |
 | Browser | Static HTML and CSS, JavaScript modules, and WebAssembly. Generation runs on-device. Google Analytics is optional on the hosted site. |
 | Catalogs | Reviewed JSON in [`data/`](data/). Node.js scripts generate the Blood catalogs and browser cue indexes. |
-| Build and verification | Make, Clang and the WASI SDK. Node.js renders the static docs with markdown-it and tests the built interfaces. Blood tests the generator, and Bloodwright runs browser tests in Chrome. Python's standard library serves the site locally. |
+| Local preview | Blood's pinned `http` package serves the static bundle. An optional local Docker image packages the Linux preview executable and web bundle. |
+| Build and verification | Make, Clang and the WASI SDK. Node.js renders the static docs with markdown-it and tests the built interfaces. Blood tests the generator, Bloodwright runs browser tests in Chrome, and Python 3 drives selected CLI tests. |
 | Delivery | GitHub Actions builds the CLI and static bundle. GitHub Pages serves the website. Dependabot checks npm and GitHub Actions updates. |
 
 See [Build from source](#build-from-source) for tool versions and setup, and
@@ -216,12 +230,17 @@ npm ci --ignore-scripts
 make check
 make tests
 ./build/botnames cache
-python3 -m http.server --directory build/site --bind 127.0.0.1 8000
+make preview
+./build/botnames-preview build/site
 ```
 
 Run `make browser-tests` to test the built page in an installed Google Chrome.
 The Bloodwright runner requires Node.js 24.11
 or a later 24 release, or Node.js 25.9 or later. It is used only for browser tests.
+
+`make preview` fetches the locked Blood HTTP package on the first build.
+See the [preview contract and rebuild steps](docs/ARCHITECTURE.md#local-web-preview)
+for clean-checkout verification and the Docker build.
 
 Edit [the TechBro name catalog](data/techbro-names.json) to add curated
 names or vetted sound-alikes. Run `make update-techbro-names` to regenerate

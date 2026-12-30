@@ -132,3 +132,10 @@ builds and tests.
 
 See the [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md),
 and [delivery plan](docs/DELIVERY.md).
+
+## License
+
+The project source is available under the [MIT License](LICENSE). The native
+CLI archives and the Pages and offline web bundles include `LICENSE` and the
+upstream Blood and Unicode notices under `licenses/blood/`. See the
+[notice sources and update instructions](licenses/README.md).

@@ -1,7 +1,7 @@
 # Offline generator architecture
 
 The CLI and browser each call the same Blood generator and read the same
-bundled catalog, as required by [PRD-001](PRD.md). The CLI is a native
+bundled catalog, as required by [PRD-001](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/PRD.md). The CLI is a native
 executable. The browser is a static page with a WebAssembly module and a small
 JavaScript adapter. Job words remain in process memory.
 
@@ -14,11 +14,11 @@ JavaScript adapter. Job words remain in process memory.
 2. Implement separate native and browser generators. That would simplify the
    build but would duplicate ranking and fallback behavior, violating P-001.
 
-Use option 1. The [root Blood package](../package.blood) contains the
-[shared selector](../src/generator.blood) and [theme sources](../src/themes).
-It declares only local Random for the [Blood SDK](SDK.md). The [application package](../app/package.blood)
-owns the [CLI entry point](../app/src/main.blood), the [Wasm adapter](../app/src/wasm.blood),
-and their runtime capabilities and exports. The [workspace](../workspace.blood)
+Use option 1. The [root Blood package](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/package.blood) contains the
+[shared selector](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/src/generator.blood) and [theme sources](https://github.com/madflojo/bloody-brilliant-bot-names/tree/main/src/themes).
+It declares only local Random for the [Blood SDK](SDK.md). The [application package](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/app/package.blood)
+owns the [CLI entry point](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/app/src/main.blood), the [Wasm adapter](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/app/src/wasm.blood),
+and their runtime capabilities and exports. The [workspace](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/workspace.blood)
 pins Blood 0.0.25 for both packages. A separate Blood project can import
 `default_names()` with a Random-only dependency grant. The other imported
 functions serve the adapters and may change independently of the SDK.
@@ -74,24 +74,24 @@ flowchart LR
 
 ## Theme and catalog
 
-[TechBro Rap](../src/themes/techbro.blood) supplies curated, sound-alike, and
+[TechBro Rap](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/src/themes/techbro.blood) supplies curated, sound-alike, and
 generated pools to the shared selector. It also supplies the stride that
 visits its generated patterns. The selector owns input validation, ordering,
 uniqueness, fallback, and serialization. Both adapters use this theme.
 
-The [TechBro name catalog](../data/techbro-names.json) holds ordered curated
+The [TechBro name catalog](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/data/techbro-names.json) holds ordered curated
 and sound-alike pools, source labels, and aliases. Aliases share entries
 while patterns use the caller's job word. Run `make update-techbro-names`
-to regenerate [techbro_catalog.blood](../src/themes/techbro_catalog.blood). `make check` fails when the
+to regenerate [techbro_catalog.blood](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/src/themes/techbro_catalog.blood). `make check` fails when the
 projection differs. The same command projects active cues, aliases, and
 search keywords into the bundled browser index. Names are single-line
 strings of at most 204 UTF-8
 bytes. The builds compile the projection into the binary and Wasm. The
-[reviewed shortlist](techbro-name-shortlist.json) records an earlier review.
+[reviewed shortlist](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/techbro-name-shortlist.json) records an earlier review.
 
 ## Robotics theme
 
-[Robotics](ROBOTICS.md) is opt-in in both adapters. It uses a second
+[Robotics](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/ROBOTICS.md) is opt-in in both adapters. It uses a second
 bounded Blood selector and the additive `bot_generate_robotics` export.
 The legacy CLI form and `bot_generate` export continue to select TechBro Rap.
 
@@ -105,7 +105,7 @@ Food uses the same one-word normalizer and 64-byte input limit as TechBro Rap.
 The additive `bot_generate_food` export follows the existing Wasm buffer
 contract.
 
-The [Food catalog](../data/food-names.json) supplies at least 100 reviewed
+The [Food catalog](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/data/food-names.json) supplies at least 100 reviewed
 general names and ten per exact cue. `make update-food-names` projects
 the pools into Blood and the cue list into the bundled site. The browser
 can use the list without a network request once startup completes. Each
@@ -120,7 +120,7 @@ Valid unmatched cues use the general pool and report the fallback. The
 `bot_generate_cryptids` export uses the existing Wasm buffer contract, with
 an empty input slice for general rolls and the same 64-byte limit as Food.
 
-The [reviewed catalog](../data/cryptid-names.json) supplies at least 100
+The [reviewed catalog](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/data/cryptid-names.json) supplies at least 100
 distinct general names and ten per supported cue. `make update-cryptid-names`
 projects the pools into Blood and the cue index into the bundled site. The
 theme shares the seeded draw and reroll behavior with Food & Beverage.

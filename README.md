@@ -125,7 +125,8 @@ blood pkg lock &&
   ./demo
 ```
 
-See the [SDK guide](docs/SDK.md) for capability and error details.
+See the [SDK guide](https://madflojo.github.io/bloody-brilliant-bot-names/docs/SDK.html)
+for capability and error details.
 
 ## Browser
 
@@ -196,7 +197,7 @@ Reuse the existing stack where it meets the need.
 | Generator and CLI | Blood. One generator and catalog serve the native CLI and the WebAssembly build. |
 | Browser | Static HTML and CSS, JavaScript modules, and WebAssembly. Generation runs on-device. Google Analytics is optional on the hosted site. |
 | Catalogs | Reviewed JSON in [`data/`](data/). Node.js scripts generate the Blood catalogs and browser cue indexes. |
-| Build and verification | Make, Clang and the WASI SDK. Blood tests the generator, Node.js tests the built interfaces, and Bloodwright runs browser tests in Chrome. Python's standard library serves the site locally. |
+| Build and verification | Make, Clang and the WASI SDK. Node.js renders the static docs with markdown-it and tests the built interfaces. Blood tests the generator, and Bloodwright runs browser tests in Chrome. Python's standard library serves the site locally. |
 | Delivery | GitHub Actions builds the CLI and static bundle. GitHub Pages serves the website. Dependabot checks npm and GitHub Actions updates. |
 
 See [Build from source](#build-from-source) for tool versions and setup, and
@@ -211,21 +212,22 @@ your native compiler, set `WASM_CC` and `BLOOD_WASM_LD` to their full paths
 before running Make.
 
 ```sh
+npm ci --ignore-scripts
 make check
 make tests
 ./build/botnames cache
 python3 -m http.server --directory build/site --bind 127.0.0.1 8000
 ```
 
-Run `npm ci --ignore-scripts` and `make browser-tests` to test the built page
-in an installed Google Chrome. The Bloodwright runner requires Node.js 24.11
+Run `make browser-tests` to test the built page in an installed Google Chrome.
+The Bloodwright runner requires Node.js 24.11
 or a later 24 release, or Node.js 25.9 or later. It is used only for browser tests.
 
 Edit [the TechBro name catalog](data/techbro-names.json) to add curated
 names or vetted sound-alikes. Run `make update-techbro-names` to regenerate
 the [compiled catalog](src/themes/techbro_catalog.blood). `make check` detects a stale projection.
 
-Dependabot maintains Actions references and the browser-test dependency. For a Blood
+Dependabot maintains Actions references and npm dependencies. For a Blood
 or WASI SDK update, change the workflow's version and published checksum,
 update the [workspace pin](workspace.blood) and this quickstart, and rerun
 both target builds and tests. For Blood updates, also refresh the

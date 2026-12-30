@@ -52,6 +52,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 <link rel="alternate" type="text/markdown" href="index.md" title="Bot Names quickstart in Markdown">
+<link rel="describedby" type="text/plain" href="llms.txt">
 <script type="module" src="app.mjs"></script>
 <script type="module" src="analytics.mjs"></script>
 <main>
@@ -146,6 +147,7 @@
         <nav aria-label="Documentation sections">
           <a href="#cli-title">CLI</a>
           <a href="#sdk-title">SDK</a>
+          <a href="guide.html">Quickstart</a>
           <a href="index.md">Markdown for agents</a>
         </nav>
       </div>
@@ -155,8 +157,8 @@
         <pre><code>botnames diff</code></pre>
         <p>To get the CLI used in these examples, <a href="https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain">download a current build</a> from a successful <code>main</code> run. Sign in to GitHub, open Artifacts, and unzip the download for your platform.</p>
         <div class="quickstart-links">
-          <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#macos-cli">macOS CLI</a><span>Apple Silicon, macOS 15+</span></div>
-          <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#linux-cli-and-local-web-bundle">Linux CLI and local web bundle</a><span>CLI for Linux x86-64</span></div>
+          <div><a href="guide.html#macos-cli">macOS CLI</a><span>Apple Silicon, macOS 15+</span></div>
+          <div><a href="guide.html#linux-cli-and-local-web-bundle">Linux CLI and local web bundle</a><span>CLI for Linux x86-64</span></div>
         </div>
         <details class="install-instructions">
           <summary>Verify and install the CLI</summary>
@@ -185,8 +187,8 @@
         <h3 id="sdk-title">Blood SDK</h3>
         <p>Call the Blood SDK to roll five distinct Food &amp; Beverage names using local randomness.</p>
         <pre><code>let names = botnames.default_names()?</code></pre>
-        <p><a href="https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/SDK.md">SDK quickstart</a></p>
-        <a href="https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/ARCHITECTURE.md">Architecture guide</a>
+        <p><a href="docs/SDK.html">SDK quickstart</a></p>
+        <a href="docs/ARCHITECTURE.html">Architecture guide</a>
       </section>
       <details class="doc-section web-instructions">
         <summary>Serve the web bundle locally</summary>

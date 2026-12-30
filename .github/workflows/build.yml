@@ -42,9 +42,9 @@ jobs:
 
       - name: Check, build, and test
         run: |
+          npm ci --ignore-scripts --no-audit --no-fund
           make check
           make tests UNIT_TEST_REPORT=1
-          npm ci --ignore-scripts --no-audit --no-fund
           make browser-tests
 
       - name: Verify selector

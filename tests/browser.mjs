@@ -23,7 +23,11 @@ const files = {
   "sitemap.xml": ["sitemap.xml", "application/xml"],
   "llms.txt": ["llms.txt", "text/plain"],
   "index.md": ["index.md", "text/markdown"],
+  "guide.html": ["guide.html", "text/html"],
+  "docs/SDK.html": ["docs/SDK.html", "text/html"],
   "docs/SDK.md": ["docs/SDK.md", "text/markdown"],
+  "docs/ARCHITECTURE.html": ["docs/ARCHITECTURE.html", "text/html"],
+  "docs/ARCHITECTURE.md": ["docs/ARCHITECTURE.md", "text/markdown"],
   "favicon.png": ["favicon.png", "image/png"],
   "botnames.wasm": ["botnames.wasm", "application/wasm"],
 };
@@ -114,16 +118,15 @@ for (const width of [1280, 320]) {
 
     const mac = panel.getByRole("link", { name: "macOS CLI" });
     const linux = panel.getByRole("link", { name: "Linux CLI and local web bundle" });
-    const readme = "https://github.com/madflojo/bloody-brilliant-bot-names#";
-    assert.equal(await mac.getAttribute("href"), `${readme}macos-cli`);
-    assert.equal(await linux.getAttribute("href"), `${readme}linux-cli-and-local-web-bundle`);
+    assert.equal(await mac.getAttribute("href"), "guide.html#macos-cli");
+    assert.equal(await linux.getAttribute("href"), "guide.html#linux-cli-and-local-web-bundle");
 
     await generate.focus();
     await page.keyboard.press("Tab");
     assert(await page.locator("#browse-cues summary").evaluate(element => element === document.activeElement));
     await page.keyboard.press("Tab");
     assert(await page.getByRole("button", { name: "Roll this example" }).evaluate(element => element === document.activeElement));
-    for (const label of ["CLI", "SDK", "Markdown for agents", "download a current build"]) {
+    for (const label of ["CLI", "SDK", "Quickstart", "Markdown for agents", "download a current build"]) {
       await page.keyboard.press("Tab");
       const link = panel.getByRole("link", { name: label, exact: true });
       assert(await link.evaluate(element => element === document.activeElement && element.matches(":focus-visible")), label);
@@ -194,6 +197,45 @@ test("agents can find and fetch the Markdown quickstarts without JavaScript", ()
   assert.match(await index.text(), /bloody-brilliant-bot-names\/index\.md[\s\S]*bloody-brilliant-bot-names\/docs\/SDK\.md/);
 }, { javaScriptEnabled: false }));
 
+test("first-party docs have HTML and paired Markdown without JavaScript", () => withPage(async page => {
+  const publicSite = "https://madflojo.github.io/bloody-brilliant-bot-names/";
+  const docs = [
+    ["Quickstart", "guide.html", "index.md", "Bloody Brilliant Bot Names", "botnames diff"],
+    ["SDK quickstart", "docs/SDK.html", "docs/SDK.md", "Blood SDK", "blood pkg lock"],
+    ["Architecture guide", "docs/ARCHITECTURE.html", "docs/ARCHITECTURE.md", "Offline generator architecture", "botnames"],
+  ];
+  const discovery = await (await fetch(new URL("llms.txt", url))).text();
+  const sitemap = await (await fetch(new URL("sitemap.xml", url))).text();
+  for (const [label, html, markdown, title, example] of docs) {
+    await page.goto(url);
+    await page.getByRole("link", { name: label, exact: true }).click();
+    assert.equal(page.url(), new URL(html, url).href);
+    assert(await page.getByRole("heading", { level: 1, name: title, exact: true }).isVisible());
+    assert((await page.getByRole("main").innerText()).includes(example), example);
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), new URL(html, publicSite).href);
+    const alternate = await page.locator('link[rel="alternate"][type="text/markdown"]').getAttribute("href");
+    assert.equal(new URL(alternate, page.url()).href, new URL(markdown, url).href);
+    assert(discovery.includes(new URL(markdown, publicSite).href));
+    assert(discovery.includes(new URL(html, publicSite).href));
+    assert(sitemap.includes(`<loc>${new URL(html, publicSite).href}</loc>`));
+    const visible = await page.getByRole("link", { name: "Raw Markdown", exact: true }).getAttribute("href");
+    assert.equal(visible, alternate);
+    const raw = await fetch(new URL(visible, page.url()));
+    assert.equal(raw.status, 200);
+    assert.match(raw.headers.get("content-type"), /^text\/markdown\b/);
+    assert((await raw.text()).startsWith(`# ${title}\n`));
+  }
+  for (const [label, anchor] of [
+    ["macOS CLI", "macos-cli"],
+    ["Linux CLI and local web bundle", "linux-cli-and-local-web-bundle"],
+  ]) {
+    await page.goto(url);
+    await page.getByRole("link", { name: label, exact: true }).click();
+    assert.equal(page.url(), new URL(`guide.html#${anchor}`, url).href);
+    assert(await page.locator(`h3#${anchor}`).isVisible());
+  }
+}, { javaScriptEnabled: false }));
+
 test("the suggestion stays separate from an offline roll and returns when results clear", () => withPage(async page => {
   const requests = [];
   page.on("request", request => requests.push(request.url()));
@@ -262,7 +304,7 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   assert.match(instructions, /let names = botnames\.default_names\(\)\?/);
   const sdk = panel.getByRole("link", { name: "SDK quickstart", exact: true });
   assert(await sdk.isVisible());
-  assert.match(await sdk.getAttribute("href"), /\/docs\/SDK\.md$/);
+  assert.equal(await sdk.getAttribute("href"), "docs/SDK.html");
   assert.match(instructions, /Apple Silicon/);
   assert.match(instructions, /Linux x86-64/);
   for (const linkName of ["macOS CLI", "Linux CLI and local web bundle", "download a current build"]) {
@@ -270,7 +312,7 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   }
   const architecture = panel.getByRole("link", { name: "Architecture guide", exact: true });
   assert(await architecture.isVisible());
-  assert.match(await architecture.getAttribute("href"), /\/docs\/ARCHITECTURE\.md$/);
+  assert.equal(await architecture.getAttribute("href"), "docs/ARCHITECTURE.html");
 
   const installation = panel.locator("summary").filter({ hasText: /^Verify and install the CLI$/ });
   assert(await installation.isVisible());
@@ -705,7 +747,8 @@ test("the packaged Pages subpath serves the share image and discovery files", ()
     return [...doc.getElementsByTagNameNS("http://www.sitemaps.org/schemas/sitemap/0.9", "loc")]
       .map(node => node.textContent);
   }, await sitemap.text());
-  assert.deepEqual(locations, [publicSite]);
+  assert.deepEqual(locations, ["", "guide.html", "docs/SDK.html", "docs/ARCHITECTURE.html"]
+    .map(path => new URL(path, publicSite).href));
   const summary = await page.request.get(`${url}llms.txt`);
   assert.equal(summary.status(), 200);
   const text = await summary.text();

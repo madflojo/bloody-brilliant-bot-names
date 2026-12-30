@@ -1,7 +1,7 @@
 # Offline generator architecture
 
 The CLI and browser each call the same Blood generator and read the same
-bundled catalog, as required by [PRD-001](PRD.md). The CLI is a native
+bundled catalog, as required by [PRD-001](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/PRD.md). The CLI is a native
 executable. The browser is a static page with a WebAssembly module and a small
 JavaScript adapter. Job words remain in process memory.
 
@@ -14,10 +14,15 @@ JavaScript adapter. Job words remain in process memory.
 2. Implement separate native and browser generators. That would simplify the
    build but would duplicate ranking and fallback behavior, violating P-001.
 
-Use option 1. Native and WebAssembly builds run the same catalog and
-selector from the pinned Blood toolchain. The root package builds the [CLI entry point](../src/main.blood)
-and [Wasm adapter](../src/wasm.blood) against the [shared selector](../src/generator.blood)
-and [theme sources](../src/themes).
+Use option 1. The [root Blood package](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/package.blood) contains the
+[shared selector](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/src/generator.blood) and [theme sources](https://github.com/madflojo/bloody-brilliant-bot-names/tree/main/src/themes).
+It declares only local Random for the [Blood SDK](SDK.md). The [application package](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/app/package.blood)
+owns the [CLI entry point](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/app/src/main.blood), the [Wasm adapter](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/app/src/wasm.blood),
+and their runtime capabilities and exports. The [workspace](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/workspace.blood)
+pins the Blood compiler for both packages. A separate Blood project grants
+only Random to the SDK dependency and calls `default_names()` or
+`techbro_names(job)`. The other imported functions serve the adapters
+and may change independently of the SDK.
 
 ```mermaid
 flowchart LR
@@ -25,7 +30,7 @@ flowchart LR
     FORM["Static HTML form"] --> JS["JavaScript adapter"]
     JS --> WASM["WebAssembly adapter"]
     WASM --> CORE
-    CORE --> DATA["TechBro Rap, Robotics, Food & Beverage, and Polite Monsters & Cryptids"]
+    CORE --> DATA["TechBro Rap, Robotics, Food & Beverage, Polite Monsters & Cryptids, and Resource names"]
 ```
 
 ## Generator contract
@@ -70,25 +75,27 @@ flowchart LR
 
 ## Theme and catalog
 
-[TechBro Rap](../src/themes/techbro.blood) supplies curated, sound-alike, and
+[TechBro Rap](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/src/themes/techbro.blood) supplies curated, sound-alike, and
 generated pools to the shared selector. It also supplies the stride that
 visits its generated patterns. The selector owns input validation, ordering,
 uniqueness, fallback, and serialization. Both adapters use this theme.
 
-The [TechBro name catalog](../data/techbro-names.json) holds ordered curated
+The [TechBro name catalog](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/data/techbro-names.json) holds ordered curated
 and sound-alike pools, source labels, and aliases. Aliases share entries
 while patterns use the caller's job word. Run `make update-techbro-names`
-to regenerate [techbro_catalog.blood](../src/themes/techbro_catalog.blood). `make check` fails when the
+to regenerate [techbro_catalog.blood](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/src/themes/techbro_catalog.blood). `make check` fails when the
 projection differs. The same command projects active cues, aliases, and
 search keywords into the bundled browser index. Names are single-line
 strings of at most 204 UTF-8
 bytes. The builds compile the projection into the binary and Wasm. The
-[reviewed shortlist](techbro-name-shortlist.json) records an earlier review.
+[reviewed shortlist](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/techbro-name-shortlist.json) records an earlier review.
 
 ## Robotics theme
 
-[Robotics](ROBOTICS.md) is opt-in in both adapters. It uses a second
-bounded Blood selector and the additive `bot_generate_robotics` export.
+[Robotics](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/ROBOTICS.md)
+is the browser's default theme, with Surprise me selected. On the CLI, select
+it with `--theme robotics`. It uses a second bounded Blood selector and the
+additive `bot_generate_robotics` export.
 The legacy CLI form and `bot_generate` export continue to select TechBro Rap.
 
 ## Food & Beverage theme
@@ -101,7 +108,7 @@ Food uses the same one-word normalizer and 64-byte input limit as TechBro Rap.
 The additive `bot_generate_food` export follows the existing Wasm buffer
 contract.
 
-The [Food catalog](../data/food-names.json) supplies at least 100 reviewed
+The [Food catalog](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/data/food-names.json) supplies at least 100 reviewed
 general names and ten per exact cue. `make update-food-names` projects
 the pools into Blood and the cue list into the bundled site. The browser
 can use the list without a network request once startup completes. Each
@@ -116,17 +123,67 @@ Valid unmatched cues use the general pool and report the fallback. The
 `bot_generate_cryptids` export uses the existing Wasm buffer contract, with
 an empty input slice for general rolls and the same 64-byte limit as Food.
 
-The [reviewed catalog](../data/cryptid-names.json) supplies at least 100
+The [reviewed catalog](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/data/cryptid-names.json) supplies at least 100
 distinct general names and ten per supported cue. `make update-cryptid-names`
 projects the pools into Blood and the cue index into the bundled site. The
 theme shares the seeded draw and reroll behavior with Food & Beverage.
+
+## Local web preview
+
+[The preview package](https://github.com/madflojo/bloody-brilliant-bot-names/tree/main/preview)
+uses Blood's `http.serve_file` with a finite list of routes for the built
+site. The [package lock](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/preview/package.lock)
+pins `http` and its dependencies to the Blood 0.0.26 release. The separate
+package keeps those dependencies out of the generator and SDK.
+`make preview` uses a separate temporary compiler store. The native
+archive and the optional Docker image use the same preview source and
+static web bundle.
+
+`botnames-preview SITE [PORT]` serves a trusted, extracted bundle on
+`127.0.0.1:8000` by default. GET and HEAD use the bundle's asset MIME types
+with `nosniff`. Unknown paths and directory paths return 404. Write
+methods return 405 for known routes. Blood rejects symlinked files under
+the bundle. An invalid port or missing index exits 2. The Dockerfile
+runs the Linux x86-64 binary as a non-root user and selects a container-wide
+listener with `--container`. Publish that port to host loopback.
+
+From a clean checkout, install the pinned Blood compiler, native Clang,
+WASI SDK Clang and `wasm-ld`, and Node.js. Set `WASM_CC` and
+`BLOOD_WASM_LD` to the WASI SDK binaries if they are separate from the native
+compiler. The first build fetches the locked Node.js and Blood
+dependencies. Preview and generation run locally once built.
+
+```sh
+npm ci --ignore-scripts
+make web preview
+node --test tests/preview.mjs
+./build/botnames-preview build/site
+```
+
+On Linux x86-64 with Docker and Google Chrome available, assemble and
+verify the same container inputs used by
+[CI](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/.github/workflows/build.yml).
+
+```sh
+make linux-archive
+tar -czf build/botnames-web.tar.gz -C build/site .
+sh tests/docker-preview.sh build
+```
+
+The Docker check builds and starts the image, compares served assets with
+the archive, and rolls five distinct Robotics names after putting Chrome
+offline. The first image build may pull the Ubuntu base image pinned in
+the Dockerfile. See the [local web guide](https://madflojo.github.io/bloody-brilliant-bot-names/index.md#run-the-web-bundle-locally)
+for commands that use downloaded artifacts.
 
 ## Verification
 
 Verify that each active catalog entry appears verbatim through initial seeds and
 rerolls, and that vetted sound-alikes appear only in the fifth slot.
 Exercise fixed-entropy order, curated and generated choices, UTF-8 limits,
-and invalid-then-valid submissions. When changing names or patterns, compare
+and invalid-then-valid submissions. Lock and build a separate Blood consumer
+through a local Git dependency, then verify it can roll general names
+with only Random granted. When changing names or patterns, compare
 ordinary CLI rolls for curated and unfamiliar words. Verify offline keyboard submission,
 reroll without reusing an edited draft, asset-load recovery, and absence of
 storage writes in the browser.

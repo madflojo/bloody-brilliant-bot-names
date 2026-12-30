@@ -1,0 +1,81 @@
+namespace botnames_preview
+
+priv const ASSETS: [str; 25] = [
+    "/",
+    "/index.html",
+    "/guide.html",
+    "/index.md",
+    "/app.mjs",
+    "/analytics.mjs",
+    "/generator.mjs",
+    "/botnames.wasm",
+    "/style.css",
+    "/mascot.webp",
+    "/favicon.png",
+    "/social-card.png",
+    "/techbro-cues.json",
+    "/food-cues.json",
+    "/cryptid-cues.json",
+    "/sitemap.xml",
+    "/llms.txt",
+    "/docs/SDK.html",
+    "/docs/SDK.md",
+    "/docs/ARCHITECTURE.html",
+    "/docs/ARCHITECTURE.md",
+    "/LICENSE",
+    "/licenses/blood/LICENSE",
+    "/licenses/blood/THIRD-PARTY-NOTICES.md",
+    "/licenses/blood/UNICODE-LICENSE.txt",
+]
+
+layer Site(root: std.path.OsPath): http.App needs { std.sys.Fs } {
+    fn routes(mut builder: http.RouterBuilder) fails { http.RouteConflict } {
+        for index in 0..ASSETS.len() {
+            builder.add(.Get, ASSETS[index], index.to_u32())?
+        }
+    }
+
+    fn handle(mut request: http.Request) -> http.Response {
+        if http.unmatched_response(request) is .Some(response) { return response }
+        let path = ASSETS[request.route_id.to_u64()]
+        let file = if path == "/" { "/index.html" } else { path }
+        http.serve_file(root, file, request, http.FileOptions { index: .None, sniff_content_type: false })
+    }
+}
+
+priv const USAGE: str = "Usage: botnames-preview SITE [PORT] [--container]\n"
+
+pub fn main() -> u8 fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() == 1 && args[0] == "--help" {
+            std.sys.Stdio.write_out(USAGE)?
+            return 0
+        }
+        if args.is_empty() || args.len() > 3 || (args.len() == 3 && args[2] != "--container") {
+            std.sys.Stdio.eprintln(USAGE)
+            return 2
+        }
+
+        let port = if args.len() >= 2 { std.num.parse_u64(args[1]) ?? 0 } else { 8000 }
+        if port == 0 || port > 65535 {
+            std.sys.Stdio.eprintln("Port must be between 1 and 65535.")
+            return 2
+        }
+
+        let root = args[0]
+        let valid_site = try {
+            std.sys.Fs.lstat(std.path.join(root, "index.html"))?.kind == std.sys.FileKind.File
+        } catch { std.sys.IoError { .. } => false }
+        if !valid_site {
+            std.sys.Stdio.eprintln("SITE must be an extracted web bundle with index.html.")
+            return 2
+        }
+
+        let address = if args.len() == 3 { http.ANY_ADDR } else { http.LOOPBACK }
+        provide { Site(std.path.OsPath.from_str(root)) } {
+            http.serve_with(port.to_u16(), http.ServeOptions { addr: address }, |_: u64| http.TickAction.Continue)?
+        }
+    }
+    0
+}

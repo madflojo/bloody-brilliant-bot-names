@@ -1,7 +1,15 @@
 # Bloody Brilliant Bot Names
 
-> A browser-based bot name generator by Benjamin Cane. It returns five names per roll and runs locally in the browser after the page loads.
+> A browser-based bot name generator by Benjamin Cane. The browser starts with Robotics and Surprise me, so the first roll needs no input. It returns five names per roll and runs locally after the page loads.
 
-- [Bot name generator](https://madflojo.github.io/bloody-brilliant-bot-names/): TechBro Rap makes stage names from a job word. Robotics pairs traits with surnames of robotics figures. Food & Beverage draws reviewed food names with or without a job cue. Polite Monsters & Cryptids pairs folklore creatures with office life, with an optional job cue.
+## Docs
+
+- [Quickstart Markdown](https://madflojo.github.io/bloody-brilliant-bot-names/index.md): CLI commands, available themes, and how to run the browser bundle locally.
+- [Blood SDK Markdown](https://madflojo.github.io/bloody-brilliant-bot-names/docs/SDK.md): Runnable example for calling the Blood library.
+- [Architecture Markdown](https://madflojo.github.io/bloody-brilliant-bot-names/docs/ARCHITECTURE.md): Generator behavior, theme contracts, and builds.
+- [Quickstart HTML](https://madflojo.github.io/bloody-brilliant-bot-names/guide.html)
+- [Blood SDK HTML](https://madflojo.github.io/bloody-brilliant-bot-names/docs/SDK.html)
+- [Architecture HTML](https://madflojo.github.io/bloody-brilliant-bot-names/docs/ARCHITECTURE.html)
+- [Bot name generator](https://madflojo.github.io/bloody-brilliant-bot-names/): TechBro Rap makes stage names from a job word. Robotics pairs traits with surnames of robotics figures. Food & Beverage draws reviewed food names with or without a job cue. Polite Monsters & Cryptids pairs folklore creatures with office life, with an optional job cue. Resource names roll lowercase `adjective_surname` identifiers.
 - [Source code and CLI instructions](https://github.com/madflojo/bloody-brilliant-bot-names): The website and CLI share the same name generator.
 - [Benjamin Cane](https://bencane.com): Project creator.

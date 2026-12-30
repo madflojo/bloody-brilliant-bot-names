@@ -5,14 +5,14 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; script-src-elem 'self' https://www.googletagmanager.com; style-src 'self'; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; img-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; form-action 'none'; base-uri 'none'">
 <title>Bot Name Generator | Bloody Brilliant Bot Names</title>
-<meta name="description" content="Generate five bot names per roll. Try TechBro Rap, Robotics, Food &amp; Beverage, or Polite Monsters &amp; Cryptids. Runs in your browser and works offline after loading.">
+<meta name="description" content="Generate five bot names per roll. Try TechBro Rap, Robotics, Food &amp; Beverage, Polite Monsters &amp; Cryptids, or Resource names. Runs in your browser and works offline after loading.">
 <link rel="canonical" href="https://madflojo.github.io/bloody-brilliant-bot-names/">
 <link rel="sitemap" type="application/xml" href="https://madflojo.github.io/bloody-brilliant-bot-names/sitemap.xml">
 <link rel="describedby" type="text/plain" href="https://madflojo.github.io/bloody-brilliant-bot-names/llms.txt">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bloody Brilliant Bot Names">
 <meta property="og:title" content="Bot Name Generator | Bloody Brilliant Bot Names">
-<meta property="og:description" content="Generate five bot names per roll. Try TechBro Rap, Robotics, Food &amp; Beverage, or Polite Monsters &amp; Cryptids. Runs in your browser and works offline after loading.">
+<meta property="og:description" content="Generate five bot names per roll. Try TechBro Rap, Robotics, Food &amp; Beverage, Polite Monsters &amp; Cryptids, or Resource names. Runs in your browser and works offline after loading.">
 <meta property="og:url" content="https://madflojo.github.io/bloody-brilliant-bot-names/">
 <meta property="og:image" content="https://madflojo.github.io/bloody-brilliant-bot-names/social-card.png">
 <meta property="og:image:type" content="image/png">
@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="Bloody Brilliant Bot Names beside a winking robot on a lime arcade sticker. Five bot names per roll.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bot Name Generator | Bloody Brilliant Bot Names">
-<meta name="twitter:description" content="Generate five bot names per roll. Try TechBro Rap, Robotics, Food &amp; Beverage, or Polite Monsters &amp; Cryptids. Runs in your browser and works offline after loading.">
+<meta name="twitter:description" content="Generate five bot names per roll. Try TechBro Rap, Robotics, Food &amp; Beverage, Polite Monsters &amp; Cryptids, or Resource names. Runs in your browser and works offline after loading.">
 <meta name="twitter:image" content="https://madflojo.github.io/bloody-brilliant-bot-names/social-card.png">
 <meta name="twitter:image:alt" content="Bloody Brilliant Bot Names beside a winking robot on a lime arcade sticker. Five bot names per roll.">
 <script type="application/ld+json">
@@ -33,7 +33,7 @@
       "@id": "https://madflojo.github.io/bloody-brilliant-bot-names/#app",
       "name": "Bloody Brilliant Bot Names",
       "url": "https://madflojo.github.io/bloody-brilliant-bot-names/",
-      "description": "Generate five bot names per roll. Try TechBro Rap, Robotics, Food & Beverage, or Polite Monsters & Cryptids. Runs in your browser and works offline after loading.",
+      "description": "Generate five bot names per roll. Try TechBro Rap, Robotics, Food & Beverage, Polite Monsters & Cryptids, or Resource names. Runs in your browser and works offline after loading.",
       "image": "https://madflojo.github.io/bloody-brilliant-bot-names/social-card.png",
       "inLanguage": "en",
       "browserRequirements": "Requires JavaScript and WebAssembly.",
@@ -51,6 +51,8 @@
 </script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
+<link rel="alternate" type="text/markdown" href="index.md" title="Bot Names quickstart in Markdown">
+<link rel="describedby" type="text/plain" href="llms.txt">
 <script type="module" src="app.mjs"></script>
 <script type="module" src="analytics.mjs"></script>
 <main>
@@ -58,6 +60,7 @@
     <div class="brand-copy">
       <h1><span>Bloody Brilliant</span> <span>Bot Names</span></h1>
       <p>Roll five bot names. Works offline after loading.</p>
+      <a class="brand-docs" href="#quickstart-title">CLI &amp; SDK setup</a>
     </div>
     <img class="brand-mark" src="mascot.webp" width="512" height="512" alt="">
   </header>
@@ -68,12 +71,13 @@
           <fieldset id="controls" disabled>
             <label for="theme">Theme</label>
             <select id="theme">
-              <option value="techbro">TechBro Rap</option>
               <option value="robotics">Robotics</option>
+              <option value="techbro">TechBro Rap</option>
               <option value="food">Food &amp; Beverage</option>
-              <option value="cryptids">Polite Monsters &amp; Cryptids</option>
+              <option value="cryptids">Cryptids</option>
+              <option value="resource">Resource names</option>
             </select>
-            <div id="job-controls">
+            <div id="job-controls" hidden>
               <label for="job-word" id="job-label">Job word</label>
               <input id="job-word" type="text" aria-describedby="example status" autocomplete="off" spellcheck="false">
               <p id="example">Try diff or cache, or search for a cue such as CI doctor.</p>
@@ -91,7 +95,7 @@
                 <button id="roll-anyway" type="button" hidden>Roll anyway</button>
               </div>
             </div>
-            <div id="trait-controls" hidden>
+            <div id="trait-controls">
               <label for="bot-trait">Bot trait</label>
               <select id="bot-trait" aria-describedby="robotics-example status">
                 <option value="surprise">Surprise me</option>
@@ -108,13 +112,13 @@
                 <option value="sneaky">Sneaky</option>
                 <option value="wobbly">Wobbly</option>
               </select>
-              <p id="robotics-example">Try Sleepy or Surprise me. Traits describe the bot. Surnames reference robotics figures and imply no affiliation or endorsement.</p>
+              <p id="robotics-example">Pair a robot trait with the surname of a robotics figure.</p>
             </div>
             <div class="actions">
               <button type="submit">Generate names</button>
               <button id="reroll" type="button" disabled>Reroll names</button>
             </div>
-            <details id="browse-cues">
+            <details id="browse-cues" hidden>
               <summary>Browse cues</summary>
               <label for="available-cues">Available job cues</label>
               <select id="available-cues"></select>
@@ -125,53 +129,51 @@
         <p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>
         <noscript>Enable JavaScript to run the offline generator.</noscript>
       </div>
-      <section id="results" hidden aria-labelledby="result-word">
-        <h2 id="result-word"></h2>
-        <ul id="result-names" role="list"></ul>
-      </section>
+      <div class="name-card">
+        <section id="starter" aria-labelledby="starter-title">
+          <h2 id="starter-title">Suggested name</h2>
+          <p id="starter-name">Sleepy Asimov</p>
+          <p class="starter-context">Robotics · Sleepy trait</p>
+          <button id="roll-example" type="button" hidden>Roll this example</button>
+        </section>
+        <section id="results" hidden aria-labelledby="result-word">
+          <h2 id="result-word" tabindex="-1"></h2>
+          <ul id="result-names" role="list"></ul>
+        </section>
+      </div>
     </div>
     <section class="quickstart" aria-labelledby="quickstart-title">
       <div class="docs-header">
-        <h2 id="quickstart-title">Run locally</h2>
+        <h2 id="quickstart-title">Documentation</h2>
         <nav aria-label="Documentation sections">
           <a href="#cli-title">CLI</a>
           <a href="#sdk-title">SDK</a>
+          <a href="#self-host-title">Run it yourself</a>
+          <a href="guide.html">Quickstart</a>
+          <a href="index.md">Markdown for agents</a>
         </nav>
       </div>
       <section class="doc-section" aria-labelledby="cli-title">
         <h3 id="cli-title">Command line</h3>
-        <p><a href="https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain">Download builds</a> from the Artifacts section of a successful <code>main</code> run. Sign in to GitHub to download, then unzip the artifact.</p>
+        <p>Generate five code review bot names, one per line.</p>
+        <pre><code>botnames diff</code></pre>
+        <p>Follow the guide for your platform to download, verify, and install a current GitHub Actions build.</p>
         <div class="quickstart-links">
-          <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#macos-cli">macOS CLI</a><span>Apple Silicon, macOS 15+</span></div>
-          <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#linux-cli-and-local-web-bundle">Linux CLI and local web bundle</a><span>CLI for Linux x86-64</span></div>
+          <div><a href="guide.html#macos-cli">macOS CLI</a><span>Apple Silicon, macOS 15+</span></div>
+          <div><a href="guide.html#linux-cli-and-local-web-bundle">Linux CLI</a><span>Linux x86-64</span></div>
         </div>
-        <details class="install-instructions">
-          <summary>Extract and verify the CLI</summary>
-          <p>On macOS, check the SHA-256 file from the same download before extracting.</p>
-          <pre><code>shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &amp;&amp;
-  tar -xzf botnames-macos-arm64.tar.gz</code></pre>
-          <p>On Linux, extract the Linux archive.</p>
-          <pre><code>tar -xzf botnames-linux-x86_64.tar.gz</code></pre>
-        </details>
-        <p>From the extracted directory, run one of these commands. Each roll prints five names, one per line.</p>
-        <dl class="cli-examples">
-          <div><dt>TechBro Rap</dt><dd><code>./botnames diff</code></dd></div>
-          <div><dt>Food puns</dt><dd><code>./botnames --theme food --style puns</code></dd></div>
-          <div><dt>Robotics</dt><dd><code>./botnames --theme robotics sleepy</code></dd></div>
-          <div><dt>Cryptids</dt><dd><code>./botnames --theme cryptids triage</code></dd></div>
-        </dl>
-        <p>Run <code>./botnames --help</code> for the full command list.</p>
+        <p><a href="guide.html#recipes-by-job">CLI recipes by job</a> · <a href="guide.html#troubleshoot-the-cli">Troubleshoot the CLI</a></p>
       </section>
-      <details class="doc-section web-instructions">
-        <summary>Serve the web bundle locally</summary>
-        <p>Extract <code>botnames-web.tar.gz</code>. From the extracted site directory, run:</p>
-        <pre><code>python3 -m http.server --bind 127.0.0.1 8000</code></pre>
-        <p>Open <a href="http://127.0.0.1:8000/">localhost on port 8000</a>.</p>
-      </details>
       <section class="doc-section" aria-labelledby="sdk-title">
         <h3 id="sdk-title">Blood SDK</h3>
-        <p>A public Blood SDK is in development. For shell automation today, read the five names from CLI standard output.</p>
-        <a href="https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/ARCHITECTURE.md">Architecture guide</a>
+        <p>Add <code>botnames</code> to the dependencies in your <code>package.blood</code>. Then call the SDK to roll five distinct Food &amp; Beverage names.</p>
+        <pre><code>let names = botnames.default_names()?</code></pre>
+        <p><a href="docs/SDK.html">SDK quickstart</a> · <a href="docs/ARCHITECTURE.html">Architecture guide</a></p>
+      </section>
+      <section class="doc-section" aria-labelledby="self-host-title">
+        <h3 id="self-host-title">Run it yourself</h3>
+        <p>Run your own copy on localhost with Docker.</p>
+        <p><a href="guide.html#build-and-run-with-docker">Run with Docker</a></p>
       </section>
     </section>
   </div>
@@ -193,15 +195,8 @@
   <p><small>Made by <a href="https://github.com/madflojo">Benjamin Cane</a>
     <span aria-hidden="true">·</span> Made in <a class="icon-link blood-link" href="https://blood-lang.org/" aria-label="Blood" title="Blood"><span aria-hidden="true">🩸</span></a>
   </small></p>
-  <details class="analytics-preference" id="analytics-preference" hidden>
-    <summary>Privacy settings</summary>
-    <div class="privacy-panel">
-      <p id="analytics-disclosure">Google Analytics counts page views after you opt in. It uses cookies. Job cues and generated names stay on your device.
-        <a href="https://policies.google.com/technologies/partner-sites">How Google uses this information</a>.
-      </p>
-      <button id="analytics-toggle" type="button" aria-pressed="false" aria-describedby="analytics-disclosure">Analytics</button>
-      <p id="analytics-status" aria-live="polite"></p>
-    </div>
-  </details>
+  <p><small><a href="https://policies.google.com/technologies/partner-sites">Google Analytics</a>
+    uses cookies to count visits on the hosted homepage.
+  </small></p>
 </footer>
 </html>

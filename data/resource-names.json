@@ -1,0 +1,29 @@
+{
+  "adjectives": [
+    "agile", "amiable", "artful", "breezy", "brisk",
+    "buoyant", "calm", "candid", "careful", "clever",
+    "cozy", "crisp", "curious", "dapper", "deft",
+    "eager", "earnest", "easygoing", "lively", "lucid",
+    "mellow", "merry", "nifty", "nimble", "patient",
+    "plucky", "poised", "quick", "ready", "serene",
+    "sharp", "steady", "sunny", "swift", "tidy",
+    "upbeat", "vivid", "warm", "witty", "zesty"
+  ],
+  "surnames": [
+    "anning", "babbage", "bose", "cannon", "carson",
+    "cerf", "crick", "curie", "dijkstra", "easley",
+    "einstein", "engelbart", "faraday", "fermi", "feynman",
+    "franklin", "goodall", "hamming", "hodgkin", "hopper",
+    "johnson", "knuth", "lamport", "liskov", "lovelace",
+    "maxwell", "mcclintock", "meitner", "mendeleev", "noether",
+    "perlman", "raman", "ramanujan", "rubin", "shannon",
+    "taylor", "tesla", "tharp", "turing", "wu"
+  ],
+  "excluded_pairs": [
+    "ready_cannon",
+    "ready_johnson",
+    "swift_taylor",
+    "warm_cannon",
+    "warm_johnson"
+  ]
+}

@@ -1,77 +1,169 @@
 # Bloody Brilliant Bot Names
 
-Enter one job word and get five TechBro Rap bot names, from Diff Daddy
-to Prod by Dre. The CLI and browser generate names on your device.
+Generate five names for bots and tools on your device, in the browser, at the terminal, or from a Blood app.
+
+![Terminal demo showing five names for a code review bot](docs/assets/cli-demo.gif)
 
 ## Quickstart
 
-Open the [browser app](https://madflojo.github.io/bloody-brilliant-bot-names/),
-enter a job word such as `diff`, and select **Generate names**. Search
-for cues by typing a word or phrase. For example, `CI doctor` suggests
-`diagnose`. Choose a suggestion, open **Browse cues** to see the full list,
-or submit an unfamiliar valid word
-and select **Roll anyway**.
-**Reroll names** uses the last successful selection. Generation and rerolls work
-offline after the page loads. Enter letters and optional digits 0–9, up to
-64 UTF-8 bytes. Surrounding whitespace and case do not affect matching.
+[Try the generator](https://madflojo.github.io/bloody-brilliant-bot-names/) · [Install the CLI](#cli) · [Use the Blood SDK](#blood-sdk)
 
-On the hosted page, open **Privacy settings** in the footer to find the
-**Analytics** switch. It starts off. Turning it on lets Google Analytics use
-cookies to count page views.
-Job words and generated names stay in the browser. Turning it off clears the
-project’s analytics cookies. Other tabs pick up the change when they resume
-or reload.
+Try a roll directly from the extracted archive:
 
-Run `./botnames diff` in a terminal. Each invocation draws five names.
-For some job words, the fifth name is a vetted sound-alike. Try `diff`
-for Diff Leopard or `slice` for Slice-T.
+```console
+$ ./botnames diff
+Side by Side Syd
+Diff Daddy
+Diff Jam
+Big Diff Energy
+Diff Leopard
+```
 
-For [Robotics names](docs/ROBOTICS.md), choose **Robotics** in the browser
-and pick a bot trait or **Surprise me**. In the CLI, try
-`./botnames --theme robotics sleepy`, or omit the trait for a mix.
+## CLI
 
-For **Food & Beverage**, leave the job blank and choose **Mixed**, **Simple**
-(one-word food names), or **Puns**. Pick a cue such as `triage` for job-based
-names. An unfamiliar job rolls from the general Mixed pool. Reroll keeps the
-last submitted choice. In the CLI, try `./botnames --theme food`,
-`./botnames --theme food triage`, or `./botnames --theme food --style puns`.
-Use `--style simple` for Simple.
-
-For **Polite Monsters & Cryptids**, leave the job blank for a mixed roll
-or pick a cue such as `triage` from **Browse cues**. A valid unfamiliar job
-gets a general roll. In the CLI, try `./botnames --theme cryptids` or
-`./botnames --theme cryptids triage`.
+Sign in to GitHub and open a successful [main build][builds]. Under **Artifacts**,
+download and unzip the build for your platform. For tagged versions, see
+[GitHub Releases](https://github.com/madflojo/bloody-brilliant-bot-names/releases).
 
 ### macOS CLI
 
-For Apple Silicon Macs running macOS 15 or later, download the
-`botnames-macos-arm64-<commit SHA>` artifact from a successful
-[main build](https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain).
-Unzip it, then verify, extract, and run the archive contents. See
-[GitHub Releases](https://github.com/madflojo/bloody-brilliant-bot-names/releases)
-for versioned builds and their release notes.
+Use the `botnames-macos-arm64-<commit SHA>` artifact on Apple Silicon with
+macOS 15 or later. In the unzipped folder, run the checksum check and extract
+only if it succeeds.
 
 ```sh
 shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &&
-  tar -xzf botnames-macos-arm64.tar.gz &&
-  ./botnames diff
+  tar -xzf botnames-macos-arm64.tar.gz
 ```
 
-The binary uses an ad hoc signature. This release has no Developer ID
-signature or Apple notarization. If Gatekeeper blocks it, build the CLI
-locally using the instructions below.
+The binary uses an ad hoc signature and ships without Apple notarization.
+If Gatekeeper blocks it, [build the CLI
+from source](#build-from-source).
 
 ### Linux CLI and local web bundle
 
-Download the build artifact from a successful
-[main build](https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain).
-Unzip it, then extract the Linux x86-64 CLI archive and run `./botnames`
-as above. For the static web archive, serve its extracted directory over
-loopback and open [localhost on port 8000](http://127.0.0.1:8000/).
+Use the `botnames-builds-<commit SHA>` artifact on Linux x86-64. In the
+unzipped folder, verify the checksum and extract the archive.
 
 ```sh
-python3 -m http.server --bind 127.0.0.1 8000
+sha256sum -c botnames-linux-x86_64.tar.gz.sha256 &&
+  tar -xzf botnames-linux-x86_64.tar.gz
 ```
+
+The same artifact includes `botnames-web.tar.gz` and a Dockerfile.
+
+### Preview the website locally
+
+Put the extracted `botnames-preview` for your platform and
+`botnames-web.tar.gz` from the same build in a fresh directory.
+
+```sh
+mkdir site &&
+  tar -xzf botnames-web.tar.gz -C site &&
+  ./botnames-preview site
+```
+
+Open [127.0.0.1:8000](http://127.0.0.1:8000/). See the
+[local web guide](https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#run-the-web-bundle-locally)
+for Docker and alternate ports.
+
+### Install on your PATH
+
+After extracting the CLI on macOS or Linux, run these commands from the extracted directory.
+
+```sh
+mkdir -p "$HOME/.local/bin" &&
+  install -m 755 botnames "$HOME/.local/bin/botnames" &&
+  export PATH="$HOME/.local/bin:$PATH"
+```
+
+If needed, add the `export PATH` line to your shell startup file for new terminals.
+
+### CLI recipes
+
+| I want to name… | Run after installing |
+| --- | --- |
+| A code review bot | `botnames diff` |
+| A bot with a food pun | `botnames --theme food --style puns` |
+| A sleepy robot | `botnames --theme robotics sleepy` |
+| A triage bot with a cryptid theme | `botnames --theme cryptids triage` |
+| A tool or file with a Docker-style identifier | `botnames --theme resource` |
+
+Each command prints five names, one per line. Run `botnames --help` for
+all options. Check that your destination accepts underscores in Resource names.
+
+[builds]: https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain
+
+## Blood SDK
+
+With [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25),
+create a new directory and save this `package.blood`. It pins the SDK revision
+used by this example. The library uses local randomness and returns five
+distinct Food & Beverage names.
+
+```text
+Package {
+    name: "demo"
+    entry: "demo.main"
+    caps: [.Random, .Stdio]
+    deps: [Dep {
+        name: "botnames"
+        source: .Git {
+            url: "https://github.com/madflojo/bloody-brilliant-bot-names.git"
+            rev: "5ec62da9a1fbe972d6e0a23a938cfe51c7f0c408"
+        }
+        caps: [.Random]
+    }]
+}
+```
+
+Save this as `src/main.blood`.
+
+```blood
+namespace demo
+
+pub fn main() -> u8 needs { std.sys.Random, std.sys.Stdio } fails { std.os.Errno, std.sys.IoError } {
+    for name in botnames.default_names()? {
+        std.sys.Stdio.write_out("$name\n")?
+    }
+    0
+}
+```
+
+Fetch the dependency once, then build and run from the local cache.
+
+```sh
+blood pkg lock &&
+  BLOOD_OFFLINE=1 blood build -o ./demo &&
+  ./demo
+```
+
+See the [SDK guide](https://madflojo.github.io/bloody-brilliant-bot-names/docs/SDK.html)
+for job-based rolls, capability requirements, and typed error recovery.
+
+## Browser
+
+Open the [generator](https://madflojo.github.io/bloody-brilliant-bot-names/),
+choose a theme, and select **Generate names**. It works offline after loading.
+
+- **TechBro Rap** takes a job word. Type `diff` or search for a cue such as
+  `CI doctor`. Use **Browse cues** to find more. To use a valid unlisted word,
+  select **Roll anyway**. Use letters and optional digits, up to 64 UTF-8 bytes.
+- **Robotics** takes a trait or **Surprise me**. See the [robotics notes](docs/ROBOTICS.md).
+- **Food & Beverage** and **Polite Monsters & Cryptids** accept an optional job
+  cue such as `triage`. A valid unfamiliar cue uses the general pool. For
+  general Food rolls, choose **Mixed**, **Simple**, or **Puns**.
+- **Resource names** generates lowercase `adjective_surname` identifiers.
+
+**Reroll names** uses the last successful selection. Surrounding whitespace
+and case do not affect job matching.
+
+### Privacy
+
+The hosted homepage uses Google Analytics cookies to count visits. The tag
+respects Global Privacy Control and Do Not Track.
+Job words and generated names stay on your device. Local copies of the site
+operate without Analytics.
 
 ## Job cues and reviewed names
 
@@ -98,6 +190,10 @@ distinct reviewed general names and ten for each supported job cue. Run
 `make update-food-names` after editing it to update the compiled catalog
 and browser cue list. Both checks run offline.
 
+The [Resource catalog](data/resource-names.json) defines the adjectives,
+surnames, and excluded combinations. Run `make update-resource-names` after
+editing it to refresh the compiled vocabulary.
+
 The [Polite Monsters & Cryptids catalog](data/cryptid-names.json) contains at
 least 100 distinct reviewed general names and ten per supported cue. Run
 `make update-cryptid-names` after editing it to update the compiled catalog
@@ -111,9 +207,10 @@ Reuse the existing stack where it meets the need.
 | Area | What we use |
 | --- | --- |
 | Generator and CLI | Blood. One generator and catalog serve the native CLI and the WebAssembly build. |
-| Browser | Static HTML and CSS, JavaScript modules, and WebAssembly. Generation runs on-device. Google Analytics is optional on the hosted site. |
+| Browser | Static HTML and CSS, JavaScript modules, and WebAssembly. Generation runs on-device. The hosted homepage measures visits with Google Analytics. |
 | Catalogs | Reviewed JSON in [`data/`](data/). Node.js scripts generate the Blood catalogs and browser cue indexes. |
-| Build and verification | Make, Clang and the WASI SDK. Blood tests the generator, Node.js tests the built interfaces, and Bloodwright runs browser tests in Chrome. Python's standard library serves the site locally. |
+| Local preview | Blood's pinned `http` package serves the static bundle. An optional local Docker image packages the Linux preview executable and web bundle. |
+| Build and verification | Make, Clang and the WASI SDK. Node.js renders the static docs with markdown-it and tests the built interfaces. Blood tests the generator, Bloodwright runs browser tests in Chrome, and Python 3 drives selected CLI tests. |
 | Delivery | GitHub Actions builds the CLI and static bundle. GitHub Pages serves the website. Dependabot checks npm and GitHub Actions updates. |
 
 See [Build from source](#build-from-source) for tool versions and setup, and
@@ -128,27 +225,68 @@ your native compiler, set `WASM_CC` and `BLOOD_WASM_LD` to their full paths
 before running Make.
 
 ```sh
+npm ci --ignore-scripts
 make check
 make tests
 ./build/botnames cache
-python3 -m http.server --directory build/site --bind 127.0.0.1 8000
+make preview
+./build/botnames-preview build/site
 ```
 
-Run `npm ci --ignore-scripts` and `make browser-tests` to test the built page
-in an installed Google Chrome. The Bloodwright runner requires Node.js 24.11
+Run `make browser-tests` to test the built page in an installed Google Chrome.
+The Bloodwright runner requires Node.js 24.11
 or a later 24 release, or Node.js 25.9 or later. It is used only for browser tests.
+
+`make preview` fetches the locked Blood HTTP package on the first build.
+See the [preview contract and rebuild steps](docs/ARCHITECTURE.md#local-web-preview)
+for clean-checkout verification and the Docker build.
 
 Edit [the TechBro name catalog](data/techbro-names.json) to add curated
 names or vetted sound-alikes. Run `make update-techbro-names` to regenerate
 the [compiled catalog](src/themes/techbro_catalog.blood). `make check` detects a stale projection.
 
-Dependabot maintains Actions references and the browser-test dependency. For a Blood
+Dependabot maintains Actions references and npm dependencies. For a Blood
 or WASI SDK update, change the workflow's version and published checksum,
-update the Blood package pin and this quickstart, and rerun both target
-builds and tests.
+update the [workspace pin](workspace.blood) and this quickstart, and rerun
+both target builds and tests. For Blood updates, also refresh the
+[bundled notices](licenses/README.md).
 
 See the [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md),
 and [delivery plan](docs/DELIVERY.md).
+
+## Performance check
+
+Run `make build`, then `make -s performance-check` with the pinned
+compiler on `PATH`. The Ubuntu PR job runs the same check on its built
+artifacts and writes a job summary. The check fails if the sampled native
+CLI or Wasm cases cannot run or return invalid results. Timings are
+informational. The full bundle is measured for size. The existing browser
+suite checks site startup and required assets.
+Current PR runs also sample Resource names. The baseline below predates
+that workload.
+
+These are two consecutive local runs on Apple M2 arm64, macOS 26.6.2,
+Node.js 26.15.0, Blood 0.0.25, and WASI SDK 30.0. The runtime source was
+`4c69d81ea38723cee46a1c1cabc085ea91298be0`. CLI times include spawn to
+exit for 30 fresh processes per cue per run, with the usual OS file cache.
+Wasm setup measures one instantiation and initialization in Node per run.
+Warm Wasm times are medians of seven batch means, with 1,000 warmup rolls
+and 5,000 rolls per batch for each workload. Output checking runs outside
+the timed intervals.
+
+| Measure | First run | Repeat |
+| --- | ---: | ---: |
+| CLI `deploy` p50 / p95 | 1.62 / 3.95 ms | 1.80 / 2.40 ms |
+| CLI `quasar` p50 / p95 | 1.59 / 1.88 ms | 1.60 / 1.64 ms |
+| Wasm setup | 4.44 ms | 0.55 ms |
+| Warm Wasm TechBro `deploy` | 3.60 µs/roll | 3.52 µs/roll |
+| Warm Wasm TechBro `quasar` | 3.60 µs/roll | 3.62 µs/roll |
+| Warm Wasm Robotics surprise | 1.16 µs/roll | 1.16 µs/roll |
+| Warm Wasm Food general | 0.82 µs/roll | 0.82 µs/roll |
+| Warm Wasm Cryptids general | 0.79 µs/roll | 0.78 µs/roll |
+
+Uncompressed sizes were 351,669 bytes for the native CLI, 182,162 for
+Wasm, and 375,103 for the full static bundle, including Wasm.
 
 ## License
 

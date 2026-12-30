@@ -1,41 +1,46 @@
-namespace botnames
+namespace botnames_app
 
 @export("bot_input_limit")
-pub fn input_limit() -> u32 { INPUT_LIMIT.to_u32() }
+pub fn input_limit() -> u32 { botnames.INPUT_LIMIT.to_u32() }
 
 @export("bot_output_limit")
-pub fn output_limit() -> u32 { OUTPUT_LIMIT.to_u32() }
+pub fn output_limit() -> u32 { botnames.OUTPUT_LIMIT.to_u32() }
 
 @export("bot_normalize_job")
 pub fn normalize_job_wasm(input: [u8], mut output: [u8]) -> i32 {
-    write_text(normalized_job(input), mut output)
+    write_text(botnames.normalized_job(input), mut output)
 }
 
 @export("bot_generate")
 pub fn generate_wasm(input: [u8], mut output: [u8], seed: u32, roll: u32) -> i32 {
-    write_text(generate(input, seed, roll), mut output)
+    write_text(botnames.generate(input, seed, roll), mut output)
 }
 
 @export("bot_generate_robotics")
 pub fn generate_robotics_wasm(input: [u8], mut output: [u8], seed: u32, roll: u32) -> i32 {
-    write_text(generate_robotics(input, seed, roll), mut output)
+    write_text(botnames.generate_robotics(input, seed, roll), mut output)
 }
 
 @export("bot_generate_food")
 pub fn generate_food_wasm(input: [u8], mut output: [u8], seed: u32, roll: u32) -> i32 {
-    let result = generate_food(input, seed, roll)
+    let result = botnames.generate_food(input, seed, roll)
     write_text(result.names, mut output)
 }
 
 @export("bot_generate_food_style")
 pub fn generate_food_style_wasm(style: u32, mut output: [u8], seed: u32, roll: u32) -> i32 {
-    write_text(generate_food_style(style, seed, roll), mut output)
+    write_text(botnames.generate_food_style(style, seed, roll), mut output)
 }
 
 @export("bot_generate_cryptids")
 pub fn generate_cryptids_wasm(input: [u8], mut output: [u8], seed: u32, roll: u32) -> i32 {
-    let result = generate_cryptids(input, seed, roll)
+    let result = botnames.generate_cryptids(input, seed, roll)
     write_text(result.names, mut output)
+}
+
+@export("bot_generate_resource")
+pub fn generate_resource_wasm(mut output: [u8], seed: u32, roll: u32) -> i32 {
+    write_text(botnames.generate_resource(seed, roll), mut output)
 }
 
 priv fn write_text(names: str, mut output: [u8]) -> i32 {

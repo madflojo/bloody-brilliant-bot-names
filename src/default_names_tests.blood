@@ -1,0 +1,85 @@
+namespace botnames
+
+priv layer Random.One: std.sys.Random {
+    fn bytes(n: u64) -> Vec<u8> {
+        assert n == 4
+        [1u8, 0u8, 0u8, 0u8]
+    }
+}
+
+priv layer Random.Unavailable: std.sys.Random {
+    fn bytes(_n: u64) -> Vec<u8> fails { std.os.Errno } {
+        fail std.os.Errno { code: 5 }
+    }
+}
+
+test "default names map fixed entropy to an ordered general Food roll" {
+    provide { std.sys.Random.Fixed } {
+        let names = default_names()?
+        assert names.len() == 5
+        assert names == generate_food("", 0x39a820e2, 0).names.lines()
+        assert names == default_names()?
+        let seen: Vec<str> = []
+        for name in names {
+            assert !name.is_empty() && !seen.contains(name)
+            seen.push(name.clone())
+        }
+    }
+}
+
+test "different local entropy changes the roll" {
+    let first = provide { std.sys.Random.Fixed } { default_names()? }
+    let second = provide { Random.One } { default_names()? }
+    assert second == generate_food("", 1, 0).names.lines()
+    assert second != first
+}
+
+test "default names propagate the entropy provider error" {
+    provide { Random.Unavailable } {
+        let code = try { let _ = default_names()?; 0 } catch { std.os.Errno { code } => code }
+        assert code == 5
+    }
+}
+
+test "TechBro SDK uses the existing ordered roll for known, unfamiliar and Unicode jobs" {
+    provide { Random.One } {
+        let padding = "                              "
+        let padded = "${padding}DiFf${padding}"
+        assert padded.len() == 64
+        for job in [padded, "orbit", " ÉTAGE9 "] {
+            let names = techbro_names(job)?
+            assert names == generate(job, 1, 0).lines()
+            assert names.len() == 5
+            let seen: Vec<str> = []
+            for name in names {
+                assert !name.is_empty() && !seen.contains(name)
+                seen.push(name.clone())
+            }
+        }
+    }
+}
+
+test "TechBro SDK rejects invalid jobs before requesting entropy" {
+    provide { Random.Unavailable } {
+        let padding = "                              "
+        let oversized = "${padding}diff${padding} "
+        assert oversized.len() == 65
+        for job in ["", " \t", "808", "two words", "diff/log", oversized] {
+            let rejected = try { let _ = techbro_names(job)?; false } catch {
+                InvalidJob {} => true
+                _ => ?
+            }
+            assert rejected
+        }
+    }
+}
+
+test "TechBro SDK propagates the original entropy provider error for a valid job" {
+    provide { Random.Unavailable } {
+        let code = try { let _ = techbro_names("diff")?; 0 } catch {
+            std.os.Errno { code } => code
+            _ => ?
+        }
+        assert code == 5
+    }
+}

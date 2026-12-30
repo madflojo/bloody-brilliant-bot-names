@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -187,5 +187,84 @@ test("Cryptids projection enforces both catalog floors and a deterministic brows
     assert.match(stale.stderr, /projection is stale: src\/themes\/cryptids_catalog\.blood/i);
   } finally {
     await rm(cwd, { recursive: true, force: true });
+  }
+});
+
+test("Resource projection detects missing or stale files and rejects invalid vocabulary", async () => {
+  const script = fileURLToPath(new URL("../scripts/project-resource-names.mjs", import.meta.url));
+  const cwd = await mkdtemp(join(tmpdir(), "botnames-resource-projection-"));
+  const input = join(cwd, "data", "resource-names.json");
+  const projection = join(cwd, "src", "themes", "resource_catalog.blood");
+  const run = mode => {
+    const result = spawnSync(process.execPath, [script, mode], { cwd, encoding: "utf8" });
+    if (result.error) throw result.error;
+    return result;
+  };
+  try {
+    await mkdir(join(cwd, "data"));
+    await mkdir(join(cwd, "src", "themes"), { recursive: true });
+    const missingInput = run("--check");
+    assert.equal(missingInput.status, 1, missingInput.stderr);
+    assert.match(missingInput.stderr, /resource-names\.json/);
+    const catalog = JSON.parse(await readFile(new URL("../data/resource-names.json", import.meta.url), "utf8"));
+    await writeFile(input, JSON.stringify(catalog));
+    const missingProjection = run("--check");
+    assert.equal(missingProjection.status, 1, missingProjection.stderr);
+    assert.match(missingProjection.stderr, /Resource name projection is stale/);
+    const write = run("--write");
+    assert.equal(write.status, 0, write.stderr);
+    assert.equal(run("--check").status, 0);
+    await writeFile(projection, "// stale\n");
+    assert.match(run("--check").stderr, /Resource name projection is stale/);
+    for (const [invalid, message] of [
+      [{ ...catalog, adjectives: ["NotAscii", ...catalog.adjectives.slice(1)] }, /Invalid Resource adjectives/],
+      [{ ...catalog, surnames: [catalog.surnames[1], ...catalog.surnames.slice(1)] }, /Duplicate Resource surnames/],
+      [{ ...catalog, excluded_pairs: ["missing_taylor"] }, /Invalid Resource exclusion/],
+    ]) {
+      await writeFile(input, JSON.stringify(invalid));
+      const result = run("--write");
+      assert.equal(result.status, 1, result.stderr);
+      assert.match(result.stderr, message);
+    }
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
+test("cached CLI and Wasm builds reject a missing Resource catalog", async () => {
+  const source = fileURLToPath(new URL("../", import.meta.url));
+  const fixture = await mkdtemp(join(tmpdir(), "botnames-resource-build-input-"));
+  const catalog = "src/themes/resource_catalog.blood";
+  const inputs = new Set(["LICENSE", "Makefile", "app", "licenses", "package.blood", "package-lock.json", "src", "web", "workspace.blood"]);
+  const make = (...args) => {
+    const result = spawnSync("make", args, { cwd: fixture, encoding: "utf8" });
+    if (result.error) throw result.error;
+    return result;
+  };
+  try {
+    for (const path of (await readdir(source)).filter(name => inputs.has(name))) {
+      await cp(join(source, path), join(fixture, path), { recursive: true });
+    }
+    await mkdir(join(fixture, "build", "licenses", "blood"), { recursive: true });
+    await mkdir(join(fixture, "build", "site", "licenses", "blood"), { recursive: true });
+    await mkdir(join(fixture, "docs"));
+    await cp(join(source, "docs", "SDK.md"), join(fixture, "docs", "SDK.md"));
+    await cp(join(source, "docs", "ARCHITECTURE.md"), join(fixture, "docs", "ARCHITECTURE.md"));
+    await mkdir(join(fixture, "scripts"));
+    await cp(join(source, "scripts", "render-doc.mjs"), join(fixture, "scripts", "render-doc.mjs"));
+    await mkdir(join(fixture, "build", "site", "docs"));
+    const cached = make("-t", "cli", "web");
+    assert.equal(cached.status, 0, cached.stderr);
+    await access(join(fixture, "build", "botnames"));
+    await access(join(fixture, "build", "site", "botnames.wasm"));
+    const targets = ["cli", "web"];
+    assert.deepEqual(targets.map(target => make("-q", target).status), [0, 0]);
+
+    await rm(join(fixture, catalog));
+    const missing = targets.map(target => make("-q", target));
+    assert.deepEqual(missing.map(result => result.status), [2, 2]);
+    for (const result of missing) assert.ok(result.stderr.includes(catalog), result.stderr);
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
   }
 });

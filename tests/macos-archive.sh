@@ -10,19 +10,22 @@ fi
 
 archive_dir=$(cd "$(dirname "$archive")" && pwd)
 (cd "$archive_dir" && shasum -a 256 -c "$archive_name.sha256")
-# The executable, project license, and three upstream notice files are the payload.
-test "$(tar -tzf "$archive" | awk '!/\/$/ { count++ } END { print count }')" = 5
+# The executables, project license, and three upstream notice files are the payload.
+test "$(tar -tzf "$archive" | awk '!/\/$/ { count++ } END { print count }')" = 6
 
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 tar -xzf "$archive" -C "$scratch"
 sh tests/distribution-notices.sh "$scratch" "${2:-}"
-test "$(lipo -archs "$scratch/botnames")" = arm64
-minimum=$(xcrun vtool -show-build "$scratch/botnames" | awk '$1 == "minos" {print $2}')
-signature=$(codesign --display --verbose=2 "$scratch/botnames" 2>&1 | sed -n 's/^Signature=//p')
-printf 'macOS minimum: %s. Signature: %s.\n' "$minimum" "$signature"
-test "$minimum" = 15.0
-test "$signature" = adhoc
+for binary in botnames botnames-preview; do
+    test "$(lipo -archs "$scratch/$binary")" = arm64
+    minimum=$(xcrun vtool -show-build "$scratch/$binary" | awk '$1 == "minos" {print $2}')
+    signature=$(codesign --display --verbose=2 "$scratch/$binary" 2>&1 | sed -n 's/^Signature=//p')
+    printf '%s macOS minimum: %s. Signature: %s.\n' "$binary" "$minimum" "$signature"
+    test "$minimum" = 15.0
+    test "$signature" = adhoc
+done
+"$scratch/botnames-preview" --help | grep -q 'botnames-preview SITE'
 
 "$scratch/botnames" diff > "$scratch/actual"
 test "$(wc -l < "$scratch/actual" | tr -d ' ')" = 5

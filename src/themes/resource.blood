@@ -1,0 +1,25 @@
+namespace botnames
+
+pub fn generate_resource(seed: u32, roll: u32) -> str {
+    let adjectives = resource_adjectives()
+    let surnames = resource_surnames()
+    let excluded = resource_exclusions()
+    let size = adjectives.len() * surnames.len()
+    // 41 is coprime to 1,600 and advances both words in the 40 × 40 grid.
+    let stride: u64 = 41
+    let start = seed.to_u64() + roll.to_u64() * NAME_COUNT * stride
+    let names: Vec<str> = []
+    for offset in 0..(NAME_COUNT + excluded.len()) {
+        let index = (start + offset * stride) % size
+        let adjective = adjectives[index / surnames.len()]
+        let surname = surnames[index % surnames.len()]
+        let name = "${adjective}_${surname}"
+        if !excluded.contains(name) {
+            names.push(name)
+            if names.len() == NAME_COUNT { break }
+        }
+    }
+    let result = std.text.join(names, "\n")
+    assert names.len() == NAME_COUNT && result.len() <= OUTPUT_LIMIT
+    result
+}

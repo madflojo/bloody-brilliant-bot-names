@@ -42,21 +42,32 @@ jobs:
 
       - name: Check, build, and test
         run: |
+          npm ci --ignore-scripts --no-audit --no-fund
           make check
           make tests UNIT_TEST_REPORT=1
-          npm ci --ignore-scripts --no-audit --no-fund
           make browser-tests
 
       - name: Verify selector
         run: make verify-selector
 
+      - name: Report performance
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 2
+        env:
+          PERFORMANCE_PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PERFORMANCE_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: make performance-check
+
       - name: Package builds and verify distribution notices
         run: |
           tool_dir="$RUNNER_TEMP/botnames-tools/blood"
-          tar -czf build/botnames-linux-x86_64.tar.gz -C build botnames LICENSE licenses
+          make linux-archive
+          sh tests/linux-archive.sh build/botnames-linux-x86_64.tar.gz "$tool_dir"
           tar -czf build/botnames-web.tar.gz -C build/site .
-          sh tests/distribution-notices.sh build/botnames-linux-x86_64.tar.gz "$tool_dir"
           sh tests/distribution-notices.sh build/botnames-web.tar.gz "$tool_dir"
+
+      - name: Test the packaged native and Docker previews
+        run: sh tests/docker-preview.sh build
 
       - name: Upload checked builds
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -65,7 +76,9 @@ jobs:
           name: botnames-builds-${{ github.sha }}
           path: |
             build/botnames-linux-x86_64.tar.gz
+            build/botnames-linux-x86_64.tar.gz.sha256
             build/botnames-web.tar.gz
+            build/Dockerfile
           if-no-files-found: error
 
       - name: Upload the checked static site for Pages
@@ -81,6 +94,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          package-manager-cache: false
 
       - name: Download pinned macOS compiler
         shell: bash
@@ -99,6 +117,7 @@ jobs:
         run: |
           make check
           blood test
+          node --test tests/library-import.mjs
           make macos-archive
           sh tests/macos-archive.sh build/botnames-macos-arm64.tar.gz "$RUNNER_TEMP/botnames-tools/blood"
 

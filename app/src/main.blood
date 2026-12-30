@@ -1,8 +1,8 @@
-namespace botnames
+namespace botnames_app
 
 priv fn usage() -> str {
-    let options = robotics_trait_options("|")
-    "Usage: botnames <job-word>\n       botnames --theme robotics [$options|surprise]\n       botnames --theme food [job-word]\n       botnames --theme food --style simple|puns\n       botnames --theme cryptids [job-word]"
+    let options = botnames.robotics_trait_options("|")
+    "Usage: botnames <job-word>\n       botnames --theme robotics [$options|surprise]\n       botnames --theme food [job-word]\n       botnames --theme food --style simple|puns\n       botnames --theme cryptids [job-word]\n       botnames --theme resource"
 }
 
 pub fn main() -> u8 fails { std.sys.IoError } {
@@ -17,6 +17,7 @@ pub fn main() -> u8 fails { std.sys.IoError } {
         let robotics = theme == "robotics"
         let food = theme == "food"
         let cryptids = theme == "cryptids"
+        let resource = theme == "resource"
         let styled = themed && args.len() >= 3 && (args[2].to_str() ?? "") == "--style"
         let food_style: u32 = if styled && food && args.len() == 4 {
             match args[3].to_str() ?? "" {
@@ -25,8 +26,8 @@ pub fn main() -> u8 fails { std.sys.IoError } {
                 _ => 0
             }
         } else { 0 }
-        if (styled && food_style == 0) ||
-            (themed && (!robotics && !food && !cryptids || (args.len() > 3 && !styled))) ||
+        if (resource && args.len() != 2) || (styled && food_style == 0) ||
+            (themed && (!robotics && !food && !cryptids && !resource || (args.len() > 3 && !styled))) ||
             (!themed && args.len() != 1) {
             std.sys.Stdio.eprintln(usage())
             return 2
@@ -39,31 +40,33 @@ pub fn main() -> u8 fails { std.sys.IoError } {
         }
         let seed = entropy[0].to_u32() | (entropy[1].to_u32() << 8) |
             (entropy[2].to_u32() << 16) | (entropy[3].to_u32() << 24)
-        let names = if robotics {
-            if args.len() == 3 { generate_robotics(args[2].view_of(), seed, 0) }
-            else { generate_robotics("surprise", seed, 0) }
+        let names = if resource {
+            botnames.generate_resource(seed, 0)
+        } else if robotics {
+            if args.len() == 3 { botnames.generate_robotics(args[2].view_of(), seed, 0) }
+            else { botnames.generate_robotics("surprise", seed, 0) }
         } else if food_style != 0 {
-            generate_food_style(food_style, seed, 0)
+            botnames.generate_food_style(food_style, seed, 0)
         } else if food {
-            let result = if args.len() == 3 { generate_food(args[2].view_of(), seed, 0) }
-            else { generate_food("", seed, 0) }
+            let result = if args.len() == 3 { botnames.generate_food(args[2].view_of(), seed, 0) }
+            else { botnames.generate_food("", seed, 0) }
             if result.fell_back { std.sys.Stdio.eprintln("No food names for that job. Using the general food pool.") }
             result.names
         } else if cryptids {
-            let result = if args.len() == 3 { generate_cryptids(args[2].view_of(), seed, 0) }
-            else { generate_cryptids("", seed, 0) }
+            let result = if args.len() == 3 { botnames.generate_cryptids(args[2].view_of(), seed, 0) }
+            else { botnames.generate_cryptids("", seed, 0) }
             if result.fell_back { std.sys.Stdio.eprintln("No Cryptids names for that job. Using the general Cryptids pool.") }
             result.names
         } else {
-            generate(args[0].view_of(), seed, 0)
+            botnames.generate(args[0].view_of(), seed, 0)
         }
         if names.is_empty() {
             if robotics {
-                let options = robotics_trait_options(", ")
+                let options = botnames.robotics_trait_options(", ")
                 std.sys.Stdio.eprintln("Choose a bot trait: $options, or surprise.")
                 return 2
             }
-            std.sys.Stdio.eprintln("Enter one job word with letters and optional digits 0–9, up to $INPUT_LIMIT UTF-8 bytes.")
+            std.sys.Stdio.eprintln("Enter one job word with letters and optional digits 0–9, up to ${botnames.INPUT_LIMIT} UTF-8 bytes.")
             return 2
         }
         std.sys.Stdio.write_out("$names\n")?

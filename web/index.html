@@ -143,45 +143,30 @@
     </div>
     <section class="quickstart" aria-labelledby="quickstart-title">
       <div class="docs-header">
-        <h2 id="quickstart-title">Run locally</h2>
+        <h2 id="quickstart-title">Documentation</h2>
         <nav aria-label="Documentation sections">
+          <a href="#browser-title">Browser</a>
           <a href="#cli-title">CLI</a>
           <a href="#sdk-title">SDK</a>
           <a href="guide.html">Quickstart</a>
           <a href="index.md">Markdown for agents</a>
         </nav>
       </div>
+      <section class="doc-section" aria-labelledby="browser-title">
+        <h3 id="browser-title">Browser generator</h3>
+        <p>Choose <strong>Roll this example</strong> above for a code review bot. In <strong>TechBro Rap</strong>, open <strong>Browse cues</strong> to pick another job word. Choose <strong>Resource names</strong> for a roll without a cue.</p>
+        <p><a href="guide.html#roll-in-a-browser">Browser guide</a> · <a href="guide.html#run-the-web-bundle-locally">Serve the web bundle locally</a></p>
+      </section>
       <section class="doc-section" aria-labelledby="cli-title">
         <h3 id="cli-title">Command line</h3>
         <p>Generate five code review bot names, one per line.</p>
         <pre><code>botnames diff</code></pre>
-        <p>To get the CLI used in these examples, <a href="https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain">download a current build</a> from a successful <code>main</code> run. Sign in to GitHub, open Artifacts, and unzip the download for your platform.</p>
+        <p>Follow the guide for your platform to download, verify, and install a current GitHub Actions build.</p>
         <div class="quickstart-links">
           <div><a href="guide.html#macos-cli">macOS CLI</a><span>Apple Silicon, macOS 15+</span></div>
           <div><a href="guide.html#linux-cli-and-local-web-bundle">Linux CLI and local web bundle</a><span>CLI for Linux x86-64</span></div>
         </div>
-        <details class="install-instructions">
-          <summary>Verify and install the CLI</summary>
-          <p>On macOS, check the SHA-256 file from the same download before extracting.</p>
-          <pre><code>shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &amp;&amp;
-  tar -xzf botnames-macos-arm64.tar.gz</code></pre>
-          <p>On Linux, verify the checksum before extracting.</p>
-          <pre><code>sha256sum -c botnames-linux-x86_64.tar.gz.sha256 &amp;&amp;
-  tar -xzf botnames-linux-x86_64.tar.gz</code></pre>
-          <p>After extracting on macOS or Linux, install the binary for your user account.</p>
-          <pre><code>mkdir -p "$HOME/.local/bin" &amp;&amp;
-  install -m 755 botnames "$HOME/.local/bin/botnames" &amp;&amp;
-  export PATH="$HOME/.local/bin:$PATH"</code></pre>
-          <p>If needed, add the <code>export PATH</code> line to your shell startup file for new terminals.</p>
-        </details>
-        <p>After installing, try another theme from any directory.</p>
-        <dl class="cli-examples">
-          <div><dt>Food puns</dt><dd><code>botnames --theme food --style puns</code></dd></div>
-          <div><dt>Robotics</dt><dd><code>botnames --theme robotics sleepy</code></dd></div>
-          <div><dt>Cryptids</dt><dd><code>botnames --theme cryptids triage</code></dd></div>
-          <div><dt>Docker-style resource names</dt><dd><code>botnames --theme resource</code></dd></div>
-        </dl>
-        <p>Run <code>botnames --help</code> for the full command list.</p>
+        <p><a href="guide.html#recipes-by-job">CLI recipes by job</a> · <a href="guide.html#troubleshoot-the-cli">Troubleshoot the CLI</a></p>
       </section>
       <section class="doc-section" aria-labelledby="sdk-title">
         <h3 id="sdk-title">Blood SDK</h3>
@@ -190,12 +175,6 @@
         <p><a href="docs/SDK.html">SDK quickstart</a></p>
         <a href="docs/ARCHITECTURE.html">Architecture guide</a>
       </section>
-      <details class="doc-section web-instructions">
-        <summary>Serve the web bundle locally</summary>
-        <p>Extract <code>botnames-web.tar.gz</code>. From the extracted site directory, run:</p>
-        <pre><code>python3 -m http.server --bind 127.0.0.1 8000</code></pre>
-        <p>Open <a href="http://127.0.0.1:8000/">localhost on port 8000</a>.</p>
-      </details>
     </section>
   </div>
 </main>

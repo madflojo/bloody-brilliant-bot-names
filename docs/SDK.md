@@ -1,8 +1,23 @@
 # Blood SDK
 
-Call `botnames.default_names()?` from your Blood app to roll five distinct
-names from the general Food & Beverage pool. The call returns a `Vec<str>`
-and uses local randomness. Names may repeat across rolls. If the system
+Call the SDK from your Blood app to roll five distinct names from the
+general Food & Beverage pool.
+
+```blood
+let names = botnames.default_names()?
+```
+
+The call returns a `Vec<str>`. One run of the demo printed these names.
+
+```text
+Chive Talker
+Provolone in a Crowd
+The Soupervisor
+Approve the Stroopwafel
+Crumb As You Are
+```
+
+Rolls use local randomness. Names may repeat across rolls. If the system
 cannot provide randomness, the call returns a `std.os.Errno` failure.
 
 ## Add the dependency
@@ -36,7 +51,8 @@ Package {
 
 ## Make a roll
 
-For the standalone demo, save this entry point at `src/main.blood`.
+For the standalone demo, create a `src` directory and save this entry point
+at `src/main.blood`.
 
 ```blood
 namespace demo
@@ -65,10 +81,10 @@ BLOOD_OFFLINE=1 blood build -o ./demo
 
 ## Choose a theme
 
-The public SDK call uses the general Food & Beverage pool. For a specific
-theme, style, or job cue, use the
-[browser generator](https://madflojo.github.io/bloody-brilliant-bot-names/)
-or the [installed CLI](https://madflojo.github.io/bloody-brilliant-bot-names/index.md#pick-a-theme).
+Use the [browser generator](https://madflojo.github.io/bloody-brilliant-bot-names/)
+or the [installed CLI](https://madflojo.github.io/bloody-brilliant-bot-names/index.md#pick-a-theme)
+to choose a theme, style, or job cue. The SDK call uses the general Food &
+Beverage pool.
 
 | To generate | Run |
 | --- | --- |

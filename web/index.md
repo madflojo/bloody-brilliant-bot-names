@@ -3,27 +3,35 @@
 Generate five names for bots, agents, or tools. Use the [web generator](./),
 a native CLI, or the [Blood SDK](docs/SDK.md). Generation runs on your device.
 
-## Try a roll
+- [Roll in a browser](#roll-in-a-browser)
+- [Install the CLI](#get-the-cli) and [run your first command](#run-your-first-command)
 
-In the [web generator](./), choose a theme and roll. For a code review
-bot, choose **TechBro Rap** and use the cue `diff`. The browser can roll
-and reroll offline after the site loads.
+## Roll in a browser
 
-After [installing the CLI](#get-the-cli), run:
+Open the [generator](./) and choose **Roll this example** for five names
+for a code review bot. Choose **Reroll names** for another set.
 
-```sh
-botnames diff
-```
+To name your own bot, choose a theme and follow its input options.
 
-A successful roll prints five distinct names, one per line on stdout.
-Names can repeat across separate rolls. Diagnostics go to stderr.
-Invalid input exits with status 2.
+- **TechBro Rap** takes one job word. Try `diff` for code review, or open
+  **Browse cues**, select a word, and choose **Use cue** to roll. For a valid
+  word without an exact cue, choose a suggestion or **Roll anyway**.
+- **Food & Beverage** and **Polite Monsters & Cryptids** accept an optional
+  job word. Leave it blank for general names. The Food theme also offers
+  **Mixed**, **Simple**, and **Puns** for general rolls.
+- **Robotics** takes a trait such as **Sleepy**. Choose **Surprise me** for
+  a mix of traits.
+- **Resource names** takes no input. Select the theme and choose
+  **Generate names** for names such as `cozy_cerf`.
+
+The generator can roll and reroll offline after the page loads.
 
 ## Get the CLI
 
 [Download a current main build](https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain)
 from a successful GitHub Actions run. Sign in to GitHub, open its
-**Artifacts** section, and unzip the artifact for your platform.
+**Artifacts** section, and unzip the artifact for
+[Apple Silicon macOS](#macos-cli) or [Linux x86-64](#linux-cli-and-local-web-bundle).
 
 ### macOS CLI
 
@@ -60,19 +68,68 @@ mkdir -p "$HOME/.local/bin" &&
 
 If needed, add the `export PATH` line to your shell startup file for new terminals.
 
+## Run your first command
+
+Run this command after installing the CLI.
+
+```sh
+botnames diff
+```
+
+One run returned these names.
+
+```text
+Diff Jam
+Hunk Hogan
+LL Cool Hunk
+Too Much Diff
+Diff Leopard
+```
+
+A successful roll prints five distinct names, one per line on stdout.
+Names can repeat across runs. Warnings and errors appear on stderr.
+
 ## Pick a theme
 
-| Theme | Example | Input |
+| Theme | How to select it in the CLI | Input |
 | --- | --- | --- |
-| TechBro Rap | `botnames diff` | One job word such as `diff` or `cache`. Browse available cues on the website. |
-| Robotics | `botnames --theme robotics sleepy` | A bot trait, or omit it for a surprise. |
-| Food & Beverage | `botnames --theme food --style puns` | Pick `simple` or `puns` for a general roll, or use a job word such as `triage`. |
-| Polite Monsters & Cryptids | `botnames --theme cryptids triage` | An optional job word. |
-| Resource names | `botnames --theme resource` | No cue. Returns lowercase `adjective_surname` names. |
+| TechBro Rap | Default | A job word such as `diff` or `cache`. |
+| Robotics | `--theme robotics` | An optional trait. Omit it for a mix of traits. |
+| Food & Beverage | `--theme food` | An optional job word, or `--style simple` or `--style puns`. Omit both for a general roll. |
+| Polite Monsters & Cryptids | `--theme cryptids` | An optional job word. Omit it for general names. |
+| Resource names | `--theme resource` | No additional input. Returns lowercase `adjective_surname` names. |
 
-Run `botnames --help` for the full CLI syntax. The Blood SDK's
-`botnames.default_names()` function rolls from the general Food & Beverage
-pool. See the [SDK quickstart](docs/SDK.md) for a complete Blood app.
+### Recipes by job
+
+| I want to name… | Run |
+| --- | --- |
+| A code review bot | `botnames diff` |
+| A sleepy robot | `botnames --theme robotics sleepy` |
+| A ticket triage bot with a food theme | `botnames --theme food triage` |
+| A bot with a food pun | `botnames --theme food --style puns` |
+| A ticket triage bot with a cryptid theme | `botnames --theme cryptids triage` |
+| A tool or file with a Docker-style identifier | `botnames --theme resource` |
+
+Run `botnames --help` for the full CLI syntax and available Robotics traits.
+For an imported Blood app, start with the [SDK quickstart](docs/SDK.md).
+
+## Troubleshoot the CLI
+
+- **The shell reports `botnames: command not found`.** Run
+  `command -v botnames` to check whether the binary is on your path. If it
+  prints no path, [install the binary or restore the PATH entry](#install-on-your-path).
+- **The CLI prints usage or asks for one job word.** TechBro Rap needs a
+  word with at least one letter. Letters and digits `0–9` are valid, up to
+  64 UTF-8 bytes. Try `botnames diff` for code review or
+  `botnames --theme resource` for a roll without a word. Invalid input
+  exits with status 2.
+- **You're using a TechBro Rap word that has no exact cue.** The CLI still
+  generates names for a valid word. For reviewed cues, use **Browse cues**
+  under TechBro Rap in the browser.
+- **The CLI reports no Food or Cryptids names for a job.** An unrecognized
+  valid word returns five names from the general list and prints a warning.
+  Try a cue from **Browse cues** in the corresponding browser theme for
+  names tailored to the job.
 
 ## Run the web bundle locally
 

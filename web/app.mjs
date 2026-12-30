@@ -19,6 +19,7 @@ const choices = document.querySelector("#cue-choices");
 const rollAnyway = document.querySelector("#roll-anyway");
 const reroll = document.querySelector("#reroll");
 const status = document.querySelector("#status");
+const starter = document.querySelector("#starter");
 const results = document.querySelector("#results");
 const heading = document.querySelector("#result-word");
 const list = document.querySelector("#result-names");
@@ -95,6 +96,7 @@ function clearResults() {
   lastRoll = undefined;
   reroll.disabled = true;
   results.hidden = true;
+  starter.hidden = false;
   list.replaceChildren();
 }
 
@@ -144,6 +146,7 @@ function showRoll(selectedTheme, word, seed, roll, style = 0) {
       entry.textContent = name;
       return entry;
     }));
+    starter.hidden = true;
     results.hidden = false;
     const announcement = document.createElement("span");
     announcement.className = "visually-hidden";

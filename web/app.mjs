@@ -74,7 +74,7 @@ function chooseCue(cue) {
   updateFoodStyle();
   input.focus();
   browse.open = false;
-  showRoll(theme.value, cue, undefined, 0);
+  showRoll({ theme: theme.value, word: cue });
 }
 
 function renderPicker(query, fallback) {
@@ -110,17 +110,51 @@ function loadError() {
   status.textContent = "The name generator could not start. Reload the page to try again.";
 }
 
-function showRoll(selectedTheme, word, seed, roll, style = 0) {
+function drawNames({ theme: selectedTheme, word, seed, roll, style }) {
+  switch (selectedTheme) {
+    case "resource": return generator.resource(seed, roll);
+    case "robotics": return generator.robotics(word, seed, roll);
+    case "food": return generator.food(word, seed, roll, style);
+    case "cryptids": return generator.cryptids(seed, roll, word);
+    default: return generator.names(word, seed, roll);
+  }
+}
+
+function describeRoll({ theme: selectedTheme, word, style }) {
+  const ready = "Five names ready.";
+  switch (selectedTheme) {
+    case "resource":
+      return { title: "Resource names", notice: ready };
+    case "robotics": {
+      const selection = [...trait.options].find(option => option.value === word).textContent;
+      return { title: `Robotics names for ${selection}`, notice: ready };
+    }
+    case "food":
+    case "cryptids": {
+      const food = selectedTheme === "food";
+      const pool = food ? "food" : "Cryptids";
+      const title = food ? "Food & Beverage names" : "Polite Monsters & Cryptids names";
+      const cue = generator.normalizeJob(word);
+      if (cue && Object.hasOwn(indexFor(selectedTheme), cue)) {
+        return { title: `${title} for ${cue}`, notice: ready };
+      }
+      return {
+        title: food ? `${title} · ${styleLabels[style]}` : title,
+        notice: cue ? `No ${pool} names for that job. Using the general ${pool} pool${food ? " (Mixed)" : ""}. ${ready}` : ready,
+      };
+    }
+    default:
+      return { title: `Names for ${word.trim()}`, notice: ready };
+  }
+}
+
+function showRoll({ theme: selectedTheme, word = "", seed, roll = 0, style = 0 }) {
   clearPicker();
   try {
-    const entropy = seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
+    const request = { theme: selectedTheme, word, seed: seed ?? crypto.getRandomValues(new Uint32Array(1))[0], roll, style };
+    const names = drawNames(request);
     const robotics = selectedTheme === "robotics";
-    const food = selectedTheme === "food";
-    const cryptids = selectedTheme === "cryptids";
     const resource = selectedTheme === "resource";
-    const draw = robotics ? generator.robotics : food ? generator.food : generator.names;
-    const names = resource ? generator.resource(entropy, roll) :
-      cryptids ? generator.cryptids(entropy, roll, word) : draw(word, entropy, roll, style);
     const field = robotics ? trait : input;
     if (!names) {
       if (resource) throw new Error("Resource generator returned no names");
@@ -132,17 +166,11 @@ function showRoll(selectedTheme, word, seed, roll, style = 0) {
       return;
     }
 
-    lastRoll = { theme: selectedTheme, word, seed: entropy, roll, style };
+    lastRoll = request;
     reroll.disabled = false;
     if (!resource) field.removeAttribute("aria-invalid");
-    const selection = robotics && [...trait.options].find(option => option.value === word).textContent;
-    const cue = food || cryptids ? generator.normalizeJob(word) : null;
-    const matchedCue = cue && Object.hasOwn(indexFor(selectedTheme), cue);
-    const themeHeading = cryptids ? "Polite Monsters & Cryptids names" : "Food & Beverage names";
-    heading.textContent = resource ? "Resource names" : robotics ? `Robotics names for ${selection}` :
-      matchedCue ? `${themeHeading} for ${cue}` :
-      food ? `${themeHeading} · ${styleLabels[style]}` : cryptids ? themeHeading :
-      `Names for ${word.trim()}`;
+    const { title, notice } = describeRoll(request);
+    heading.textContent = title;
     list.replaceChildren(...names.map(name => {
       const entry = document.createElement("li");
       entry.textContent = name;
@@ -152,12 +180,8 @@ function showRoll(selectedTheme, word, seed, roll, style = 0) {
     results.hidden = false;
     const announcement = document.createElement("span");
     announcement.className = "visually-hidden";
-    const context = selectedTheme === "techbro" ? `TechBro Rap. ${heading.textContent}` : heading.textContent;
+    const context = selectedTheme === "techbro" ? `TechBro Rap. ${title}` : title;
     announcement.textContent = ` ${context}. ${names.join(". ")}.`;
-    const poolKind = cryptids ? "Cryptids" : "food";
-    const notice = cue && !matchedCue ?
-      `No ${poolKind} names for that job. Using the general ${poolKind} pool${food ? " (Mixed)" : ""}. Five names ready.` :
-      "Five names ready.";
     status.replaceChildren(notice, announcement);
     const firstName = list.firstElementChild;
     if (firstName.getBoundingClientRect().bottom > window.innerHeight) {
@@ -172,24 +196,24 @@ form.addEventListener("submit", event => {
   event.preventDefault();
   if (!generator) return;
   if (theme.value === "resource") {
-    showRoll("resource", "", undefined, 0);
+    showRoll({ theme: "resource" });
     return;
   }
   if (theme.value === "robotics") {
-    showRoll("robotics", trait.value, undefined, 0);
+    showRoll({ theme: "robotics", word: trait.value });
     return;
   }
 
   const word = input.value;
   if (theme.value === "food" || theme.value === "cryptids") {
     const style = theme.value === "food" && !word.trim() ? styleIds[foodStyle.value] : 0;
-    showRoll(theme.value, word, undefined, 0, style);
+    showRoll({ theme: theme.value, word, style });
     return;
   }
 
   const cue = generator.normalizeJob(word);
   if (cue && Object.hasOwn(techbroCues, cue)) {
-    showRoll("techbro", word, undefined, 0);
+    showRoll({ theme: "techbro", word });
   } else if (cue) {
     clearResults();
     const matches = renderPicker(word, word);
@@ -198,7 +222,7 @@ form.addEventListener("submit", event => {
     status.textContent = matches.length ? `${guidance} Suggestions: ${matches.join(", ")}.` : guidance;
     input.focus();
   } else {
-    showRoll("techbro", word, undefined, 0);
+    showRoll({ theme: "techbro", word });
     if (word.trim()) {
       const matches = renderPicker(word);
       if (matches.length) status.textContent += ` Suggestions: ${matches.join(", ")}.`;
@@ -228,13 +252,12 @@ rollAnyway.addEventListener("click", () => {
   if (!pendingFallback) return;
   const word = pendingFallback;
   input.focus();
-  showRoll("techbro", word, undefined, 0);
+  showRoll({ theme: "techbro", word });
 });
 
 reroll.addEventListener("click", () => {
   if (!lastRoll) return;
-  const { theme: committedTheme, word, seed, roll, style } = lastRoll;
-  showRoll(committedTheme, word, seed, (roll + 1) >>> 0, style);
+  showRoll({ ...lastRoll, roll: (lastRoll.roll + 1) >>> 0 });
 });
 
 function updateTheme() {
@@ -263,7 +286,7 @@ rollExample.addEventListener("click", () => {
   theme.value = "robotics";
   trait.value = "sleepy";
   updateTheme();
-  showRoll(theme.value, trait.value, undefined, 0);
+  showRoll({ theme: theme.value, word: trait.value });
   if (!results.hidden) heading.focus();
 });
 

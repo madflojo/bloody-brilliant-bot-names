@@ -69,7 +69,7 @@ async function withPage(run, options) {
 
 async function ready(page) {
   const button = page.getByRole("button", { name: "Generate names" });
-  await page.waitForFunction(() => !document.querySelector("button").matches(":disabled"));
+  await page.waitForFunction(() => !document.querySelector("#naming button[type=submit]").matches(":disabled"));
   const status = page.getByRole("status");
   assert.match(await status.ariaSnapshot(), /Generator ready/);
   return button;

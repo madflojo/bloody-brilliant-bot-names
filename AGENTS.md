@@ -20,6 +20,10 @@ review and verification.
 
 ## Make a change
 
+- Start with the [tech stack](README.md#tech-stack). When adopting a language,
+  framework, service, runtime dependency, or shared build or verification tool,
+  explain the need and ongoing maintenance cost in the PR. Update the stack
+  inventory in the same change.
 - Start a focused branch from `main`. Agree on observable behavior, errors, and
   compatibility before changing a contract. Add a failing check for new or
   repaired behavior at the affected boundary, then rerun it after the fix.

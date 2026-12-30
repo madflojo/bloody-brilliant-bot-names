@@ -31,6 +31,20 @@ function cli(...args) {
   return result;
 }
 
+async function wasmWordFixture(exportName, outputCapacity) {
+  const { instance: { exports: runtime } } = await WebAssembly.instantiate(wasm);
+  runtime.__wasm_call_ctors?.();
+  const input = runtime.blood_alloc(65, 16) >>> 0;
+  const capacity = outputCapacity ?? runtime.bot_output_limit();
+  const output = runtime.blood_alloc(capacity, 16) >>> 0;
+  const bytesOut = () => new Uint8Array(runtime.memory.buffer, output, capacity);
+  const draw = (bytes, space = capacity) => {
+    new Uint8Array(runtime.memory.buffer, input, bytes.length).set(bytes);
+    return runtime[exportName](input, bytes.length, output, space, 0, 0);
+  };
+  return { runtime, input, output, capacity, bytesOut, draw };
+}
+
 function nameKey(name) {
   return name.trim().toLowerCase().replace(/\s+/gu, " ");
 }
@@ -391,18 +405,13 @@ test("both surfaces reject invalid words and enforce a UTF-8 byte limit", () => 
 });
 
 test("WebAssembly errors leave the output intact and a later call succeeds", async () => {
-  const { instance } = await WebAssembly.instantiate(wasm);
-  const runtime = instance.exports;
-  runtime.__wasm_call_ctors?.();
-  const input = runtime.blood_alloc(65, 16) >>> 0;
-  const capacity = runtime.bot_output_limit();
-  const output = runtime.blood_alloc(capacity, 16) >>> 0;
+  const { runtime, input, output, capacity, bytesOut } = await wasmWordFixture("bot_generate");
   new Uint8Array(runtime.memory.buffer, input, 1).set([255]);
-  new Uint8Array(runtime.memory.buffer, output, capacity).fill(0x2a);
+  bytesOut().fill(0x2a);
   assert.equal(runtime.bot_generate(input, 1, output, capacity, 0, 0), -1);
   new Uint8Array(runtime.memory.buffer, input, 4).set(encoder.encode("diff"));
   assert.equal(runtime.bot_generate(input, 4, output, 8, 0, 0), -2);
-  assert.ok(new Uint8Array(runtime.memory.buffer, output, capacity).every(byte => byte === 0x2a));
+  assert.ok(bytesOut().every(byte => byte === 0x2a));
   const length = runtime.bot_generate(input, 4, output, capacity, 0, 0);
   assert.equal(new TextDecoder().decode(new Uint8Array(runtime.memory.buffer, output, length)), diffNames.join("\n"));
 
@@ -492,17 +501,8 @@ test("Robotics CLI accepts a preset or surprise and keeps five UTF-8 lines", () 
 });
 
 test("Robotics Wasm preserves output on error and recovers on the same instance", async () => {
-  const { instance } = await WebAssembly.instantiate(wasm);
-  const runtime = instance.exports;
-  runtime.__wasm_call_ctors?.();
+  const { runtime, bytesOut: out, draw: run } = await wasmWordFixture("bot_generate_robotics", 1024);
   assert.equal(typeof runtime.bot_generate_robotics, "function");
-  const input = runtime.blood_alloc(65, 16) >>> 0;
-  const output = runtime.blood_alloc(1024, 16) >>> 0;
-  const out = () => new Uint8Array(runtime.memory.buffer, output, 1024);
-  const run = (bytes, capacity = 1024) => {
-    new Uint8Array(runtime.memory.buffer, input, bytes.length).set(bytes);
-    return runtime.bot_generate_robotics(input, bytes.length, output, capacity, 0, 0);
-  };
   out().fill(0x2a);
   for (const invalid of [encoder.encode(""), encoder.encode("fast"), Uint8Array.of(255),
     encoder.encode(" ".repeat(59) + "sleepy")]) {
@@ -627,16 +627,7 @@ test("Food rolls reach every reviewed name and change membership through wrap", 
 });
 
 test("Food Wasm leaves the output untouched on errors and recovers", async () => {
-  const { instance: { exports: runtime } } = await WebAssembly.instantiate(wasm);
-  runtime.__wasm_call_ctors?.();
-  const input = runtime.blood_alloc(65, 16) >>> 0;
-  const capacity = runtime.bot_output_limit();
-  const output = runtime.blood_alloc(capacity, 16) >>> 0;
-  const bytesOut = () => new Uint8Array(runtime.memory.buffer, output, capacity);
-  const run = (bytes, space = capacity) => {
-    new Uint8Array(runtime.memory.buffer, input, bytes.length).set(bytes);
-    return runtime.bot_generate_food(input, bytes.length, output, space, 0, 0);
-  };
+  const { bytesOut, draw: run } = await wasmWordFixture("bot_generate_food");
 
   bytesOut().fill(0x2a);
   for (const invalid of [Uint8Array.of(255), encoder.encode("bad cue"), encoder.encode(" ".repeat(65))]) {
@@ -807,16 +798,7 @@ test("Cryptids seeded job pools match, reroll and fall back without changing the
 });
 
 test("Cryptids Wasm rejects invalid input and undersized output without writing, then recovers", async () => {
-  const { instance: { exports: runtime } } = await WebAssembly.instantiate(wasm);
-  runtime.__wasm_call_ctors?.();
-  const input = runtime.blood_alloc(65, 16) >>> 0;
-  const capacity = runtime.bot_output_limit();
-  const output = runtime.blood_alloc(capacity, 16) >>> 0;
-  const out = () => new Uint8Array(runtime.memory.buffer, output, capacity);
-  const draw = (bytes, space = capacity) => {
-    new Uint8Array(runtime.memory.buffer, input, bytes.length).set(bytes);
-    return runtime.bot_generate_cryptids(input, bytes.length, output, space, 0, 0);
-  };
+  const { capacity, bytesOut: out, draw } = await wasmWordFixture("bot_generate_cryptids");
   out().fill(0x2a);
   for (const malformed of [Uint8Array.of(0xff), encoder.encode("bad cue"), encoder.encode(" ".repeat(65))]) {
     assert.equal(draw(malformed), -1);

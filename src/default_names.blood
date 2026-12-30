@@ -1,0 +1,9 @@
+namespace botnames
+
+/// Generate five general names using local randomness.
+pub fn default_names() -> Vec<str> needs { std.sys.Random } fails { std.os.Errno } {
+    let bytes = std.sys.Random.bytes(4)?
+    let seed = bytes[0].to_u32() | (bytes[1].to_u32() << 8) |
+        (bytes[2].to_u32() << 16) | (bytes[3].to_u32() << 24)
+    generate_food("", seed, 0).names.lines()
+}

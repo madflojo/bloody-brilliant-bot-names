@@ -10,7 +10,7 @@ BUILD_NOTICES := $(addprefix $(BUILD)/,$(NOTICE_FILES))
 SITE_NOTICES := $(addprefix $(SITE)/,$(NOTICE_FILES))
 BLOOD_UNIT_REPORT = node scripts/report-blood-unit-tests.mjs "$(BLOOD)"
 CATALOGS := src/themes/techbro_catalog.blood src/themes/food_catalog.blood src/themes/cryptids_catalog.blood src/themes/resource_catalog.blood
-SOURCES := $(CATALOGS) package.blood $(filter-out %_tests.blood,$(wildcard src/*.blood src/themes/*.blood))
+SOURCES := $(CATALOGS) package.blood workspace.blood app/package.blood $(filter-out %_tests.blood,$(wildcard app/src/*.blood)) $(filter-out %_tests.blood,$(wildcard src/*.blood src/themes/*.blood))
 
 .PHONY: build cli web check tests unit-report browser-tests linux-archive macos-archive update-techbro-names update-food-names update-cryptid-names update-resource-names verify-selector performance-check
 
@@ -39,13 +39,13 @@ $(SITE_NOTICES): $(SITE)/%: $(BUILD)/%
 	mkdir -p $(@D)
 	cp $< $@
 
-$(BUILD)/botnames: $(SOURCES)
+$(BUILD)/botnames: app/src/main.blood $(SOURCES)
 	mkdir -p $(BUILD)
-	$(BLOOD) build --release -o $@
+	$(BLOOD) build botnames_app.main --release -o $@
 
-$(SITE)/botnames.wasm: $(SOURCES)
+$(SITE)/botnames.wasm: app/src/wasm.blood $(SOURCES)
 	mkdir -p $(SITE)
-	$(if $(WASM_CC),BLOOD_CC="$(WASM_CC)") $(BLOOD) build botnames.generate_wasm --target wasm32-unknown-unknown --emit cdylib --release --opt z -o $@
+	$(if $(WASM_CC),BLOOD_CC="$(WASM_CC)") $(BLOOD) build botnames_app.generate_wasm --target wasm32-unknown-unknown --emit cdylib --release --opt z -o $@
 
 $(SITE)/%: web/%
 	mkdir -p $(SITE)
@@ -73,7 +73,7 @@ check:
 
 tests: build
 	$(if $(UNIT_TEST_REPORT),$(BLOOD_UNIT_REPORT),$(BLOOD) test)
-	node --test tests/parity.mjs tests/projection.mjs tests/unit-report.mjs
+	BLOOD="$(BLOOD)" node --test tests/parity.mjs tests/projection.mjs tests/unit-report.mjs tests/library-import.mjs tests/build-dependencies.mjs
 
 unit-report:
 	$(BLOOD_UNIT_REPORT)

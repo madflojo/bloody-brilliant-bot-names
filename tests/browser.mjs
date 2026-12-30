@@ -210,11 +210,15 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
     "./botnames --theme food --style puns",
     "./botnames --theme robotics sleepy",
     "./botnames --theme cryptids triage",
+    "./botnames --theme resource",
     "./botnames --help",
   ]) {
     assert(instructions.includes(command), command);
   }
-  assert.match(instructions, /A public Blood SDK is in development\./);
+  assert.match(instructions, /let names = botnames\.default_names\(\)\?/);
+  const sdk = panel.getByRole("link", { name: "SDK quickstart", exact: true });
+  assert(await sdk.isVisible());
+  assert.match(await sdk.getAttribute("href"), /\/docs\/SDK\.md$/);
   assert.match(instructions, /Apple Silicon/);
   assert.match(instructions, /Linux x86-64/);
   for (const linkName of ["macOS CLI", "Linux CLI and local web bundle", "Download builds"]) {

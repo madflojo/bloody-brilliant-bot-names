@@ -247,6 +247,9 @@ test("cached CLI and Wasm builds reject a missing Resource catalog", async () =>
     }
     await mkdir(join(fixture, "build", "licenses", "blood"), { recursive: true });
     await mkdir(join(fixture, "build", "site", "licenses", "blood"), { recursive: true });
+    await mkdir(join(fixture, "docs"));
+    await cp(join(source, "docs", "SDK.md"), join(fixture, "docs", "SDK.md"));
+    await mkdir(join(fixture, "build", "site", "docs"));
     const cached = make("-t", "cli", "web");
     assert.equal(cached.status, 0, cached.stderr);
     await access(join(fixture, "build", "botnames"));

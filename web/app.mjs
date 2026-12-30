@@ -20,6 +20,7 @@ const rollAnyway = document.querySelector("#roll-anyway");
 const reroll = document.querySelector("#reroll");
 const status = document.querySelector("#status");
 const starter = document.querySelector("#starter");
+const rollExample = document.querySelector("#roll-example");
 const results = document.querySelector("#results");
 const heading = document.querySelector("#result-word");
 const list = document.querySelector("#result-names");
@@ -105,6 +106,7 @@ function loadError() {
   clearResults();
   generator = undefined;
   controls.disabled = true;
+  rollExample.hidden = true;
   status.textContent = "The name generator could not start. Reload the page to try again.";
 }
 
@@ -231,7 +233,7 @@ reroll.addEventListener("click", () => {
   showRoll(committedTheme, word, seed, (roll + 1) >>> 0, style);
 });
 
-theme.addEventListener("change", () => {
+function updateTheme() {
   clearPicker();
   clearResults();
   const robotics = theme.value === "robotics";
@@ -248,6 +250,17 @@ theme.addEventListener("change", () => {
   updateFoodStyle();
   if (!jobs.hidden) showAvailableCues();
   status.textContent = `${theme.selectedOptions[0].textContent} ready.`;
+}
+
+theme.addEventListener("change", updateTheme);
+
+rollExample.addEventListener("click", () => {
+  if (!generator) return;
+  theme.value = "techbro";
+  updateTheme();
+  input.value = "diff";
+  showRoll("techbro", input.value, undefined, 0);
+  if (!results.hidden) heading.focus();
 });
 
 status.textContent = "Loading the name generator…";
@@ -265,6 +278,7 @@ try {
   showAvailableCues();
   generator = await loadGenerator(await response.arrayBuffer());
   controls.disabled = false;
+  rollExample.hidden = false;
   status.textContent = "Generator ready.";
 } catch {
   loadError();

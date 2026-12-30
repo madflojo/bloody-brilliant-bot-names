@@ -39,11 +39,15 @@ pub fn main() -> u8 needs { std.sys.Random, std.sys.Stdio } fails { std.os.Errno
 }
 ```
 
-Run `blood pkg lock` once to fetch and pin the dependency. Then build and
-run the example offline.
+Fetch and lock the pinned dependency once while online.
 
 ```sh
-blood pkg lock --offline
+blood pkg lock
+```
+
+Then build and run the example offline.
+
+```sh
 BLOOD_OFFLINE=1 blood build -o ./demo
 ./demo
 ```

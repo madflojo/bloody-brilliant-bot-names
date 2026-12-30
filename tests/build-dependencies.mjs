@@ -8,15 +8,23 @@ import { test } from "node:test";
 
 const project = fileURLToPath(new URL("../", import.meta.url));
 
-for (const [target, entry] of [["cli", "app/src/main.blood"], ["web", "app/src/wasm.blood"]]) {
-  test(`make ${target} rejects a missing entry even with a cached build`, () => {
+for (const [target, entry] of [
+  ["cli", "app/src/main.blood"],
+  ["web", "app/src/wasm.blood"],
+  ["web", "docs/SDK.md"],
+  ["web", "web/index.md"],
+]) {
+  test(`make ${target} rejects a missing ${entry} even with a cached build`, () => {
     const fixture = mkdtempSync(join(tmpdir(), "botnames-build-dependencies-"));
     try {
       for (const path of ["Makefile", "LICENSE", "licenses", "package.blood", "workspace.blood", "app", "src", "web"]) {
         cpSync(join(project, path), join(fixture, path), { recursive: true });
       }
+      mkdirSync(join(fixture, "docs"));
+      cpSync(join(project, "docs/SDK.md"), join(fixture, "docs/SDK.md"));
       mkdirSync(join(fixture, "build", "licenses", "blood"), { recursive: true });
       mkdirSync(join(fixture, "build", "site", "licenses", "blood"), { recursive: true });
+      mkdirSync(join(fixture, "build", "site", "docs"));
       const make = (...args) => spawnSync("make", args, { cwd: fixture, encoding: "utf8" });
       const cached = make("-t", target);
       assert.equal(cached.status, 0, cached.stderr);

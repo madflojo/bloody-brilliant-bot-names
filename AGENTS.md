@@ -45,3 +45,6 @@ PR description, state the goal, what changes for users, and which contracts or
 catalogs are affected. Include validation commands and results and identify any
 checks you could not run. Report local checks separately from hosted CI, live
 Pages, or downloaded artifact checks.
+
+Identify each required check still outstanding. It keeps the merge checkpoint
+open under the [delivery requirements](docs/DELIVERY.md#review-and-acceptance).

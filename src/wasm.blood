@@ -38,6 +38,11 @@ pub fn generate_cryptids_wasm(input: [u8], mut output: [u8], seed: u32, roll: u3
     write_text(result.names, mut output)
 }
 
+@export("bot_generate_resource")
+pub fn generate_resource_wasm(mut output: [u8], seed: u32, roll: u32) -> i32 {
+    write_text(generate_resource(seed, roll), mut output)
+}
+
 priv fn write_text(names: str, mut output: [u8]) -> i32 {
     if names.is_empty() { return -1 }
     if names.len() > output.len() { return -2 }

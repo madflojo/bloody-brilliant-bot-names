@@ -8,9 +8,10 @@ NOTICE_FILES := LICENSE licenses/blood/LICENSE licenses/blood/THIRD-PARTY-NOTICE
 BUILD_NOTICES := $(addprefix $(BUILD)/,$(NOTICE_FILES))
 SITE_NOTICES := $(addprefix $(SITE)/,$(NOTICE_FILES))
 BLOOD_UNIT_REPORT = node scripts/report-blood-unit-tests.mjs "$(BLOOD)"
-SOURCES := package.blood $(filter-out %_tests.blood,$(wildcard src/*.blood src/themes/*.blood))
+CATALOGS := src/themes/techbro_catalog.blood src/themes/food_catalog.blood src/themes/cryptids_catalog.blood src/themes/resource_catalog.blood
+SOURCES := $(CATALOGS) package.blood $(filter-out %_tests.blood,$(wildcard src/*.blood src/themes/*.blood))
 
-.PHONY: build cli web check tests unit-report browser-tests macos-archive update-techbro-names update-food-names update-cryptid-names verify-selector
+.PHONY: build cli web check tests unit-report browser-tests macos-archive update-techbro-names update-food-names update-cryptid-names update-resource-names verify-selector
 
 build: cli web
 
@@ -53,10 +54,14 @@ update-food-names:
 update-cryptid-names:
 	node scripts/project-cryptid-names.mjs --write
 
+update-resource-names:
+	node scripts/project-resource-names.mjs --write
+
 check:
 	node scripts/project-techbro-names.mjs --check
 	node scripts/project-food-names.mjs --check
 	node scripts/project-cryptid-names.mjs --check
+	node scripts/project-resource-names.mjs --check
 	$(BLOOD) check
 	$(BLOOD) lint
 

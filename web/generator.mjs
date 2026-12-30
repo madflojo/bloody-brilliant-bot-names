@@ -9,6 +9,7 @@ export async function loadGenerator(source) {
     bot_generate_robotics: generateRobotics, bot_generate_food: generateFood,
     bot_generate_food_style: generateFoodStyle,
     bot_generate_cryptids: generateCryptids, bot_normalize_job: normalizeJob,
+    bot_generate_resource: generateResource,
   } = instance.exports;
 
   initialize?.();
@@ -57,5 +58,6 @@ export async function loadGenerator(source) {
     robotics: (trait, seed, roll = 0) => namesWith(generateRobotics, trait, seed, roll),
     food,
     cryptids: (seed, roll = 0, cue = "") => namesWith(generateCryptids, cue, seed, roll),
+    resource: (seed, roll = 0) => splitNames(readOutput(generateResource(output, outputCapacity, seed, roll))),
   };
 }

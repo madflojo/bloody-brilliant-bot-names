@@ -12,7 +12,7 @@ BLOOD_UNIT_REPORT = node scripts/report-blood-unit-tests.mjs "$(BLOOD)"
 CATALOGS := src/themes/techbro_catalog.blood src/themes/food_catalog.blood src/themes/cryptids_catalog.blood src/themes/resource_catalog.blood
 SOURCES := $(CATALOGS) package.blood $(filter-out %_tests.blood,$(wildcard src/*.blood src/themes/*.blood))
 
-.PHONY: build cli web check tests unit-report browser-tests linux-archive macos-archive update-techbro-names update-food-names update-cryptid-names update-resource-names verify-selector
+.PHONY: build cli web check tests unit-report browser-tests linux-archive macos-archive update-techbro-names update-food-names update-cryptid-names update-resource-names verify-selector performance-check
 
 build: cli web
 
@@ -83,3 +83,6 @@ browser-tests: web
 
 verify-selector: build
 	node --test tests/verify-selector.mjs
+
+performance-check:
+	node scripts/check-performance.mjs "$(BLOOD)"

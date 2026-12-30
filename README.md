@@ -159,6 +159,40 @@ builds and tests.
 See the [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md),
 and [delivery plan](docs/DELIVERY.md).
 
+## Performance check
+
+Run `make build`, then `make -s performance-check` with the pinned
+compiler on `PATH`. The Ubuntu PR job runs the same check on its built
+artifacts and writes a job summary. The check fails if the sampled native
+CLI or Wasm cases cannot run or return invalid results. Timings are
+informational. The full bundle is measured for size. The existing browser
+suite checks site startup and required assets.
+Current PR runs also sample Resource names. The baseline below predates
+that workload.
+
+These are two consecutive local runs on Apple M2 arm64, macOS 26.6.2,
+Node.js 26.15.0, Blood 0.0.25, and WASI SDK 30.0. The runtime source was
+`4c69d81ea38723cee46a1c1cabc085ea91298be0`. CLI times include spawn to
+exit for 30 fresh processes per cue per run, with the usual OS file cache.
+Wasm setup measures one instantiation and initialization in Node per run.
+Warm Wasm times are medians of seven batch means, with 1,000 warmup rolls
+and 5,000 rolls per batch for each workload. Output checking runs outside
+the timed intervals.
+
+| Measure | First run | Repeat |
+| --- | ---: | ---: |
+| CLI `deploy` p50 / p95 | 1.62 / 3.95 ms | 1.80 / 2.40 ms |
+| CLI `quasar` p50 / p95 | 1.59 / 1.88 ms | 1.60 / 1.64 ms |
+| Wasm setup | 4.44 ms | 0.55 ms |
+| Warm Wasm TechBro `deploy` | 3.60 µs/roll | 3.52 µs/roll |
+| Warm Wasm TechBro `quasar` | 3.60 µs/roll | 3.62 µs/roll |
+| Warm Wasm Robotics surprise | 1.16 µs/roll | 1.16 µs/roll |
+| Warm Wasm Food general | 0.82 µs/roll | 0.82 µs/roll |
+| Warm Wasm Cryptids general | 0.79 µs/roll | 0.78 µs/roll |
+
+Uncompressed sizes were 351,669 bytes for the native CLI, 182,162 for
+Wasm, and 375,103 for the full static bundle, including Wasm.
+
 ## License
 
 The project source is available under the [MIT License](LICENSE). The native

@@ -50,6 +50,14 @@ jobs:
       - name: Verify selector
         run: make verify-selector
 
+      - name: Report performance
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 2
+        env:
+          PERFORMANCE_PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PERFORMANCE_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: make performance-check
+
       - name: Package builds and verify distribution notices
         run: |
           tool_dir="$RUNNER_TEMP/botnames-tools/blood"

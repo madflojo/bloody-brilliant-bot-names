@@ -9,10 +9,10 @@ In the [web generator](./), choose a theme and roll. For a code review
 bot, choose **TechBro Rap** and use the cue `diff`. The browser can roll
 and reroll offline after the site loads.
 
-In the CLI, run:
+After [installing the CLI](#get-the-cli), run:
 
 ```sh
-./botnames diff
+botnames diff
 ```
 
 A successful roll prints five distinct names, one per line on stdout.
@@ -26,18 +26,27 @@ from a successful GitHub Actions run. Sign in to GitHub and open its
 **Artifacts** section. Choose the [Apple Silicon macOS build](https://github.com/madflojo/bloody-brilliant-bot-names#macos-cli)
 or the [Linux x86-64 bundle](https://github.com/madflojo/bloody-brilliant-bot-names#linux-cli-and-local-web-bundle).
 See the platform instructions for verifying and extracting the archive.
+Then, from the extracted directory, install the binary for your user account:
+
+```sh
+mkdir -p "$HOME/.local/bin" &&
+  install -m 755 botnames "$HOME/.local/bin/botnames" &&
+  export PATH="$HOME/.local/bin:$PATH"
+```
+
+If needed, add the `export PATH` line to your shell startup file for new terminals.
 
 ## Pick a theme
 
 | Theme | Example | Input |
 | --- | --- | --- |
-| TechBro Rap | `./botnames diff` | One job word such as `diff` or `cache`. Browse available cues on the website. |
-| Robotics | `./botnames --theme robotics sleepy` | A bot trait, or omit it for a surprise. |
-| Food & Beverage | `./botnames --theme food --style puns` | Pick `simple` or `puns` for a general roll, or use a job word such as `triage`. |
-| Polite Monsters & Cryptids | `./botnames --theme cryptids triage` | An optional job word. |
-| Resource names | `./botnames --theme resource` | No cue. Returns lowercase `adjective_surname` names. |
+| TechBro Rap | `botnames diff` | One job word such as `diff` or `cache`. Browse available cues on the website. |
+| Robotics | `botnames --theme robotics sleepy` | A bot trait, or omit it for a surprise. |
+| Food & Beverage | `botnames --theme food --style puns` | Pick `simple` or `puns` for a general roll, or use a job word such as `triage`. |
+| Polite Monsters & Cryptids | `botnames --theme cryptids triage` | An optional job word. |
+| Resource names | `botnames --theme resource` | No cue. Returns lowercase `adjective_surname` names. |
 
-Run `./botnames --help` for the full CLI syntax. The Blood SDK's
+Run `botnames --help` for the full CLI syntax. The Blood SDK's
 `botnames.default_names()` function rolls from the general Food & Beverage
 pool. See the [SDK quickstart](docs/SDK.md) for a complete Blood app.
 

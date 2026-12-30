@@ -152,29 +152,34 @@
       <section class="doc-section" aria-labelledby="cli-title">
         <h3 id="cli-title">Command line</h3>
         <p>Generate five code review bot names, one per line.</p>
-        <pre><code>./botnames diff</code></pre>
+        <pre><code>botnames diff</code></pre>
         <p>To get the CLI used in these examples, <a href="https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain">download a current build</a> from a successful <code>main</code> run. Sign in to GitHub, open Artifacts, and unzip the download for your platform.</p>
         <div class="quickstart-links">
           <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#macos-cli">macOS CLI</a><span>Apple Silicon, macOS 15+</span></div>
           <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#linux-cli-and-local-web-bundle">Linux CLI and local web bundle</a><span>CLI for Linux x86-64</span></div>
         </div>
         <details class="install-instructions">
-          <summary>Extract and verify the CLI</summary>
+          <summary>Verify and install the CLI</summary>
           <p>On macOS, check the SHA-256 file from the same download before extracting.</p>
           <pre><code>shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &amp;&amp;
   tar -xzf botnames-macos-arm64.tar.gz</code></pre>
           <p>On Linux, verify the checksum before extracting.</p>
           <pre><code>sha256sum -c botnames-linux-x86_64.tar.gz.sha256 &amp;&amp;
   tar -xzf botnames-linux-x86_64.tar.gz</code></pre>
+          <p>After extracting on macOS or Linux, install the binary for your user account.</p>
+          <pre><code>mkdir -p "$HOME/.local/bin" &amp;&amp;
+  install -m 755 botnames "$HOME/.local/bin/botnames" &amp;&amp;
+  export PATH="$HOME/.local/bin:$PATH"</code></pre>
+          <p>If needed, add the <code>export PATH</code> line to your shell startup file for new terminals.</p>
         </details>
-        <p>Try another theme from the extracted directory.</p>
+        <p>After installing, try another theme from any directory.</p>
         <dl class="cli-examples">
-          <div><dt>Food puns</dt><dd><code>./botnames --theme food --style puns</code></dd></div>
-          <div><dt>Robotics</dt><dd><code>./botnames --theme robotics sleepy</code></dd></div>
-          <div><dt>Cryptids</dt><dd><code>./botnames --theme cryptids triage</code></dd></div>
-          <div><dt>Docker-style resource names</dt><dd><code>./botnames --theme resource</code></dd></div>
+          <div><dt>Food puns</dt><dd><code>botnames --theme food --style puns</code></dd></div>
+          <div><dt>Robotics</dt><dd><code>botnames --theme robotics sleepy</code></dd></div>
+          <div><dt>Cryptids</dt><dd><code>botnames --theme cryptids triage</code></dd></div>
+          <div><dt>Docker-style resource names</dt><dd><code>botnames --theme resource</code></dd></div>
         </dl>
-        <p>Run <code>./botnames --help</code> for the full command list.</p>
+        <p>Run <code>botnames --help</code> for the full command list.</p>
       </section>
       <section class="doc-section" aria-labelledby="sdk-title">
         <h3 id="sdk-title">Blood SDK</h3>

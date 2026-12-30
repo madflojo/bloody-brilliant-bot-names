@@ -1,9 +1,9 @@
 # Robotics theme
 
-Robotics is an opt-in alternative to TechBro Rap. Choose a bot trait or
-**Surprise me**. The generator combines traits with five distinct surnames
-from the reference pool. Traits describe bots. The references imply no
-affiliation or endorsement.
+Robotics is the browser's default theme, with **Surprise me** selected.
+Choose a bot trait to use it for all five names. The generator combines traits
+with five distinct surnames from the reference pool. Traits describe bots. The
+references imply no affiliation or endorsement.
 
 In the CLI, use `botnames --theme robotics [trait]`. Omit the trait or
 enter `surprise` for a mix. Presets are Sleepy, Nimble, Curious, Steady, Zippy,
@@ -13,7 +13,7 @@ stderr and empty stdout.
 
 The browser retains the last successful theme, selection, seed, and roll
 for rerolls. Changing themes or submitting invalid input clears the names
-and reroll state. Once the page loads, both themes generate offline.
+and reroll state. Once the page loads, the browser generates names offline.
 
 ## Reference pool
 

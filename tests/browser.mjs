@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { chromium, test } from "@playwright/test";
-import { roboticsTraits } from "./robotics-fixtures.mjs";
+import { roboticsSurnames, roboticsTraits } from "./robotics-fixtures.mjs";
 import { namePools } from "./catalog.mjs";
 
 const site = resolve(process.env.BOTNAMES_WEB_DIR || "build/site");
@@ -79,6 +79,34 @@ function quickstart(page) {
   return page.getByRole("region", { name: "Documentation" });
 }
 
+test("the first roll generates five Robotics names offline without input", () => withPage(async page => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto(url);
+  const generate = await ready(page);
+  assert.equal(await page.getByRole("combobox", { name: "Theme" }).inputValue(), "robotics");
+  assert.equal(await page.getByRole("combobox", { name: "Bot trait" }).inputValue(), "surprise");
+  assert.equal(await page.locator("#job-controls").isVisible(), false);
+  assert.equal(await page.locator("#browse-cues").isVisible(), false);
+  assert.equal(await page.locator("#results").isVisible(), false);
+  await page.context().setOffline(true);
+  await generate.press("Enter");
+
+  assert(await page.getByRole("heading", { name: "Robotics names for Surprise me" }).isVisible());
+  const names = await page.locator("#result-names li").allTextContents();
+  assert.equal(names.length, 5);
+  assert.equal(new Set(names).size, 5);
+  const traits = new Set();
+  for (const name of names) {
+    const [trait, surname] = name.split(" ");
+    assert(roboticsTraits.includes(trait), name);
+    assert(roboticsSurnames.includes(surname), name);
+    traits.add(trait);
+  }
+  assert.equal(traits.size, 5);
+  assert.match(await page.getByRole("status").ariaSnapshot(), /Five names ready/);
+  assert(await page.getByRole("button", { name: "Reroll names" }).isEnabled());
+}));
+
 async function verifyGeneratorLayout(page, width) {
   assert(await quickstart(page).evaluate((docs, viewportWidth) => {
     const controls = document.querySelector(".control-panel");
@@ -121,6 +149,7 @@ for (const width of [1280, 320]) {
     assert.equal(await mac.getAttribute("href"), "guide.html#macos-cli");
     assert.equal(await linux.getAttribute("href"), "guide.html#linux-cli-and-local-web-bundle");
 
+    await page.locator("#theme").selectOption("techbro");
     await generate.focus();
     await page.keyboard.press("Tab");
     assert(await page.locator("#browse-cues summary").evaluate(element => element === document.activeElement));
@@ -151,10 +180,14 @@ test("the static Suggested name fits on a narrow screen without JavaScript", () 
   const name = starter.locator("#starter-name");
   assert(await name.isVisible());
   const suggestedName = await name.innerText();
-  assert.equal(suggestedName, "Diff Daddy");
-  assert(namePools("diff").curated.includes(suggestedName));
-  assert.match(await starter.innerText(), /TechBro Rap/);
-  assert.match(await starter.innerText(), /\bdiff\b/);
+  assert.equal(suggestedName, "Sleepy Asimov");
+  assert(roboticsTraits.includes("Sleepy"));
+  assert(roboticsSurnames.includes("Asimov"));
+  assert.match(await starter.innerText(), /Robotics.*Sleepy trait/);
+  assert.equal(await page.locator("#theme").inputValue(), "robotics");
+  assert.equal(await page.locator("#bot-trait").inputValue(), "surprise");
+  assert.equal(await page.locator("#job-controls").isVisible(), false);
+  assert.equal(await page.locator("#browse-cues").isVisible(), false);
   assert(await name.evaluate(element => {
     const card = element.closest(".name-card").getBoundingClientRect();
     const text = document.createRange();
@@ -164,7 +197,7 @@ test("the static Suggested name fits on a narrow screen without JavaScript", () 
   assert.equal(await page.locator("#results").isVisible(), false);
 }, { javaScriptEnabled: false }));
 
-test("the starter runs a real offline code review roll with one keyboard action", () => withPage(async page => {
+test("the starter runs a real offline Sleepy Robotics roll with one keyboard action", () => withPage(async page => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto(url);
   await ready(page);
@@ -172,10 +205,13 @@ test("the starter runs a real offline code review roll with one keyboard action"
   await page.context().setOffline(true);
   const starter = page.getByRole("button", { name: "Roll this example" });
   await starter.press("Enter", { timeout: 3500 });
-  assert.equal(await page.locator("#theme").inputValue(), "techbro");
-  assert.equal(await page.locator("#job-word").inputValue(), "diff");
-  assert.equal(await page.locator("#result-names li").count(), 5);
-  const result = page.getByRole("heading", { name: "Names for diff" });
+  assert.equal(await page.locator("#theme").inputValue(), "robotics");
+  assert.equal(await page.locator("#bot-trait").inputValue(), "sleepy");
+  const names = await page.locator("#result-names li").allTextContents();
+  assert.equal(names.length, 5);
+  assert.equal(new Set(names).size, 5);
+  assert(names.every(name => roboticsSurnames.some(surname => name === `Sleepy ${surname}`)));
+  const result = page.getByRole("heading", { name: "Robotics names for Sleepy" });
   assert(await result.evaluate(element => element === document.activeElement));
 }));
 
@@ -249,6 +285,7 @@ test("the suggestion stays separate from an offline roll and returns when result
   await page.goto(url);
   const generate = await ready(page);
   const starter = page.getByRole("region", { name: "Suggested name", exact: true });
+  await page.locator("#theme").selectOption("techbro");
   const input = page.getByRole("textbox", { name: "Job word", exact: true });
   const reroll = page.getByRole("button", { name: "Reroll names", exact: true });
   const results = page.locator("#results");
@@ -349,6 +386,8 @@ for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.
     await page.unroute(path);
     await page.reload();
     assert(await (await ready(page)).isEnabled());
+    assert.equal(await page.locator("#theme").inputValue(), "robotics");
+    assert.equal(await page.locator("#bot-trait").inputValue(), "surprise");
   }));
 }
 
@@ -370,6 +409,7 @@ test("keyboard-only offline use announces validation and results through the sta
     releaseWasm();
   }
   const button = await ready(page);
+  await page.locator("#theme").selectOption("techbro");
   assert(requests.every(request => request.startsWith(url)));
   const initial = requests.length;
   await page.context().setOffline(true);
@@ -436,6 +476,7 @@ test("the offline browser reaches retained shortlist names through real rerolls"
   );
   await page.goto(url);
   const generate = await ready(page);
+  await page.locator("#theme").selectOption("techbro");
   await page.context().setOffline(true);
   const input = page.getByRole("textbox", { name: "Job word", exact: true });
   const reroll = page.getByRole("button", { name: "Reroll names", exact: true });
@@ -477,8 +518,7 @@ test("Robotics works offline, retains the submitted trait, and clears stale stat
   const reroll = page.getByRole("button", { name: "Reroll names" });
   const entries = page.getByRole("listitem");
   const status = page.getByRole("status");
-  assert.equal(await theme.inputValue(), "techbro");
-  await theme.selectOption("robotics");
+  assert.equal(await theme.inputValue(), "robotics");
   assert.equal(await trait.inputValue(), "surprise");
   const menu = await trait.locator("option").evaluateAll(options => options.map(option => option.value));
   assert.deepEqual(menu, ["surprise", ...roboticsTraits.map(preset => preset.toLowerCase())]);
@@ -533,6 +573,7 @@ test("TechBro cue search and explicit fallback work offline with keyboard", () =
   const initialRequests = requests.length;
   const initialURL = page.url();
   await page.context().setOffline(true);
+  await page.locator("#theme").selectOption("techbro");
 
   const input = page.getByRole("textbox", { name: "Job word", exact: true });
   const reroll = page.getByRole("button", { name: "Reroll names" });
@@ -608,6 +649,7 @@ test("TechBro cue search and explicit fallback work offline with keyboard", () =
 test("Browse cues lists every active cue and invalid submissions keep the word correction", () => withPage(async page => {
   await page.goto(url);
   const generate = await ready(page);
+  await page.locator("#theme").selectOption("techbro");
   await page.context().setOffline(true);
   const browse = page.locator("#browse-cues summary");
   await browse.press("Enter");
@@ -645,7 +687,6 @@ test("the local mascot and generator fit narrow screens", () => withPage(async p
     const button = await generate.boundingBox();
     assert.ok(button && button.y + button.height <= 740, `Generate fits above the fold at ${width}px`);
     await page.context().setOffline(true);
-    await page.getByRole("textbox", { name: "Job word" }).fill("diff");
     await generate.press("Enter");
     assert.equal(await page.locator("#result-names li").count(), 5);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
@@ -865,6 +906,7 @@ test("analytics waits for consent, sends one scrubbed page view and clears its c
   await page.goto(`${publicOrigin}/private-referrer?referrer-marker=private`);
   await page.getByRole("link", { name: "Open generator" }).click();
   await ready(page);
+  await page.locator("#theme").selectOption("techbro");
   const preference = await openPrivacySettings(page);
   assert.equal(await preference.getAttribute("aria-pressed", { timeout: 500 }), "false");
   assert.match(await page.evaluate(() => document.referrer), /referrer-marker/);
@@ -1308,6 +1350,7 @@ test("Resource names work offline by keyboard and theme switches reset reroll", 
   const status = page.getByRole("status");
   const catalog = async () => JSON.parse(await readFile(new URL("../data/resource-names.json", import.meta.url), "utf8"));
 
+  await theme.selectOption("techbro");
   await job.fill("diff");
   await generate.press("Enter");
   await heading.filter({ hasText: "Names for diff" }).waitFor();

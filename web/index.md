@@ -8,8 +8,12 @@ a native CLI, or the [Blood SDK](docs/SDK.md). Generation runs on your device.
 
 ## Roll in a browser
 
-Open the [generator](./) and choose **Roll this example** for five names
-for a code review bot. Choose **Reroll names** for another set.
+Open the [generator](./) and choose **Generate names**. **Robotics** starts
+with **Surprise me** selected, so you get five names with a mix of traits
+without typing. Choose **Reroll names** for another set.
+
+For a roll with one trait, choose **Roll this example** under **Sleepy Asimov**.
+The shortcut selects **Sleepy** and rolls five names with that trait.
 
 To name your own bot, choose a theme and follow its input options.
 

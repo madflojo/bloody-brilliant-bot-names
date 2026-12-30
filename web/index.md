@@ -137,13 +137,41 @@ For an imported Blood app, start with the [SDK quickstart](docs/SDK.md).
 
 ## Run the web bundle locally
 
-Unzip the Linux and web build artifact, then unpack `botnames-web.tar.gz`.
-Open a terminal in the extracted site directory and run:
+Download the [build artifacts](#get-the-cli) from the same
+successful `main` run. Use the verified Linux x86-64 or Apple Silicon macOS
+archive for the `botnames-preview` executable. Both platforms get the site
+files from `botnames-web.tar.gz` in the Linux and web build artifact.
+
+### Run the Blood preview
+
+In a fresh directory with the extracted executable and the web archive, run:
 
 ```sh
-python3 -m http.server --bind 127.0.0.1 8000
+mkdir site &&
+  tar -xzf botnames-web.tar.gz -C site &&
+  ./botnames-preview site
 ```
 
-Open [localhost on port 8000](http://127.0.0.1:8000/). The web app runs
-in your browser. See the [source repository](https://github.com/madflojo/bloody-brilliant-bot-names)
-for build instructions and project details.
+Open [127.0.0.1:8000](http://127.0.0.1:8000/) and choose **Generate names**.
+Use `./botnames-preview site 8001` if port 8000 is busy, or press Ctrl+C to stop.
+Use the extracted project bundle as the site directory.
+
+### Build and run with Docker
+
+Use the Linux and web build artifact for the `linux/amd64` image, including on
+Docker Desktop with x86-64 emulation. From a fresh directory containing the
+unzipped artifact, run:
+
+```sh
+sha256sum -c botnames-linux-x86_64.tar.gz.sha256 &&
+  tar -xzf botnames-linux-x86_64.tar.gz &&
+  mkdir site &&
+  tar -xzf botnames-web.tar.gz -C site &&
+  docker build --platform linux/amd64 -t botnames-preview . &&
+  docker run --rm --init --read-only --platform linux/amd64 \
+    -p 127.0.0.1:8000:8000 botnames-preview
+```
+
+On macOS, use `shasum -a 256 -c` for the checksum command. Open
+[127.0.0.1:8000](http://127.0.0.1:8000/) and press Ctrl+C in Docker's
+terminal when finished. Names are generated in the browser after the assets load.

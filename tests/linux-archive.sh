@@ -19,6 +19,7 @@ members=$(tar -tzf "$archive")
 members=$(printf '%s\n' "$members" | LC_ALL=C sort)
 expected='LICENSE
 botnames
+botnames-preview
 licenses/
 licenses/blood/
 licenses/blood/LICENSE
@@ -45,6 +46,7 @@ five_distinct_names() {
 
 run_cli --help > help
 grep -q 'botnames <job-word>' help
+env -i PATH=/usr/bin:/bin ./botnames-preview --help | grep -q 'botnames-preview SITE'
 
 run_cli diff > names
 five_distinct_names names

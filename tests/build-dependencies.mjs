@@ -10,6 +10,7 @@ const project = fileURLToPath(new URL("../", import.meta.url));
 
 for (const [target, entry] of [
   ["cli", "app/src/main.blood"],
+  ["preview", "preview/src/main.blood"],
   ["web", "app/src/wasm.blood"],
   ["web", "docs/SDK.md"],
   ["web", "docs/ARCHITECTURE.md"],
@@ -19,7 +20,7 @@ for (const [target, entry] of [
   test(`make ${target} rejects a missing ${entry} even with a cached build`, () => {
     const fixture = mkdtempSync(join(tmpdir(), "botnames-build-dependencies-"));
     try {
-      for (const path of ["Makefile", "LICENSE", "licenses", "package.blood", "package-lock.json", "workspace.blood", "app", "src", "web"]) {
+      for (const path of ["Makefile", "LICENSE", "licenses", "package.blood", "package-lock.json", "workspace.blood", "app", "preview", "src", "web"]) {
         cpSync(join(project, path), join(fixture, path), { recursive: true });
       }
       mkdirSync(join(fixture, "docs"));

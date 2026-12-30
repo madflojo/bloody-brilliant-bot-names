@@ -149,50 +149,46 @@
           <a href="index.md">Markdown for agents</a>
         </nav>
       </div>
-      <div class="docs-content">
-        <section class="doc-section" aria-labelledby="cli-title">
-          <h3 id="cli-title">Command line</h3>
-          <p>Generate five code review bot names, one per line.</p>
-          <pre><code>./botnames diff</code></pre>
-          <p>To get the CLI used in these examples, <a href="https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain">download a current build</a> from a successful <code>main</code> run. Sign in to GitHub, open Artifacts, and unzip the download for your platform.</p>
-          <div class="quickstart-links">
-            <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#macos-cli">macOS CLI</a><span>Apple Silicon, macOS 15+</span></div>
-            <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#linux-cli-and-local-web-bundle">Linux CLI and local web bundle</a><span>CLI for Linux x86-64</span></div>
-          </div>
-          <details class="install-instructions">
-            <summary>Extract and verify the CLI</summary>
-            <p>On macOS, check the SHA-256 file from the same download before extracting.</p>
-            <pre><code>shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &amp;&amp;
-  tar -xzf botnames-macos-arm64.tar.gz</code></pre>
-            <p>On Linux, verify the checksum before extracting.</p>
-            <pre><code>sha256sum -c botnames-linux-x86_64.tar.gz.sha256 &amp;&amp;
-  tar -xzf botnames-linux-x86_64.tar.gz</code></pre>
-          </details>
-          <p>Try another theme from the extracted directory.</p>
-          <dl class="cli-examples">
-            <div><dt>Food puns</dt><dd><code>./botnames --theme food --style puns</code></dd></div>
-            <div><dt>Robotics</dt><dd><code>./botnames --theme robotics sleepy</code></dd></div>
-            <div><dt>Cryptids</dt><dd><code>./botnames --theme cryptids triage</code></dd></div>
-            <div><dt>Docker-style resource names</dt><dd><code>./botnames --theme resource</code></dd></div>
-          </dl>
-          <p>Run <code>./botnames --help</code> for the full command list.</p>
-        </section>
-        <div class="docs-secondary">
-          <details class="doc-section web-instructions">
-            <summary>Serve the web bundle locally</summary>
-            <p>Extract <code>botnames-web.tar.gz</code>. From the extracted site directory, run:</p>
-            <pre><code>python3 -m http.server --bind 127.0.0.1 8000</code></pre>
-            <p>Open <a href="http://127.0.0.1:8000/">localhost on port 8000</a>.</p>
-          </details>
-          <section class="doc-section" aria-labelledby="sdk-title">
-            <h3 id="sdk-title">Blood SDK</h3>
-            <p>Call the Blood SDK to roll five distinct Food &amp; Beverage names using local randomness.</p>
-            <pre><code>let names = botnames.default_names()?</code></pre>
-            <p><a href="https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/SDK.md">SDK quickstart</a></p>
-            <a href="https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/ARCHITECTURE.md">Architecture guide</a>
-          </section>
+      <section class="doc-section" aria-labelledby="cli-title">
+        <h3 id="cli-title">Command line</h3>
+        <p>Generate five code review bot names, one per line.</p>
+        <pre><code>./botnames diff</code></pre>
+        <p>To get the CLI used in these examples, <a href="https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain">download a current build</a> from a successful <code>main</code> run. Sign in to GitHub, open Artifacts, and unzip the download for your platform.</p>
+        <div class="quickstart-links">
+          <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#macos-cli">macOS CLI</a><span>Apple Silicon, macOS 15+</span></div>
+          <div><a href="https://github.com/madflojo/bloody-brilliant-bot-names#linux-cli-and-local-web-bundle">Linux CLI and local web bundle</a><span>CLI for Linux x86-64</span></div>
         </div>
-      </div>
+        <details class="install-instructions">
+          <summary>Extract and verify the CLI</summary>
+          <p>On macOS, check the SHA-256 file from the same download before extracting.</p>
+          <pre><code>shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &amp;&amp;
+  tar -xzf botnames-macos-arm64.tar.gz</code></pre>
+          <p>On Linux, verify the checksum before extracting.</p>
+          <pre><code>sha256sum -c botnames-linux-x86_64.tar.gz.sha256 &amp;&amp;
+  tar -xzf botnames-linux-x86_64.tar.gz</code></pre>
+        </details>
+        <p>Try another theme from the extracted directory.</p>
+        <dl class="cli-examples">
+          <div><dt>Food puns</dt><dd><code>./botnames --theme food --style puns</code></dd></div>
+          <div><dt>Robotics</dt><dd><code>./botnames --theme robotics sleepy</code></dd></div>
+          <div><dt>Cryptids</dt><dd><code>./botnames --theme cryptids triage</code></dd></div>
+          <div><dt>Docker-style resource names</dt><dd><code>./botnames --theme resource</code></dd></div>
+        </dl>
+        <p>Run <code>./botnames --help</code> for the full command list.</p>
+      </section>
+      <section class="doc-section" aria-labelledby="sdk-title">
+        <h3 id="sdk-title">Blood SDK</h3>
+        <p>Call the Blood SDK to roll five distinct Food &amp; Beverage names using local randomness.</p>
+        <pre><code>let names = botnames.default_names()?</code></pre>
+        <p><a href="https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/SDK.md">SDK quickstart</a></p>
+        <a href="https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/ARCHITECTURE.md">Architecture guide</a>
+      </section>
+      <details class="doc-section web-instructions">
+        <summary>Serve the web bundle locally</summary>
+        <p>Extract <code>botnames-web.tar.gz</code>. From the extracted site directory, run:</p>
+        <pre><code>python3 -m http.server --bind 127.0.0.1 8000</code></pre>
+        <p>Open <a href="http://127.0.0.1:8000/">localhost on port 8000</a>.</p>
+      </details>
     </section>
   </div>
 </main>

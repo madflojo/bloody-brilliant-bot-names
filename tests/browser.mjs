@@ -83,6 +83,8 @@ async function verifyGeneratorLayout(page, width) {
     const formBox = controls.getBoundingClientRect();
     const nameBox = nameCard.getBoundingClientRect();
     const docsBox = docs.getBoundingClientRect();
+    const docsHeader = docs.querySelector(".docs-header").getBoundingClientRect();
+    const sections = [...docs.querySelectorAll(".doc-section")].map(section => section.getBoundingClientRect());
     const same = (first, second) => Math.abs(first - second) <= 1;
     const placement = viewportWidth === 320 ? formBox.bottom < nameBox.top :
       formBox.right < nameBox.left && same(formBox.top, nameBox.top) &&
@@ -92,6 +94,9 @@ async function verifyGeneratorLayout(page, width) {
     return Boolean(controls.compareDocumentPosition(nameCard) & Node.DOCUMENT_POSITION_FOLLOWING)
       && Boolean(nameCard.compareDocumentPosition(docs) & Node.DOCUMENT_POSITION_FOLLOWING)
       && placement && Math.max(formBox.bottom, nameBox.bottom) < docsBox.top
+      && sections.length === 3 && sections.every((section, index) =>
+        same(section.left, docsHeader.left) && same(section.right, docsHeader.right)
+        && (index === 0 || sections[index - 1].bottom < section.top))
       && document.documentElement.scrollWidth === window.innerWidth;
   }, width), "generator, name card, and full-width quickstart follow the viewport layout without overflow");
 }

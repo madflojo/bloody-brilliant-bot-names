@@ -19,9 +19,10 @@ Use option 1. The [root Blood package](https://github.com/madflojo/bloody-brilli
 It declares only local Random for the [Blood SDK](SDK.md). The [application package](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/app/package.blood)
 owns the [CLI entry point](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/app/src/main.blood), the [Wasm adapter](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/app/src/wasm.blood),
 and their runtime capabilities and exports. The [workspace](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/workspace.blood)
-pins Blood 0.0.25 for both packages. A separate Blood project can import
-`default_names()` with a Random-only dependency grant. The other imported
-functions serve the adapters and may change independently of the SDK.
+pins Blood 0.0.25 for both packages. A separate Blood project grants
+only Random to the SDK dependency and calls `default_names()` or
+`techbro_names(job)`. The other imported functions serve the adapters
+and may change independently of the SDK.
 
 ```mermaid
 flowchart LR

@@ -10,7 +10,7 @@ const project = fileURLToPath(new URL('../', import.meta.url));
 const compiler = process.env.BLOOD || 'blood';
 const blood = compiler.includes('/') ? resolve(compiler) : compiler;
 
-test('a file-only Git consumer can use default names with only Random granted', () => {
+test('a file-only Git consumer can roll Food and TechBro names with only Random granted', () => {
   const scratch = mkdtempSync(join(tmpdir(), 'botnames-library-import-'));
   try {
     const provider = join(scratch, 'provider');
@@ -30,7 +30,7 @@ test('a file-only Git consumer can use default names with only Random granted', 
       GIT_CONFIG_NOSYSTEM: '1',
     };
 
-    function run(command, args, cwd, { fetch = false, rejects } = {}) {
+    function run(command, args, cwd, { fetch = false, rejects, notice } = {}) {
       const result = spawnSync(command, args, {
         cwd,
         env: { ...env, BLOOD_OFFLINE: fetch ? '0' : '1' },
@@ -44,6 +44,7 @@ test('a file-only Git consumer can use default names with only Random granted', 
         assert.match(output, rejects);
       } else {
         assert.equal(result.status, 0, `${command} ${args.join(' ')} failed:\n${output}`);
+        if (notice) assert.match(result.stderr, notice);
       }
       return result.stdout.trim();
     }
@@ -62,10 +63,15 @@ test('a file-only Git consumer can use default names with only Random granted', 
     const rev = run('git', ['rev-parse', 'HEAD'], provider);
     const docs = readFileSync(join(project, 'docs', 'SDK.md'), 'utf8');
     const template = docs.match(/```text\n(Package \{[\s\S]*?)\n```/);
-    const example = docs.match(/```blood\n(namespace demo\n[\s\S]*?)\n```/);
-    assert.ok(template && example, 'the Blood SDK quickstart must contain a manifest and entry point');
+    const examples = [...docs.matchAll(/```blood\n(namespace demo\n[\s\S]*?)\n```/g)];
+    assert.ok(template, 'the Blood SDK quickstart must contain a manifest');
+    assert.equal(examples.length, 2, 'the SDK guide must contain runnable Food and TechBro examples');
+    const [[, defaultExample], [, techbroExample]] = examples;
     const pinnedRevision = template[1].match(/rev: "([0-9a-f]{40})"/);
     assert.ok(pinnedRevision, 'the SDK manifest must pin an exact published commit');
+    const readme = readFileSync(join(project, 'README.md'), 'utf8');
+    const readmeRevision = readme.match(/^\s+rev: "([0-9a-f]{40})"/m);
+    assert.equal(readmeRevision?.[1], pinnedRevision[1], 'README and the SDK guide must pin the same commit');
     function manifest(capabilities, grant = '.Random') {
       writeFileSync(join(consumer, 'package.blood'), template[1]
         .replace('https://github.com/madflojo/bloody-brilliant-bot-names.git', pathToFileURL(provider).href)
@@ -75,7 +81,7 @@ test('a file-only Git consumer can use default names with only Random granted', 
     }
     const main = join(consumer, 'src', 'main.blood');
     manifest('.Random, .Stdio');
-    writeFileSync(main, example[1]);
+    writeFileSync(main, defaultExample);
     run(blood, ['pkg', 'lock'], consumer, { fetch: true });
     run(blood, ['pkg', 'lock', '--offline'], consumer);
     run(blood, ['check'], consumer);
@@ -84,6 +90,15 @@ test('a file-only Git consumer can use default names with only Random granted', 
     assert.equal(names.length, 5);
     assert.ok(names.every(name => name.trim().length > 0));
     assert.equal(new Set(names).size, 5);
+    const { general } = JSON.parse(readFileSync(join(project, 'data', 'food-names.json'), 'utf8'));
+    assert.ok(names.every(name => general.includes(name)), names.join(', '));
+
+    writeFileSync(main, techbroExample);
+    run(blood, ['build', '-o', bin], consumer);
+    const recoveredNames = run(bin, [], scratch, { notice: /Retrying with diff/ }).split('\n');
+    assert.equal(recoveredNames.length, 5);
+    assert.equal(new Set(recoveredNames).size, 5);
+    assert.equal(recoveredNames.at(-1), 'Diff Leopard');
 
     manifest('.Random');
     const randomOnly = `namespace demo
@@ -95,6 +110,22 @@ pub fn main() -> u8 needs { std.sys.Random } fails { std.os.Errno } {
 `;
     writeFileSync(main, randomOnly);
     run(blood, ['pkg', 'lock', '--offline'], consumer);
+    run(blood, ['build', '-o', bin], consumer);
+    assert.equal(run(bin, [], scratch), '');
+
+    const techbroOnly = `namespace demo
+pub fn main() -> u8 needs { std.sys.Random } fails { botnames.InvalidJob, std.os.Errno } {
+    let recovered = try { botnames.techbro_names("two words")? } catch {
+        botnames.InvalidJob {} => botnames.techbro_names(" DIFF ")?
+        _ => ?
+    }
+    assert recovered.len() == 5
+    assert botnames.techbro_names("orbit")?.len() == 5
+    assert botnames.default_names()?.len() == 5
+    0
+}
+`;
+    writeFileSync(main, techbroOnly);
     run(blood, ['build', '-o', bin], consumer);
     assert.equal(run(bin, [], scratch), '');
 

@@ -2,6 +2,7 @@ BLOOD ?= blood
 WASM_CC ?= $(BLOOD_CC)
 BUILD := build
 SITE := $(BUILD)/site
+LINUX_ARCHIVE := botnames-linux-x86_64.tar.gz
 MACOS_ARCHIVE := botnames-macos-arm64.tar.gz
 WEB := web/mascot.webp web/favicon.png web/index.html web/style.css web/app.mjs web/analytics.mjs web/generator.mjs web/techbro-cues.json web/food-cues.json web/cryptid-cues.json web/social-card.png web/sitemap.xml web/llms.txt
 NOTICE_FILES := LICENSE licenses/blood/LICENSE licenses/blood/THIRD-PARTY-NOTICES.md licenses/blood/UNICODE-LICENSE.txt
@@ -11,11 +12,16 @@ BLOOD_UNIT_REPORT = node scripts/report-blood-unit-tests.mjs "$(BLOOD)"
 CATALOGS := src/themes/techbro_catalog.blood src/themes/food_catalog.blood src/themes/cryptids_catalog.blood src/themes/resource_catalog.blood
 SOURCES := $(CATALOGS) package.blood workspace.blood app/package.blood $(filter-out %_tests.blood,$(wildcard app/src/*.blood)) $(filter-out %_tests.blood,$(wildcard src/*.blood src/themes/*.blood))
 
-.PHONY: build cli web check tests unit-report browser-tests macos-archive update-techbro-names update-food-names update-cryptid-names update-resource-names verify-selector
+.PHONY: build cli web check tests unit-report browser-tests linux-archive macos-archive update-techbro-names update-food-names update-cryptid-names update-resource-names verify-selector performance-check
 
 build: cli web
 
 cli: $(BUILD)/botnames $(BUILD_NOTICES)
+
+linux-archive: cli
+	test "$$(uname -s)-$$(uname -m)" = Linux-x86_64
+	tar -czf $(BUILD)/$(LINUX_ARCHIVE) -C $(BUILD) botnames LICENSE licenses
+	cd $(BUILD) && sha256sum $(LINUX_ARCHIVE) > $(LINUX_ARCHIVE).sha256
 
 macos-archive: cli
 	test "$$(uname -s)-$$(uname -m)" = Darwin-arm64
@@ -77,3 +83,6 @@ browser-tests: web
 
 verify-selector: build
 	node --test tests/verify-selector.mjs
+
+performance-check:
+	node scripts/check-performance.mjs "$(BLOOD)"

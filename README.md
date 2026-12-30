@@ -104,6 +104,9 @@ and browser cue list.
 
 ## Tech stack
 
+Keep the stack small. Prefer Blood for new logic and tooling when it fits.
+Reuse the existing stack where it meets the need.
+
 | Area | What we use |
 | --- | --- |
 | Generator and CLI | Blood. One generator and catalog serve the native CLI and the WebAssembly build. |

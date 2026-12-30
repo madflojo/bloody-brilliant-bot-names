@@ -53,9 +53,9 @@ jobs:
       - name: Package builds and verify distribution notices
         run: |
           tool_dir="$RUNNER_TEMP/botnames-tools/blood"
-          tar -czf build/botnames-linux-x86_64.tar.gz -C build botnames LICENSE licenses
+          make linux-archive
+          sh tests/linux-archive.sh build/botnames-linux-x86_64.tar.gz "$tool_dir"
           tar -czf build/botnames-web.tar.gz -C build/site .
-          sh tests/distribution-notices.sh build/botnames-linux-x86_64.tar.gz "$tool_dir"
           sh tests/distribution-notices.sh build/botnames-web.tar.gz "$tool_dir"
 
       - name: Upload checked builds
@@ -65,6 +65,7 @@ jobs:
           name: botnames-builds-${{ github.sha }}
           path: |
             build/botnames-linux-x86_64.tar.gz
+            build/botnames-linux-x86_64.tar.gz.sha256
             build/botnames-web.tar.gz
           if-no-files-found: error
 

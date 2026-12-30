@@ -1,6 +1,6 @@
 namespace botnames
 
-priv fn generate_resource(seed: u32, roll: u32) -> str {
+pub fn generate_resource(seed: u32, roll: u32) -> str {
     let adjectives = resource_adjectives()
     let surnames = resource_surnames()
     let excluded = resource_exclusions()

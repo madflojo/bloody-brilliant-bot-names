@@ -14,10 +14,14 @@ JavaScript adapter. Job words remain in process memory.
 2. Implement separate native and browser generators. That would simplify the
    build but would duplicate ranking and fallback behavior, violating P-001.
 
-Use option 1. Native and WebAssembly builds run the same catalog and
-selector from Blood 0.0.25. The root package builds the [CLI entry point](../src/main.blood)
-and [Wasm adapter](../src/wasm.blood) against the [shared selector](../src/generator.blood)
-and [theme sources](../src/themes).
+Use option 1. The [root Blood package](../package.blood) contains the
+[shared selector](../src/generator.blood) and [theme sources](../src/themes).
+It declares only local Random for the [Blood SDK](SDK.md). The [application package](../app/package.blood)
+owns the [CLI entry point](../app/src/main.blood), the [Wasm adapter](../app/src/wasm.blood),
+and their runtime capabilities and exports. The [workspace](../workspace.blood)
+pins Blood 0.0.25 for both packages. A separate Blood project can import
+`default_names()` with a Random-only dependency grant. The other imported
+functions serve the adapters and may change independently of the SDK.
 
 ```mermaid
 flowchart LR
@@ -25,7 +29,7 @@ flowchart LR
     FORM["Static HTML form"] --> JS["JavaScript adapter"]
     JS --> WASM["WebAssembly adapter"]
     WASM --> CORE
-    CORE --> DATA["TechBro Rap, Robotics, Food & Beverage, and Polite Monsters & Cryptids"]
+    CORE --> DATA["TechBro Rap, Robotics, Food & Beverage, Polite Monsters & Cryptids, and Resource names"]
 ```
 
 ## Generator contract
@@ -126,7 +130,9 @@ theme shares the seeded draw and reroll behavior with Food & Beverage.
 Verify that each active catalog entry appears verbatim through initial seeds and
 rerolls, and that vetted sound-alikes appear only in the fifth slot.
 Exercise fixed-entropy order, curated and generated choices, UTF-8 limits,
-and invalid-then-valid submissions. When changing names or patterns, compare
+and invalid-then-valid submissions. Lock and build a separate Blood consumer
+through a local Git dependency, then verify it can roll general names
+with only Random granted. When changing names or patterns, compare
 ordinary CLI rolls for curated and unfamiliar words. Verify offline keyboard submission,
 reroll without reusing an edited draft, asset-load recovery, and absence of
 storage writes in the browser.

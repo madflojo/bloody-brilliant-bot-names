@@ -34,13 +34,15 @@ function testSummary(report) {
 }
 
 function handwrittenFunctions() {
-  const { status, data } = runBlood(["map", "--outline", "--kind", "fn", "--all", "src"]);
-  if (status !== 0 || !Array.isArray(data) || data.some(symbol =>
-    symbol?.kind !== "fn" || typeof symbol.name !== "string" || typeof symbol.file !== "string")) {
-    throw new Error("Blood did not return a valid function inventory.");
-  }
-  const symbols = data.filter(({ file }) =>
-    file.startsWith("src/") && !file.endsWith("_tests.blood") && !file.endsWith("_catalog.blood"));
+  const symbols = ["src", "app/src"].flatMap(directory => {
+    const { status, data } = runBlood(["map", "--outline", "--kind", "fn", "--all", directory]);
+    if (status !== 0 || !Array.isArray(data) || data.some(symbol =>
+      symbol?.kind !== "fn" || typeof symbol.name !== "string" || typeof symbol.file !== "string")) {
+      throw new Error("Blood did not return a valid function inventory.");
+    }
+    return data.filter(({ file }) =>
+      file.startsWith(`${directory}/`) && !file.endsWith("_tests.blood") && !file.endsWith("_catalog.blood"));
+  });
   if (!symbols.length || new Set(symbols.map(({ name }) => name)).size !== symbols.length) {
     throw new Error("Blood returned an empty or ambiguous handwritten function inventory.");
   }
@@ -65,7 +67,7 @@ function hasListedTest(name) {
 
 function reachabilitySummary() {
   const functions = handwrittenFunctions().map(symbol => ({ ...symbol, listed: hasListedTest(symbol.name) }));
-  const isAdapter = ({ file }) => file === "src/main.blood" || file === "src/wasm.blood";
+  const isAdapter = ({ file }) => file.startsWith("app/src/");
   const groups = [
     ["Core and themes", functions.filter(symbol => !isAdapter(symbol))],
     ["CLI and Wasm adapters", functions.filter(isAdapter)],

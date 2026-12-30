@@ -2,16 +2,18 @@
 
 Generate five names for bots and tools on your device, in the browser, at the terminal, or from a Blood app.
 
+![Terminal demo showing five names for a code review bot](docs/assets/cli-demo.gif)
+
 ## Quickstart
 
 [Try the generator](https://madflojo.github.io/bloody-brilliant-bot-names/) · [Install the CLI](#cli) · [Use the Blood SDK](#blood-sdk)
 
 ```console
 $ ./botnames diff
-Diff of Duty
-Hunk Tape
-Commit Haircut
-Diff on the B-Side
+Side by Side Syd
+Diff Daddy
+Diff Jam
+Big Diff Energy
 Diff Leopard
 ```
 

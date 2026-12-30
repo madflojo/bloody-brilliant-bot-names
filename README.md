@@ -110,7 +110,7 @@ Package {
         name: "botnames"
         source: .Git {
             url: "https://github.com/madflojo/bloody-brilliant-bot-names.git"
-            rev: "d1859d87e68b4f09b88d9edd2a627936951e8009"
+            rev: "5ec62da9a1fbe972d6e0a23a938cfe51c7f0c408"
         }
         caps: [.Random]
     }]
@@ -139,7 +139,7 @@ blood pkg lock &&
 ```
 
 See the [SDK guide](https://madflojo.github.io/bloody-brilliant-bot-names/docs/SDK.html)
-for capability and error details.
+for job-based rolls, capability requirements, and typed error recovery.
 
 ## Browser
 

@@ -64,10 +64,12 @@ test('a file-only Git consumer can use default names with only Random granted', 
     const template = docs.match(/```text\n(Package \{[\s\S]*?)\n```/);
     const example = docs.match(/```blood\n(namespace demo\n[\s\S]*?)\n```/);
     assert.ok(template && example, 'the Blood SDK quickstart must contain a manifest and entry point');
+    const pinnedRevision = template[1].match(/rev: "([0-9a-f]{40})"/);
+    assert.ok(pinnedRevision, 'the SDK manifest must pin an exact published commit');
     function manifest(capabilities, grant = '.Random') {
       writeFileSync(join(consumer, 'package.blood'), template[1]
         .replace('https://github.com/madflojo/bloody-brilliant-bot-names.git', pathToFileURL(provider).href)
-        .replace('PUBLISHED_COMMIT_SHA', rev)
+        .replace(pinnedRevision[1], rev)
         .replace('caps: [.Random]', `caps: [${grant}]`)
         .replace('caps: [.Random, .Stdio]', `caps: [${capabilities}]`));
     }

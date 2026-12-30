@@ -168,6 +168,7 @@
             <div><dt>Food puns</dt><dd><code>./botnames --theme food --style puns</code></dd></div>
             <div><dt>Robotics</dt><dd><code>./botnames --theme robotics sleepy</code></dd></div>
             <div><dt>Cryptids</dt><dd><code>./botnames --theme cryptids triage</code></dd></div>
+            <div><dt>Docker-style resource names</dt><dd><code>./botnames --theme resource</code></dd></div>
           </dl>
           <p>Run <code>./botnames --help</code> for the full command list.</p>
         </section>
@@ -180,7 +181,9 @@
           </details>
           <section class="doc-section" aria-labelledby="sdk-title">
             <h3 id="sdk-title">Blood SDK</h3>
-            <p>A public Blood SDK is in development. For shell automation today, read the five names from CLI standard output.</p>
+            <p>Call the Blood SDK to roll five distinct Food &amp; Beverage names using local randomness.</p>
+            <pre><code>let names = botnames.default_names()?</code></pre>
+            <p><a href="https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/SDK.md">SDK quickstart</a></p>
             <a href="https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/ARCHITECTURE.md">Architecture guide</a>
           </section>
         </div>

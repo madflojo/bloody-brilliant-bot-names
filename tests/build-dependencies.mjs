@@ -12,16 +12,21 @@ for (const [target, entry] of [
   ["cli", "app/src/main.blood"],
   ["web", "app/src/wasm.blood"],
   ["web", "docs/SDK.md"],
+  ["web", "docs/ARCHITECTURE.md"],
+  ["web", "scripts/render-doc.mjs"],
   ["web", "web/index.md"],
 ]) {
   test(`make ${target} rejects a missing ${entry} even with a cached build`, () => {
     const fixture = mkdtempSync(join(tmpdir(), "botnames-build-dependencies-"));
     try {
-      for (const path of ["Makefile", "LICENSE", "licenses", "package.blood", "workspace.blood", "app", "src", "web"]) {
+      for (const path of ["Makefile", "LICENSE", "licenses", "package.blood", "package-lock.json", "workspace.blood", "app", "src", "web"]) {
         cpSync(join(project, path), join(fixture, path), { recursive: true });
       }
       mkdirSync(join(fixture, "docs"));
       cpSync(join(project, "docs/SDK.md"), join(fixture, "docs/SDK.md"));
+      cpSync(join(project, "docs/ARCHITECTURE.md"), join(fixture, "docs/ARCHITECTURE.md"));
+      mkdirSync(join(fixture, "scripts"));
+      cpSync(join(project, "scripts/render-doc.mjs"), join(fixture, "scripts/render-doc.mjs"));
       mkdirSync(join(fixture, "build", "licenses", "blood"), { recursive: true });
       mkdirSync(join(fixture, "build", "site", "licenses", "blood"), { recursive: true });
       mkdirSync(join(fixture, "build", "site", "docs"));

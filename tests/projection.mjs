@@ -235,7 +235,7 @@ test("cached CLI and Wasm builds reject a missing Resource catalog", async () =>
   const source = fileURLToPath(new URL("../", import.meta.url));
   const fixture = await mkdtemp(join(tmpdir(), "botnames-resource-build-input-"));
   const catalog = "src/themes/resource_catalog.blood";
-  const inputs = new Set(["LICENSE", "Makefile", "app", "licenses", "package.blood", "src", "web", "workspace.blood"]);
+  const inputs = new Set(["LICENSE", "Makefile", "app", "licenses", "package.blood", "package-lock.json", "src", "web", "workspace.blood"]);
   const make = (...args) => {
     const result = spawnSync("make", args, { cwd: fixture, encoding: "utf8" });
     if (result.error) throw result.error;
@@ -249,6 +249,9 @@ test("cached CLI and Wasm builds reject a missing Resource catalog", async () =>
     await mkdir(join(fixture, "build", "site", "licenses", "blood"), { recursive: true });
     await mkdir(join(fixture, "docs"));
     await cp(join(source, "docs", "SDK.md"), join(fixture, "docs", "SDK.md"));
+    await cp(join(source, "docs", "ARCHITECTURE.md"), join(fixture, "docs", "ARCHITECTURE.md"));
+    await mkdir(join(fixture, "scripts"));
+    await cp(join(source, "scripts", "render-doc.mjs"), join(fixture, "scripts", "render-doc.mjs"));
     await mkdir(join(fixture, "build", "site", "docs"));
     const cached = make("-t", "cli", "web");
     assert.equal(cached.status, 0, cached.stderr);

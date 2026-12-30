@@ -22,11 +22,35 @@ Invalid input exits with status 2.
 ## Get the CLI
 
 [Download a current main build](https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain)
-from a successful GitHub Actions run. Sign in to GitHub and open its
-**Artifacts** section. Choose the [Apple Silicon macOS build](https://github.com/madflojo/bloody-brilliant-bot-names#macos-cli)
-or the [Linux x86-64 bundle](https://github.com/madflojo/bloody-brilliant-bot-names#linux-cli-and-local-web-bundle).
-See the platform instructions for verifying and extracting the archive.
-Then, from the extracted directory, install the binary for your user account:
+from a successful GitHub Actions run. Sign in to GitHub, open its
+**Artifacts** section, and unzip the artifact for your platform.
+
+### macOS CLI
+
+Use `botnames-macos-arm64-<commit SHA>` on Apple Silicon with macOS 15 or
+later. Run these commands in the unzipped directory:
+
+```sh
+shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &&
+  tar -xzf botnames-macos-arm64.tar.gz
+```
+
+The binary uses an ad hoc signature. If Gatekeeper blocks it,
+[build the CLI from source](https://github.com/madflojo/bloody-brilliant-bot-names#build-from-source).
+
+### Linux CLI and local web bundle
+
+Use `botnames-builds-<commit SHA>` on Linux x86-64. Run these commands in
+the unzipped directory:
+
+```sh
+sha256sum -c botnames-linux-x86_64.tar.gz.sha256 &&
+  tar -xzf botnames-linux-x86_64.tar.gz
+```
+
+### Install on your PATH
+
+From the extracted directory, install the binary for your user account:
 
 ```sh
 mkdir -p "$HOME/.local/bin" &&

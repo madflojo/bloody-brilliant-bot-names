@@ -102,6 +102,19 @@ least 100 distinct reviewed general names and ten per supported cue. Run
 `make update-cryptid-names` after editing it to update the compiled catalog
 and browser cue list.
 
+## Tech stack
+
+| Area | What we use |
+| --- | --- |
+| Generator and CLI | Blood. One generator and catalog serve the native CLI and the WebAssembly build. |
+| Browser | Static HTML and CSS, JavaScript modules, and WebAssembly. Generation runs on-device. Google Analytics is optional on the hosted site. |
+| Catalogs | Reviewed JSON in [`data/`](data/). Node.js scripts generate the Blood catalogs and browser cue indexes. |
+| Build and verification | Make, Clang and the WASI SDK. Blood tests the generator, Node.js tests the built interfaces, and Bloodwright runs browser tests in Chrome. Python's standard library serves the site locally. |
+| Delivery | GitHub Actions builds the CLI and static bundle. GitHub Pages serves the website. Dependabot checks npm and GitHub Actions updates. |
+
+See [Build from source](#build-from-source) for tool versions and setup, and
+the [architecture guide](docs/ARCHITECTURE.md) for runtime boundaries.
+
 ## Build from source
 
 Use [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25),

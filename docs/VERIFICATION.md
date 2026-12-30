@@ -1,4 +1,4 @@
-# Selector verification
+# Verification
 
 Run `make verify-selector` with the same Blood 0.0.25, WASI toolchain, and
 Node.js as the [usual checks](../README.md#build-from-source). The target
@@ -54,3 +54,23 @@ cannot fill five slots. Use an unmodified checkout for the passing run.
 The zero-stride witness is `deploy` with seed 0 and roll 0. A separate
 scratch build that inserted the sound-alike before the generated names
 failed the slot policy on `cache` with the same seed and roll.
+
+## Blood unit report
+
+Run `make unit-report` to execute the Blood unit suite with fresh verdicts
+and print the Markdown report. The Ubuntu job uses
+`make tests UNIT_TEST_REPORT=1` to publish the same report to its GitHub
+Actions job summary while running the usual checks.
+
+The runner reports how many unit tests executed, passed, failed, skipped, or
+were refused. The reachability section counts the handwritten functions that
+Blood lists as related to unit tests in its dependency graph. It groups core
+and theme logic separately from the CLI and Wasm adapters and lists functions
+with no matching unit test. Generated catalogs and test helpers are excluded.
+
+Blood 0.0.25 exposes the last 256 VM trace events for a traced case. Its fuzz
+runner uses an internal edge map to guide search. Neither supplies source
+line, branch, or function-execution coverage for the ordinary unit suite.
+Report counts are informational. Test failures and report tool errors still
+fail the check. See [the pinned Blood testing guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/testing.md)
+and [the VM edge map](https://github.com/anomalyco/blood/blob/v0.0.25/compiler/eval/coverage.blood).

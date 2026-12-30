@@ -1,0 +1,74 @@
+namespace botnames
+
+priv struct TextWriteCase {
+    label: str
+    text: str
+    capacity: u64
+    status: i32
+    bytes: str
+}
+
+test "write_text preserves UTF-8 bytes and never partially writes errors" {
+    let cases = [
+        TextWriteCase {
+            label: "empty text"
+            text: "", capacity: 6, status: -1, bytes: "......"
+        },
+        TextWriteCase {
+            label: "UTF-8 text at exact capacity"
+            text: "é\nx", capacity: 4, status: 4, bytes: "é\nx.."
+        },
+        TextWriteCase {
+            label: "UTF-8 text one byte over capacity"
+            text: "é\nx", capacity: 3, status: -2, bytes: "......"
+        },
+        TextWriteCase {
+            label: "UTF-8 text with spare capacity"
+            text: "é\nx", capacity: 6, status: 4, bytes: "é\nx.."
+        }
+    ]
+    for row in cases {
+        let output: [u8; 6] = b"......"
+        let status = write_text(row.text, mut output[..row.capacity])
+        std.test.assert_eq(row.label, status, row.status)
+        for index in 0..output.len() {
+            std.test.assert_eq("${row.label}: output byte $index", output[index], row.bytes.byte(index))
+        }
+    }
+}
+
+priv struct NormalizeWriteCase {
+    label: str
+    input: Vec<u8>
+    capacity: u64
+    status: i32
+}
+
+test "normalization adapter leaves errors untouched and reuses the output buffer" {
+    let padded = Vec.filled<u8>(65, 32)
+    padded[64] = 65
+    let cases = [
+        NormalizeWriteCase {
+            label: "malformed UTF-8", input: [195, 40], capacity: 4, status: -1
+        },
+        NormalizeWriteCase {
+            label: "65 bytes before trimming", input: move padded, capacity: 4, status: -1
+        },
+        // The input is space, É, A, space.
+        NormalizeWriteCase {
+            label: "UTF-8 output one byte over capacity", input: [32, 195, 137, 65, 32], capacity: 2, status: -2
+        },
+        NormalizeWriteCase {
+            label: "successful normalization after errors", input: [32, 195, 137, 65, 32], capacity: 3, status: 3
+        }
+    ]
+    let output: [u8; 4] = b"...."
+    for row in cases {
+        let status = normalize_job_wasm(row.input.view_of(), mut output[..row.capacity])
+        std.test.assert_eq(row.label, status, row.status)
+        let expected = if row.status < 0 { "...." } else { "éa." }
+        for index in 0..output.len() {
+            std.test.assert_eq("${row.label}: output byte $index", output[index], expected.byte(index))
+        }
+    }
+}

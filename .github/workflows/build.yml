@@ -43,7 +43,7 @@ jobs:
       - name: Check, build, and test
         run: |
           make check
-          make tests
+          make tests UNIT_TEST_REPORT=1
           npm ci --ignore-scripts --no-audit --no-fund
           make browser-tests
 

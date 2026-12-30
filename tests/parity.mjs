@@ -393,7 +393,7 @@ test("WebAssembly errors leave the output intact and a later call succeeds", asy
   const { instance } = await WebAssembly.instantiate(wasm);
   const runtime = instance.exports;
   runtime.__wasm_call_ctors?.();
-  const input = runtime.blood_alloc(64, 16) >>> 0;
+  const input = runtime.blood_alloc(65, 16) >>> 0;
   const capacity = runtime.bot_output_limit();
   const output = runtime.blood_alloc(capacity, 16) >>> 0;
   new Uint8Array(runtime.memory.buffer, input, 1).set([255]);
@@ -404,6 +404,22 @@ test("WebAssembly errors leave the output intact and a later call succeeds", asy
   assert.ok(new Uint8Array(runtime.memory.buffer, output, capacity).every(byte => byte === 0x2a));
   const length = runtime.bot_generate(input, 4, output, capacity, 0, 0);
   assert.equal(new TextDecoder().decode(new Uint8Array(runtime.memory.buffer, output, length)), diffNames.join("\n"));
+
+  const normalizationOutput = () => new Uint8Array(runtime.memory.buffer, output, 4);
+  const untouched = encoder.encode("****");
+  const job = encoder.encode(" ÉA ");
+  const cases = [
+    ["malformed UTF-8", Uint8Array.of(0xc3, 0x28), 4, -1, untouched],
+    ["65 bytes before trimming", encoder.encode(" ".repeat(64) + "A"), 4, -1, untouched],
+    ["UTF-8 output one byte over capacity", job, 2, -2, untouched],
+    ["successful normalization after errors", job, 3, 3, encoder.encode("éa*")],
+  ];
+  normalizationOutput().set(untouched);
+  for (const [label, bytes, space, status, expected] of cases) {
+    new Uint8Array(runtime.memory.buffer, input, bytes.length).set(bytes);
+    assert.equal(runtime.bot_normalize_job(input, bytes.length, output, space), status, label);
+    assert.deepEqual(normalizationOutput(), expected, label);
+  }
 });
 
 test("native CLI rejects malformed UTF-8 at the OS argument boundary", () => {

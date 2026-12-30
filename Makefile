@@ -4,9 +4,10 @@ BUILD := build
 SITE := $(BUILD)/site
 MACOS_ARCHIVE := botnames-macos-arm64.tar.gz
 WEB := web/mascot.webp web/favicon.png web/index.html web/style.css web/app.mjs web/analytics.mjs web/generator.mjs web/techbro-cues.json web/food-cues.json web/cryptid-cues.json web/social-card.png web/sitemap.xml web/llms.txt
+BLOOD_UNIT_REPORT = node scripts/report-blood-unit-tests.mjs "$(BLOOD)"
 SOURCES := package.blood $(filter-out %_tests.blood,$(wildcard src/*.blood src/themes/*.blood))
 
-.PHONY: build cli web check tests browser-tests macos-archive update-techbro-names update-food-names update-cryptid-names verify-selector
+.PHONY: build cli web check tests unit-report browser-tests macos-archive update-techbro-names update-food-names update-cryptid-names verify-selector
 
 build: cli web
 
@@ -49,8 +50,11 @@ check:
 	$(BLOOD) lint
 
 tests: build
-	$(BLOOD) test
-	node --test tests/parity.mjs tests/projection.mjs
+	$(if $(UNIT_TEST_REPORT),$(BLOOD_UNIT_REPORT),$(BLOOD) test)
+	node --test tests/parity.mjs tests/projection.mjs tests/unit-report.mjs
+
+unit-report:
+	$(BLOOD_UNIT_REPORT)
 
 browser-tests: web
 	./node_modules/.bin/bloodwright test --workers 1 --reuse-browser tests/browser.mjs

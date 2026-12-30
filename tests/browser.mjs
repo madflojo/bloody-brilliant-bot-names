@@ -22,6 +22,8 @@ const files = {
   "social-card.png": ["social-card.png", "image/png"],
   "sitemap.xml": ["sitemap.xml", "application/xml"],
   "llms.txt": ["llms.txt", "text/plain"],
+  "index.md": ["index.md", "text/markdown"],
+  "docs/SDK.md": ["docs/SDK.md", "text/markdown"],
   "favicon.png": ["favicon.png", "image/png"],
   "botnames.wasm": ["botnames.wasm", "application/wasm"],
 };
@@ -114,7 +116,9 @@ for (const width of [1280, 320]) {
     await generate.focus();
     await page.keyboard.press("Tab");
     assert(await page.locator("#browse-cues summary").evaluate(element => element === document.activeElement));
-    for (const label of ["CLI", "SDK", "Download builds"]) {
+    await page.keyboard.press("Tab");
+    assert(await page.getByRole("button", { name: "Roll this example" }).evaluate(element => element === document.activeElement));
+    for (const label of ["CLI", "SDK", "Markdown for agents", "download a current build"]) {
       await page.keyboard.press("Tab");
       const link = panel.getByRole("link", { name: label, exact: true });
       assert(await link.evaluate(element => element === document.activeElement && element.matches(":focus-visible")), label);
@@ -135,6 +139,7 @@ test("the static Suggested name fits on a narrow screen without JavaScript", () 
   const starter = page.getByRole("region", { name: "Suggested name", exact: true });
   assert(await starter.isVisible(), "the shipped suggestion should be visible without JavaScript");
   assert.equal(await starter.getAttribute("id"), "starter");
+  assert.equal(await page.locator("#roll-example").isVisible(), false);
   const name = starter.locator("#starter-name");
   assert(await name.isVisible());
   const suggestedName = await name.innerText();
@@ -149,6 +154,37 @@ test("the static Suggested name fits on a narrow screen without JavaScript", () 
     return [...text.getClientRects()].every(rect => rect.left >= card.left && rect.right <= card.right);
   }), "the entire visible suggestion fits within the narrow name card");
   assert.equal(await page.locator("#results").isVisible(), false);
+}, { javaScriptEnabled: false }));
+
+test("the starter runs a real offline code review roll with one keyboard action", () => withPage(async page => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(url);
+  await ready(page);
+  await page.locator("#theme").selectOption("resource");
+  await page.context().setOffline(true);
+  const starter = page.getByRole("button", { name: "Roll this example" });
+  await starter.press("Enter", { timeout: 3500 });
+  assert.equal(await page.locator("#theme").inputValue(), "techbro");
+  assert.equal(await page.locator("#job-word").inputValue(), "diff");
+  assert.equal(await page.locator("#result-names li").count(), 5);
+  const result = page.getByRole("heading", { name: "Names for diff" });
+  assert(await result.evaluate(element => element === document.activeElement));
+}));
+
+test("agents can find and fetch the Markdown quickstarts without JavaScript", () => withPage(async page => {
+  await page.goto(url);
+  const link = await page.getByRole("link", { name: "Markdown for agents" }).getAttribute("href");
+  assert.equal(link, await page.locator('link[rel="alternate"][type="text/markdown"]').getAttribute("href"));
+  const quickstart = await fetch(new URL(link, url));
+  assert.equal(quickstart.status, 200);
+  assert.match(await quickstart.text(), /\.\/botnames diff/);
+
+  const sdk = await fetch(new URL("docs/SDK.md", url));
+  assert.equal(sdk.status, 200);
+  assert.match(await sdk.text(), /\nblood pkg lock\n[\s\S]*\nBLOOD_OFFLINE=1 blood build/);
+  const index = await fetch(new URL("llms.txt", url));
+  assert.equal(index.status, 200);
+  assert.match(await index.text(), /bloody-brilliant-bot-names\/index\.md[\s\S]*bloody-brilliant-bot-names\/docs\/SDK\.md/);
 }, { javaScriptEnabled: false }));
 
 test("the suggestion stays separate from an offline roll and returns when results clear", () => withPage(async page => {
@@ -221,7 +257,7 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   assert.match(await sdk.getAttribute("href"), /\/docs\/SDK\.md$/);
   assert.match(instructions, /Apple Silicon/);
   assert.match(instructions, /Linux x86-64/);
-  for (const linkName of ["macOS CLI", "Linux CLI and local web bundle", "Download builds"]) {
+  for (const linkName of ["macOS CLI", "Linux CLI and local web bundle", "download a current build"]) {
     assert(await panel.getByRole("link", { name: linkName, exact: true }).isVisible(), linkName);
   }
   const architecture = panel.getByRole("link", { name: "Architecture guide", exact: true });
@@ -233,7 +269,7 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   await installation.press("Enter");
   const commands = await installation.locator("..").innerText();
   assert.match(commands, /shasum -a 256 -c botnames-macos-arm64\.tar\.gz\.sha256\s*&&\s*tar -xzf botnames-macos-arm64\.tar\.gz/);
-  assert.match(commands, /tar -xzf botnames-linux-x86_64\.tar\.gz/);
+  assert.match(commands, /sha256sum -c botnames-linux-x86_64\.tar\.gz\.sha256\s*&&\s*tar -xzf botnames-linux-x86_64\.tar\.gz/);
 
   const shortcuts = panel.getByRole("navigation", { name: "Documentation sections" });
   for (const [label, fragment] of [["CLI", "#cli-title"], ["SDK", "#sdk-title"]]) {
@@ -251,6 +287,7 @@ for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.
     const status = page.getByRole("status");
     if (asset !== "app.mjs") await status.filter({ hasText: "could not start" }).waitFor();
     assert.match(await status.ariaSnapshot(), /reload/i);
+    assert.equal(await page.locator("#roll-example").isVisible(), false);
     assert(await quickstart(page).isVisible());
     assert(await page.getByRole("button", { name: "Generate names" }).isDisabled());
     await page.unroute(path);

@@ -4,7 +4,8 @@ BUILD := build
 SITE := $(BUILD)/site
 LINUX_ARCHIVE := botnames-linux-x86_64.tar.gz
 MACOS_ARCHIVE := botnames-macos-arm64.tar.gz
-WEB := web/mascot.webp web/favicon.png web/index.html web/style.css web/app.mjs web/analytics.mjs web/generator.mjs web/techbro-cues.json web/food-cues.json web/cryptid-cues.json web/social-card.png web/sitemap.xml web/llms.txt
+WEB := web/mascot.webp web/favicon.png web/index.html web/index.md web/style.css web/app.mjs web/analytics.mjs web/generator.mjs web/techbro-cues.json web/food-cues.json web/cryptid-cues.json web/social-card.png web/sitemap.xml web/llms.txt
+WEB_ASSETS := $(patsubst web/%,$(SITE)/%,$(WEB))
 NOTICE_FILES := LICENSE licenses/blood/LICENSE licenses/blood/THIRD-PARTY-NOTICES.md licenses/blood/UNICODE-LICENSE.txt
 BUILD_NOTICES := $(addprefix $(BUILD)/,$(NOTICE_FILES))
 SITE_NOTICES := $(addprefix $(SITE)/,$(NOTICE_FILES))
@@ -29,7 +30,7 @@ macos-archive: cli
 	COPYFILE_DISABLE=1 tar -czf $(BUILD)/$(MACOS_ARCHIVE) -C $(BUILD) botnames LICENSE licenses
 	cd $(BUILD) && shasum -a 256 $(MACOS_ARCHIVE) > $(MACOS_ARCHIVE).sha256
 
-web: $(SITE)/botnames.wasm $(patsubst web/%,$(SITE)/%,$(WEB)) $(SITE_NOTICES)
+web: $(SITE)/botnames.wasm $(WEB_ASSETS) $(SITE)/docs/SDK.md $(SITE_NOTICES)
 
 $(BUILD_NOTICES): $(BUILD)/%: %
 	mkdir -p $(@D)
@@ -47,7 +48,11 @@ $(SITE)/botnames.wasm: app/src/wasm.blood $(SOURCES)
 	mkdir -p $(SITE)
 	$(if $(WASM_CC),BLOOD_CC="$(WASM_CC)") $(BLOOD) build botnames_app.generate_wasm --target wasm32-unknown-unknown --emit cdylib --release --opt z -o $@
 
-$(SITE)/%: web/%
+$(SITE)/docs/SDK.md: docs/SDK.md
+	mkdir -p $(@D)
+	cp $< $@
+
+$(WEB_ASSETS): $(SITE)/%: web/%
 	mkdir -p $(SITE)
 	cp $< $@
 

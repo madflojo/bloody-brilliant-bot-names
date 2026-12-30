@@ -146,18 +146,13 @@
       <div class="docs-header">
         <h2 id="quickstart-title">Documentation</h2>
         <nav aria-label="Documentation sections">
-          <a href="#browser-title">Browser</a>
           <a href="#cli-title">CLI</a>
           <a href="#sdk-title">SDK</a>
+          <a href="#self-host-title">Run it yourself</a>
           <a href="guide.html">Quickstart</a>
           <a href="index.md">Markdown for agents</a>
         </nav>
       </div>
-      <section class="doc-section" aria-labelledby="browser-title">
-        <h3 id="browser-title">Browser generator</h3>
-        <p>Choose <strong>Generate names</strong> for a Robotics roll with a mix of traits, or <strong>Roll this example</strong> for five Sleepy names. In <strong>TechBro Rap</strong>, open <strong>Browse cues</strong> to pick a job word. Choose <strong>Resource names</strong> for lowercase names without a cue.</p>
-        <p><a href="guide.html#roll-in-a-browser">Browser guide</a> · <a href="guide.html#run-the-web-bundle-locally">Serve the web bundle locally</a></p>
-      </section>
       <section class="doc-section" aria-labelledby="cli-title">
         <h3 id="cli-title">Command line</h3>
         <p>Generate five code review bot names, one per line.</p>
@@ -165,7 +160,7 @@
         <p>Follow the guide for your platform to download, verify, and install a current GitHub Actions build.</p>
         <div class="quickstart-links">
           <div><a href="guide.html#macos-cli">macOS CLI</a><span>Apple Silicon, macOS 15+</span></div>
-          <div><a href="guide.html#linux-cli-and-local-web-bundle">Linux CLI and local web bundle</a><span>CLI for Linux x86-64</span></div>
+          <div><a href="guide.html#linux-cli-and-local-web-bundle">Linux CLI</a><span>Linux x86-64</span></div>
         </div>
         <p><a href="guide.html#recipes-by-job">CLI recipes by job</a> · <a href="guide.html#troubleshoot-the-cli">Troubleshoot the CLI</a></p>
       </section>
@@ -174,6 +169,11 @@
         <p>Add <code>botnames</code> to the dependencies in your <code>package.blood</code>. Then call the SDK to roll five distinct Food &amp; Beverage names.</p>
         <pre><code>let names = botnames.default_names()?</code></pre>
         <p><a href="docs/SDK.html">SDK quickstart</a> · <a href="docs/ARCHITECTURE.html">Architecture guide</a></p>
+      </section>
+      <section class="doc-section" aria-labelledby="self-host-title">
+        <h3 id="self-host-title">Run it yourself</h3>
+        <p>Run your own copy on localhost with Docker.</p>
+        <p><a href="guide.html#build-and-run-with-docker">Run with Docker</a></p>
       </section>
     </section>
   </div>

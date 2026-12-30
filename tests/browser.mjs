@@ -163,7 +163,7 @@ test("long guides provide touch-sized navigation and stable section links withou
   await setup.press("Enter");
   assert.equal(new URL(page.url()).hash, "#quickstart-title");
   await page.keyboard.press("Tab");
-  assert(await quickstart(page).getByRole("link", { name: "Browser", exact: true })
+  assert(await quickstart(page).getByRole("link", { name: "CLI", exact: true })
     .evaluate(link => link === document.activeElement && link.matches(":focus-visible")));
 
   await page.goto(new URL("guide.html", url).href);
@@ -219,7 +219,7 @@ for (const width of [1280, 320]) {
     await verifyGeneratorLayout(page, width);
 
     const mac = panel.getByRole("link", { name: "macOS CLI" });
-    const linux = panel.getByRole("link", { name: "Linux CLI and local web bundle" });
+    const linux = panel.getByRole("link", { name: "Linux CLI" });
     assert.equal(await mac.getAttribute("href"), "guide.html#macos-cli");
     assert.equal(await linux.getAttribute("href"), "guide.html#linux-cli-and-local-web-bundle");
 
@@ -229,7 +229,7 @@ for (const width of [1280, 320]) {
     assert(await page.locator("#browse-cues summary").evaluate(element => element === document.activeElement));
     await page.keyboard.press("Tab");
     assert(await page.getByRole("button", { name: "Roll this example" }).evaluate(element => element === document.activeElement));
-    for (const label of ["Browser", "CLI", "SDK", "Quickstart", "Markdown for agents", "Browser guide"]) {
+    for (const label of ["CLI", "SDK", "Run it yourself", "Quickstart", "Markdown for agents", "macOS CLI"]) {
       await page.keyboard.press("Tab");
       const link = panel.getByRole("link", { name: label, exact: true });
       assert(await link.evaluate(element => element === document.activeElement && element.matches(":focus-visible")), label);
@@ -339,12 +339,11 @@ test("first-party docs have HTML and paired Markdown without JavaScript", () => 
     assert((await raw.text()).startsWith(`# ${title}\n`));
   }
   for (const [label, anchor, heading] of [
-    ["Browser guide", "roll-in-a-browser", "h2"],
     ["macOS CLI", "macos-cli", "h3"],
-    ["Linux CLI and local web bundle", "linux-cli-and-local-web-bundle", "h3"],
+    ["Linux CLI", "linux-cli-and-local-web-bundle", "h3"],
     ["CLI recipes by job", "recipes-by-job", "h3"],
     ["Troubleshoot the CLI", "troubleshoot-the-cli", "h2"],
-    ["Serve the web bundle locally", "run-the-web-bundle-locally", "h2"],
+    ["Run with Docker", "build-and-run-with-docker", "h3"],
   ]) {
     await page.goto(url);
     await page.getByRole("link", { name: label, exact: true }).click();
@@ -404,11 +403,11 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   assert(await page.getByRole("button", { name: "Generate names" }).isDisabled());
   const panel = quickstart(page);
   assert(await panel.isVisible());
-  for (const section of ["Browser generator", "Command line", "Blood SDK"]) {
-    assert(await panel.getByRole("heading", { name: section, exact: true }).isVisible(), section);
-  }
+  const sections = panel.locator(".doc-section h3");
+  assert.deepEqual(await sections.allTextContents(), ["Command line", "Blood SDK", "Run it yourself"]);
+  for (const section of await sections.all()) assert(await section.isVisible());
   const instructions = await panel.innerText();
-  assert.match(instructions, /Browse cues[\s\S]*Resource names/);
+  assert.doesNotMatch(instructions, /Browser generator|Browser guide/);
   assert.equal(await panel.locator("pre code").first().innerText(), "botnames diff");
   assert.match(instructions, /let names = botnames\.default_names\(\)\?/);
   const sdk = panel.getByRole("link", { name: "SDK quickstart", exact: true });
@@ -416,7 +415,7 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   assert.equal(await sdk.getAttribute("href"), "docs/SDK.html");
   assert.match(instructions, /Apple Silicon/);
   assert.match(instructions, /Linux x86-64/);
-  for (const linkName of ["macOS CLI", "Linux CLI and local web bundle", "CLI recipes by job"]) {
+  for (const linkName of ["macOS CLI", "Linux CLI", "CLI recipes by job"]) {
     assert(await panel.getByRole("link", { name: linkName, exact: true }).isVisible(), linkName);
   }
   const architecture = panel.getByRole("link", { name: "Architecture guide", exact: true });
@@ -424,7 +423,7 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   assert.equal(await architecture.getAttribute("href"), "docs/ARCHITECTURE.html");
 
   const shortcuts = panel.getByRole("navigation", { name: "Documentation sections" });
-  for (const [label, fragment] of [["Browser", "#browser-title"], ["CLI", "#cli-title"], ["SDK", "#sdk-title"]]) {
+  for (const [label, fragment] of [["CLI", "#cli-title"], ["SDK", "#sdk-title"], ["Run it yourself", "#self-host-title"]]) {
     await shortcuts.getByRole("link", { name: label, exact: true }).press("Enter");
     await page.waitForURL(`${url}${fragment}`);
     assert(await panel.locator(`${fragment}:target`).isVisible());
@@ -432,6 +431,10 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
 
   await panel.getByRole("link", { name: "CLI recipes by job", exact: true }).click();
   const guide = await page.getByRole("main").innerText();
+  const majorSections = await page.locator(".doc-page h2").allTextContents();
+  assert.equal(majorSections[0], "Get the CLI");
+  assert.deepEqual(majorSections.slice(-2), ["Use the Blood SDK", "Run the web bundle locally"]);
+  assert(!majorSections.includes("Roll in a browser"));
   for (const recipe of [
     "botnames diff",
     "botnames --theme food --style puns",

@@ -107,6 +107,36 @@ test("the first roll generates five Robotics names offline without input", () =>
   assert(await page.getByRole("button", { name: "Reroll names" }).isEnabled());
 }));
 
+test("the first generated name enters the viewport on a short phone without moving focus", () => withPage(async page => {
+  await page.setViewportSize({ width: 320, height: 620 });
+  await page.goto(url);
+  const generate = await ready(page);
+  await page.locator("#theme").selectOption("cryptids");
+  await page.context().setOffline(true);
+  await generate.press("Enter");
+  const firstName = page.locator("#result-names li").first();
+  assert(await firstName.evaluate(name => {
+    const box = name.getBoundingClientRect();
+    return box.top >= 0 && box.bottom <= innerHeight;
+  }), "the first generated name is fully visible after the roll");
+  assert.equal(await generate.evaluate(button => button === document.activeElement), true);
+  assert.equal(await page.locator("#result-names li").count(), 5);
+}));
+
+test("all theme labels fit the native picker at 280px", () => withPage(async page => {
+  await page.setViewportSize({ width: 280, height: 740 });
+  await page.goto(url);
+  await ready(page);
+  assert(await page.locator("#theme").evaluate(select => {
+    const context = document.createElement("canvas").getContext("2d");
+    const style = getComputedStyle(select);
+    context.font = style.font;
+    const arrow = 20;
+    const labelSpace = select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - arrow;
+    return [...select.options].every(option => context.measureText(option.textContent).width <= labelSpace);
+  }), "theme labels fit after allowing for the native arrow and control padding");
+}));
+
 async function verifyGeneratorLayout(page, width) {
   assert(await quickstart(page).evaluate((docs, viewportWidth) => {
     const controls = document.querySelector(".control-panel");

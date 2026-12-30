@@ -137,6 +137,50 @@ test("all theme labels fit the native picker at 280px", () => withPage(async pag
   }), "theme labels fit after allowing for the native arrow and control padding");
 }));
 
+test("tablet actions stay aligned and results stay anchored when cue controls grow", () => withPage(async page => {
+  await page.setViewportSize({ width: 721, height: 900 });
+  await page.goto(url);
+  const generate = await ready(page);
+  const actionsFit = await page.locator(".actions").evaluate(actions => {
+    const [generate, reroll] = [...actions.children].map(button => button.getBoundingClientRect());
+    return Math.abs(generate.width - reroll.width) <= 1;
+  });
+  assert(actionsFit, "Generate and Reroll have equal widths even when stacked");
+
+  await page.locator("#theme").selectOption("cryptids");
+  await generate.click();
+  const heading = page.locator("#result-word");
+  const before = (await heading.boundingBox()).y;
+  await page.locator("#browse-cues summary").click();
+  assert(Math.abs((await heading.boundingBox()).y - before) <= 1);
+}));
+
+test("long guides provide touch-sized navigation and stable section links without JavaScript", () => withPage(async page => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto(url);
+  const setup = page.getByRole("link", { name: "CLI & SDK setup", exact: true });
+  await setup.focus();
+  await setup.press("Enter");
+  assert.equal(new URL(page.url()).hash, "#quickstart-title");
+  await page.keyboard.press("Tab");
+  assert(await quickstart(page).getByRole("link", { name: "Browser", exact: true })
+    .evaluate(link => link === document.activeElement && link.matches(":focus-visible")));
+
+  await page.goto(new URL("guide.html", url).href);
+  const nav = page.getByRole("navigation", { name: "Documentation", exact: true });
+  const active = nav.getByRole("link", { name: "Quickstart", exact: true });
+  assert.equal(await active.getAttribute("aria-current"), "page");
+  assert((await active.boundingBox()).height >= 24);
+  const toc = page.getByRole("navigation", { name: "On this page" });
+  const install = toc.getByRole("link", { name: "Get the CLI" });
+  assert((await install.boundingBox()).height >= 24);
+  await install.focus();
+  await install.press("Enter");
+  assert.equal(new URL(page.url()).hash, "#get-the-cli");
+  assert.equal(await page.locator("#get-the-cli").innerText(), "Get the CLI");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+}, { javaScriptEnabled: false }));
+
 async function verifyGeneratorLayout(page, width) {
   assert(await quickstart(page).evaluate((docs, viewportWidth) => {
     const controls = document.querySelector(".control-panel");
@@ -450,6 +494,9 @@ test("keyboard-only offline use announces validation and results through the sta
   assert.equal(await input.count(), 1, "the form has a labeled single-word input");
   assert(await reroll.isDisabled());
 
+  await page.keyboard.press("Tab");
+  assert(await page.getByRole("link", { name: "CLI & SDK setup", exact: true })
+    .evaluate(link => link === document.activeElement && link.matches(":focus-visible")));
   await page.keyboard.press("Tab");
   assert(await page.getByRole("combobox", { name: "Theme" }).evaluate(element => element === document.activeElement));
   await page.keyboard.press("Tab");

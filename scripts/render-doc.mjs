@@ -25,6 +25,7 @@ const relative = path => posix.relative(posix.dirname(htmlPath), path);
 const home = relative('.') ? `${relative('.')}/` : './';
 const raw = relative(markdownPath);
 const usedIds = new Set();
+const sections = [];
 
 for (const [index, token] of tokens.entries()) {
   if (token.type === 'heading_open') {
@@ -33,6 +34,7 @@ for (const [index, token] of tokens.entries()) {
     for (let suffix = 2; usedIds.has(id); suffix++) id = `${base || 'section'}-${suffix}`;
     usedIds.add(id);
     token.attrSet('id', id);
+    if (token.tag === 'h2') sections.push({ id, title: tokens[index + 1].content, index });
   }
   for (const child of token.children ?? []) {
     if (child.type !== 'link_open') continue;
@@ -48,6 +50,18 @@ const navigation = pages.map(page => {
   const current = page.html === htmlPath ? ' aria-current="page"' : '';
   return `      <a href="${relative(page.html)}"${current}>${page.label}</a>`;
 }).join('\n');
+
+const firstSectionIndex = sections[0]?.index ?? tokens.length;
+const sectionIndex = sections.length < 4 ? '' : `
+      <nav class="doc-toc" aria-labelledby="doc-toc-title">
+        <p id="doc-toc-title">On this page</p>
+        <ul>
+${sections.map(section => `          <li><a href="#${section.id}">${escape(section.title)}</a></li>`).join('\n')}
+        </ul>
+      </nav>
+`;
+const content = markdown.renderer.render(tokens.slice(0, firstSectionIndex), markdown.options, {})
+  + sectionIndex + markdown.renderer.render(tokens.slice(firstSectionIndex), markdown.options, {});
 
 process.stdout.write(`<!doctype html>
 <html lang="en">
@@ -72,7 +86,7 @@ ${navigation}
       <a href="${raw}">Raw Markdown</a>
     </nav>
     <article class="quickstart doc-page">
-${markdown.renderer.render(tokens, markdown.options, {})}    </article>
+${content}    </article>
   </main>
 </body>
 </html>

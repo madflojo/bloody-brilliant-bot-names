@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { canonicalCatalogWords, catalogWords, namePools } from "./catalog.mjs";
@@ -554,6 +555,7 @@ test("Food CLI prints five names for general, known, and unsupported jobs", () =
   for (const [args, expectedNote] of [
     [[], null],
     [["   "], null],
+    [[" ".repeat(64)], null],
     [[" TRIAGE "], null],
     [["orbit"], /No food names for that job.*general/i],
   ]) {
@@ -646,6 +648,88 @@ test("Food Wasm leaves the output untouched on errors and recovers", async () =>
   const valid = run(encoder.encode("triage"));
   const names = new TextDecoder().decode(bytesOut().subarray(0, valid));
   assert.equal(names, generator.food("triage", 0).join("\n"));
+});
+
+test("Food legacy Wasm rolls match the pre-style build byte for byte", () => {
+  const cues = ["", " ".repeat(64), "orbit", "access", "brief", "cache", "forecast", "schedule",
+    "test", "triage", " TRIAGE ", " ".repeat(65), "bad cue"];
+  // Snapshot from main 4c69d81 over the ordered UTF-8 output and invalid results.
+  const draws = cues.flatMap(cue => [0, 13, 127, 0xffff_ffff].flatMap(seed =>
+    [0, 1, 24, 0xffff_ffff].map(roll => generator.food(cue, seed, roll))));
+  assert.equal(createHash("sha256").update(JSON.stringify(draws)).digest("hex"),
+    "02f989ad3274ec4f62f8273b1ac58aadc0fe3e31a07eee9ad3150e3bb510f173");
+});
+
+test("Food CLI selects each explicit style and advertises the existing and new invocations", async () => {
+  const results = Object.fromEntries(["simple", "puns"].map(style =>
+    [style, cli("--theme", "food", "--style", style)]));
+  for (const result of Object.values(results)) assert.equal(result.status, 0, result.stderr);
+  const { styles } = JSON.parse(await readFile(new URL("../data/food-names.json", import.meta.url), "utf8"));
+  for (const [style, result] of Object.entries(results)) {
+    assert.equal(result.stderr, "");
+    const lines = result.stdout.split("\n");
+    assert.equal(lines.pop(), "");
+    nameSet(lines);
+    assert.ok(lines.every(name => styles[style].includes(name)), `${style} returned ${lines.join(", ")}`);
+  }
+  const help = cli("--help").stdout;
+  assert.match(help, /--theme food \[job-word\]/);
+  assert.match(help, /--theme food --style simple\|puns/);
+});
+
+test("Food CLI rejects invalid style combinations with no output", () => {
+  for (const args of [
+    ["food", "--style"], ["food", "--style", "mixed"], ["food", "--style", "salty"],
+    ["food", "--style", "simple", "triage"], ["food", "triage", "--style", "puns"],
+    ["robotics", "--style", "simple"], ["cryptids", "--style", "puns"],
+  ]) {
+    const result = cli("--theme", ...args);
+    assert.equal(result.status, 2, args.join(" "));
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /--style simple\|puns/, args.join(" "));
+  }
+});
+
+test("Food style Wasm export reaches both pools and keeps the output buffer contract", async () => {
+  const { instance: { exports: runtime } } = await WebAssembly.instantiate(wasm);
+  runtime.__wasm_call_ctors?.();
+  assert.equal(typeof runtime.bot_generate_food_style, "function");
+  const capacity = runtime.bot_output_limit();
+  assert.equal(capacity, 1024);
+  const output = runtime.blood_alloc(capacity, 16) >>> 0;
+  const buffer = () => new Uint8Array(runtime.memory.buffer, output, capacity);
+  const run = (style, room = capacity, roll = 0) => runtime.bot_generate_food_style(style, output, room, 0, roll);
+  const { styles } = JSON.parse(await readFile(new URL("../data/food-names.json", import.meta.url), "utf8"));
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  const namesFor = length => {
+    assert.ok(length > 0 && length <= capacity, `invalid result length ${length}`);
+    const names = decoder.decode(buffer().subarray(0, length)).split("\n");
+    nameSet(names);
+    return names;
+  };
+  for (const [id, style] of [[1, "simple"], [2, "puns"]]) {
+    const pool = styles[style];
+    const length = run(id);
+    const first = namesFor(length);
+    assert.ok(first.every(name => pool.includes(name)), `${style} returned ${first.join(", ")}`);
+    buffer().fill(0x2a);
+    for (const invalid of [0, 3, 0xffff_ffff]) {
+      assert.equal(run(invalid), -1);
+      assert.ok(buffer().every(byte => byte === 0x2a));
+    }
+    assert.equal(run(id, length - 1), -2);
+    assert.ok(buffer().every(byte => byte === 0x2a));
+    assert.equal(run(id, length), length);
+    assert.deepEqual(namesFor(length), first);
+    assert.ok(buffer().subarray(length).every(byte => byte === 0x2a));
+    assert.equal(namesFor(run(id, capacity, 1)).filter(name => !first.includes(name)).length, 4);
+    assert.notDeepEqual(nameSet(namesFor(run(id, capacity, 0xffff_ffff))), nameSet(first));
+    const seen = new Set();
+    for (let roll = 0; roll < pool.length; roll++) {
+      for (const name of namesFor(run(id, capacity, roll))) seen.add(name);
+    }
+    assert.deepEqual([...seen].sort(), [...pool].sort());
+  }
 });
 
 test("Cryptids CLI accepts optional jobs and reports unsupported cue fallback", async () => {

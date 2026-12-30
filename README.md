@@ -29,10 +29,12 @@ For [Robotics names](docs/ROBOTICS.md), choose **Robotics** in the browser
 and pick a bot trait or **Surprise me**. In the CLI, try
 `./botnames --theme robotics sleepy`, or omit the trait for a mix.
 
-For **Food & Beverage**, leave the job blank for a mixed roll, or browse
-the supported cues and pick one such as `triage`. If an unfamiliar job
-has no food names yet, you get five names from the general pool.
-Try `./botnames --theme food` or `./botnames --theme food triage` in the CLI.
+For **Food & Beverage**, leave the job blank and choose **Mixed**, **Simple**
+(one-word food names), or **Puns**. Pick a cue such as `triage` for job-based
+names. An unfamiliar job rolls from the general Mixed pool. Reroll keeps the
+last submitted choice. In the CLI, try `./botnames --theme food`,
+`./botnames --theme food triage`, or `./botnames --theme food --style puns`.
+Use `--style simple` for Simple.
 
 For **Polite Monsters & Cryptids**, leave the job blank for a mixed roll
 or pick a cue such as `triage` from **Browse cues**. A valid unfamiliar job
@@ -130,3 +132,10 @@ builds and tests.
 
 See the [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md),
 and [delivery plan](docs/DELIVERY.md).
+
+## License
+
+The project source is available under the [MIT License](LICENSE). The native
+CLI archives and the Pages and offline web bundles include `LICENSE` and the
+upstream Blood and Unicode notices under `licenses/blood/`. See the
+[notice sources and update instructions](licenses/README.md).

@@ -76,6 +76,15 @@
             <label for="job-word" id="job-label">Job word</label>
             <input id="job-word" type="text" aria-describedby="example status" autocomplete="off" spellcheck="false">
             <p id="example">Try diff or cache, or search for a cue such as CI doctor.</p>
+            <div id="food-style-controls" hidden>
+              <label for="food-style">General name style</label>
+              <select id="food-style" aria-describedby="food-style-hint">
+                <option value="mixed">Mixed</option>
+                <option value="simple">Simple</option>
+                <option value="puns">Puns</option>
+              </select>
+              <p id="food-style-hint">Mixed for variety, Simple for one-word food names, Puns for food wordplay.</p>
+            </div>
             <div id="cue-picker" role="group" aria-label="Suggested job cues" hidden>
               <div id="cue-choices"></div>
               <button id="roll-anyway" type="button" hidden>Roll anyway</button>
@@ -115,18 +124,27 @@
       <p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>
       <noscript>Enable JavaScript to run the offline generator.</noscript>
     </div>
-    <section id="results" hidden aria-labelledby="result-word">
-      <h2 id="result-word"></h2>
-      <ul id="result-names" role="list"></ul>
-    </section>
+    <div class="result-column">
+      <section id="results" hidden aria-labelledby="result-word">
+        <h2 id="result-word"></h2>
+        <ul id="result-names" role="list"></ul>
+      </section>
+      <section class="quickstart" aria-labelledby="quickstart-title">
+        <h2 id="quickstart-title">Run locally</h2>
+        <p>After extracting the CLI archive, run <code>./botnames diff</code>.</p>
+        <div class="quickstart-links">
+          <a href="https://github.com/madflojo/bloody-brilliant-bot-names#macos-cli">macOS CLI</a>
+          <a href="https://github.com/madflojo/bloody-brilliant-bot-names#linux-cli-and-local-web-bundle">Linux CLI and local web bundle</a>
+        </div>
+      </section>
+    </div>
   </div>
 </main>
 <footer class="site-footer">
   <a href="https://github.com/madflojo/bloody-brilliant-bot-names">Project on GitHub</a>
-  <p>Made by <a href="https://bencane.com">Benjamin Cane</a>.
-    <a href="https://github.com/madflojo">GitHub</a>
-    <a href="https://www.linkedin.com/in/bencane/">LinkedIn</a>
-  </p>
+  <p><small>Made by <a href="https://github.com/madflojo">Benjamin Cane</a>
+    <span aria-hidden="true">·</span> Made in <a href="https://blood-lang.org/" aria-label="Blood"><span aria-hidden="true">🩸</span></a>
+  </small></p>
   <div class="analytics-preference" id="analytics-preference" hidden>
     <button id="analytics-toggle" type="button" aria-pressed="false" aria-describedby="analytics-disclosure">Analytics</button>
     <p id="analytics-disclosure">Optional. Google Analytics uses cookies to count page views.

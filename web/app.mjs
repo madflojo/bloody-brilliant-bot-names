@@ -7,6 +7,10 @@ const traits = document.querySelector("#trait-controls");
 const input = document.querySelector("#job-word");
 const jobLabel = document.querySelector("#job-label");
 const example = document.querySelector("#example");
+const foodStyles = document.querySelector("#food-style-controls");
+const foodStyle = document.querySelector("#food-style");
+const styleIds = { mixed: 0, simple: 1, puns: 2 };
+const styleLabels = ["Mixed", "Simple", "Puns"];
 const browse = document.querySelector("#browse-cues");
 const available = document.querySelector("#available-cues");
 const useCue = document.querySelector("#use-cue");
@@ -56,8 +60,16 @@ function suggestions(query) {
   return ["diagnose", "cache", "deploy"].filter(cue => Object.hasOwn(cueIndex, cue));
 }
 
+function updateFoodStyle() {
+  const food = theme.value === "food";
+  foodStyles.hidden = !food;
+  foodStyle.disabled = !food || Boolean(input.value.trim());
+  if (food) example.textContent = "Try triage or leave the job blank to choose a style.";
+}
+
 function chooseCue(cue) {
   input.value = cue;
+  updateFoodStyle();
   input.focus();
   browse.open = false;
   showRoll(theme.value, cue, undefined, 0);
@@ -94,7 +106,7 @@ function loadError() {
   status.textContent = "The name generator could not start. Reload the page to try again.";
 }
 
-function showRoll(selectedTheme, word, seed, roll) {
+function showRoll(selectedTheme, word, seed, roll, style = 0) {
   clearPicker();
   try {
     const entropy = seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
@@ -102,7 +114,7 @@ function showRoll(selectedTheme, word, seed, roll) {
     const food = selectedTheme === "food";
     const cryptids = selectedTheme === "cryptids";
     const draw = robotics ? generator.robotics : food ? generator.food : generator.names;
-    const names = cryptids ? generator.cryptids(entropy, roll, word) : draw(word, entropy, roll);
+    const names = cryptids ? generator.cryptids(entropy, roll, word) : draw(word, entropy, roll, style);
     const field = robotics ? trait : input;
     if (!names) {
       clearResults();
@@ -113,7 +125,7 @@ function showRoll(selectedTheme, word, seed, roll) {
       return;
     }
 
-    lastRoll = { theme: selectedTheme, word, seed: entropy, roll };
+    lastRoll = { theme: selectedTheme, word, seed: entropy, roll, style };
     reroll.disabled = false;
     field.removeAttribute("aria-invalid");
     const selection = robotics && [...trait.options].find(option => option.value === word).textContent;
@@ -121,7 +133,8 @@ function showRoll(selectedTheme, word, seed, roll) {
     const matchedCue = cue && Object.hasOwn(indexFor(selectedTheme), cue);
     const themeHeading = cryptids ? "Polite Monsters & Cryptids names" : "Food & Beverage names";
     heading.textContent = robotics ? `Robotics names for ${selection}` :
-      food || cryptids ? (matchedCue ? `${themeHeading} for ${cue}` : themeHeading) :
+      matchedCue ? `${themeHeading} for ${cue}` :
+      food ? `${themeHeading} · ${styleLabels[style]}` : cryptids ? themeHeading :
       `Names for ${word.trim()}`;
     list.replaceChildren(...names.map(name => {
       const entry = document.createElement("li");
@@ -135,7 +148,8 @@ function showRoll(selectedTheme, word, seed, roll) {
     announcement.textContent = ` ${context}. ${names.join(". ")}.`;
     const poolKind = cryptids ? "Cryptids" : "food";
     const notice = cue && !matchedCue ?
-      `No ${poolKind} names for that job. Using the general ${poolKind} pool. Five names ready.` : "Five names ready.";
+      `No ${poolKind} names for that job. Using the general ${poolKind} pool${food ? " (Mixed)" : ""}. Five names ready.` :
+      "Five names ready.";
     status.replaceChildren(notice, announcement);
   } catch {
     loadError();
@@ -152,7 +166,8 @@ form.addEventListener("submit", event => {
 
   const word = input.value;
   if (theme.value === "food" || theme.value === "cryptids") {
-    showRoll(theme.value, word, undefined, 0);
+    const style = theme.value === "food" && !word.trim() ? styleIds[foodStyle.value] : 0;
+    showRoll(theme.value, word, undefined, 0, style);
     return;
   }
 
@@ -177,6 +192,7 @@ form.addEventListener("submit", event => {
 
 input.addEventListener("input", () => {
   if (!generator) return;
+  updateFoodStyle();
   const hadPicker = !picker.hidden;
   const word = input.value;
   const cue = generator.normalizeJob(word);
@@ -201,8 +217,8 @@ rollAnyway.addEventListener("click", () => {
 
 reroll.addEventListener("click", () => {
   if (!lastRoll) return;
-  const { theme: committedTheme, word, seed, roll } = lastRoll;
-  showRoll(committedTheme, word, seed, (roll + 1) >>> 0);
+  const { theme: committedTheme, word, seed, roll, style } = lastRoll;
+  showRoll(committedTheme, word, seed, (roll + 1) >>> 0, style);
 });
 
 theme.addEventListener("change", () => {
@@ -219,6 +235,7 @@ theme.addEventListener("change", () => {
   jobLabel.textContent = optionalJob ? "Job word (optional)" : "Job word";
   example.textContent = optionalJob ? "Try triage or leave it blank for a mixed roll." :
     "Try diff or cache, or search for a cue such as CI doctor.";
+  updateFoodStyle();
   if (!jobs.hidden) showAvailableCues();
   status.textContent = `${theme.selectedOptions[0].textContent} ready.`;
 });

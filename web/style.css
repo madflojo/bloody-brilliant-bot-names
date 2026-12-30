@@ -56,7 +56,7 @@ main {
   margin-block-start: clamp(1.1rem, 3vw, 2rem);
 }
 
-.control-panel, #results {
+.control-panel, #results, .quickstart {
   min-inline-size: 0;
   padding: clamp(1rem, 3vw, 1.65rem);
   border: 2px solid var(--ink);
@@ -130,6 +130,17 @@ button:disabled { color: var(--muted); box-shadow: none; cursor: default; }
 #browse-cues label, #use-cue { margin-block-start: 0.65rem; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 0.55rem 0.7rem; }
+
+.result-column {
+  display: grid;
+  gap: clamp(1.15rem, 3vw, 2rem);
+  min-inline-size: 0;
+}
+
+.quickstart h2 { margin: 0; font-size: 1.15rem; }
+.quickstart p { margin-block: 0.55rem; }
+.quickstart-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.quickstart a { color: inherit; font-weight: 750; }
 
 #result-word {
   margin: 0 0 0.85rem;

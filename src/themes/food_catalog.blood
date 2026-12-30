@@ -114,6 +114,66 @@ priv fn food_general_names() -> Vec<str> {
     ]
 }
 
+priv fn food_simple_names() -> Vec<str> {
+    [
+        "Bao",
+        "Bun",
+        "Crouton",
+        "Gouda",
+        "Nacho",
+        "Matcha",
+        "Mochi",
+        "Tofu",
+        "Kimchi",
+        "Ube",
+        "Miso",
+        "Mango",
+        "Guava",
+        "Yuzu",
+        "Saffron",
+        "Wasabi",
+        "Nori",
+        "Rooibos",
+        "Gnocchi",
+        "Falafel",
+        "Churro",
+        "Lychee",
+        "Biscotti",
+        "Horchata",
+        "Tamarind"
+    ]
+}
+
+priv fn food_pun_names() -> Vec<str> {
+    [
+        "Big Dill",
+        "The Grate Pretender",
+        "Spudnik",
+        "Sir Loin",
+        "Peas and Quiet",
+        "Oat of Office",
+        "Bun Intended",
+        "Pear Pressure",
+        "Olive the Above",
+        "Tea Rex",
+        "Herb Appeal",
+        "Whisk Taker",
+        "Reply Allspice",
+        "Snacks and Balances",
+        "The Muffin in the Room",
+        "Doughnut Disturb",
+        "All Hands on Snack",
+        "Casual Fryday",
+        "Recursushi",
+        "Server Side of Fries",
+        "Bash Brown",
+        "Knead to Know",
+        "Steep Learning Curve",
+        "Hamnesia",
+        "The Soupervisor"
+    ]
+}
+
 priv fn food_cue_names(word: str) -> Vec<str> {
     match word {
         "access" => ["Guac and Key", "Open Sesame", "Eggcess Denied", "Cookie Bouncer", "Lettuce In", "Naan Shall Pass", "Door Jam", "PIN-nut Butter", "The Allowlist Appetizer", "Fob Gobbler"]

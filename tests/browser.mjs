@@ -50,8 +50,8 @@ test.afterAll(async () => {
   server?.close();
 });
 
-async function withPage(run) {
-  const context = await browser.newContext();
+async function withPage(run, options) {
+  const context = await browser.newContext(options);
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(3500);
@@ -69,6 +69,57 @@ async function ready(page) {
   return button;
 }
 
+function quickstart(page) {
+  return page.getByRole("region", { name: "Run locally" });
+}
+
+for (const width of [1280, 320]) {
+  test(`the local quickstart stays accessible before and after an offline roll at ${width}px`, () => withPage(async page => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(url);
+    const generate = await ready(page);
+    const panel = quickstart(page);
+    assert(await panel.isVisible());
+    assert.match(await panel.innerText(), /\.\/botnames diff/);
+    assert.equal(await page.locator("#results").isVisible(), false);
+
+    const mac = panel.getByRole("link", { name: "macOS CLI" });
+    const linux = panel.getByRole("link", { name: "Linux CLI and local web bundle" });
+    const readme = "https://github.com/madflojo/bloody-brilliant-bot-names#";
+    assert.equal(await mac.getAttribute("href"), `${readme}macos-cli`);
+    assert.equal(await linux.getAttribute("href"), `${readme}linux-cli-and-local-web-bundle`);
+
+    await generate.focus();
+    await page.keyboard.press("Tab");
+    assert(await page.locator("#browse-cues summary").evaluate(element => element === document.activeElement));
+    await page.keyboard.press("Tab");
+    assert(await mac.evaluate(element => element === document.activeElement && element.matches(":focus-visible")));
+    await page.keyboard.press("Tab");
+    assert(await linux.evaluate(element => element === document.activeElement));
+
+    await page.context().setOffline(true);
+    await page.getByRole("textbox", { name: "Job word", exact: true }).fill("diff");
+    await generate.click();
+    assert.equal(await page.locator("#result-names li").count(), 5);
+    assert(await panel.isVisible());
+    assert(await panel.evaluate(element => {
+      const results = document.querySelector("#results");
+      const controls = document.querySelector("#controls");
+      return Boolean(controls.compareDocumentPosition(results) & Node.DOCUMENT_POSITION_FOLLOWING)
+        && Boolean(results.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING)
+        && results.getBoundingClientRect().bottom < element.getBoundingClientRect().top
+        && document.documentElement.scrollWidth === window.innerWidth;
+    }), "controls precede results, which appear above the quickstart without horizontal overflow");
+  }));
+}
+
+test("the local quickstart works with JavaScript disabled", () => withPage(async page => {
+  await page.goto(url);
+  assert(await page.getByRole("button", { name: "Generate names" }).isDisabled());
+  assert(await quickstart(page).isVisible());
+  assert.equal(await quickstart(page).getByRole("link").count(), 2);
+}, { javaScriptEnabled: false }));
+
 for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.json", "food-cues.json", "cryptid-cues.json"]) {
   test(`failed ${asset} gives reload guidance and recovers`, () => withPage(async page => {
     const path = `${url}${asset}`;
@@ -77,6 +128,7 @@ for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.
     const status = page.getByRole("status");
     if (asset !== "app.mjs") await status.filter({ hasText: "could not start" }).waitFor();
     assert.match(await status.ariaSnapshot(), /reload/i);
+    assert(await quickstart(page).isVisible());
     assert(await page.getByRole("button", { name: "Generate names" }).isDisabled());
     await page.unroute(path);
     await page.reload();
@@ -394,19 +446,29 @@ test("the page explains the generator and credits its creator without JavaScript
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const page = await context.newPage();
+    await page.setViewportSize({ width: 320, height: 740 });
     await page.goto(url);
     assert.match(await page.title(), /Bot Name Generator/);
     assert.match(await page.locator(".brand").innerText(), /TechBro Rap.*Robotics/s);
     const footer = page.getByRole("contentinfo");
-    const links = {
-      "Project on GitHub": repository,
-      "Benjamin Cane": authorWebsite,
-      "GitHub": authorProfiles[0],
-      "LinkedIn": authorProfiles[1],
-    };
-    for (const [name, href] of Object.entries(links)) {
-      assert.equal(await footer.getByRole("link", { name, exact: true }).getAttribute("href"), href);
-    }
+    const project = footer.getByRole("link", { name: "Project on GitHub", exact: true });
+    const author = footer.getByRole("link", { name: "Benjamin Cane", exact: true });
+    assert.ok(await project.isVisible());
+    assert.ok(await author.isVisible());
+    assert.equal(await project.getAttribute("href"), repository);
+    assert.equal(await author.getAttribute("href"), authorProfiles[0]);
+    const blood = footer.getByRole("link", { name: "Blood", exact: true });
+    assert.ok(await blood.isVisible());
+    assert.equal(await blood.getAttribute("href"), "https://blood-lang.org/");
+    assert.equal(await footer.getByRole("link").count(), 3);
+    assert.match(await footer.innerText(), /Made by Benjamin Cane · Made in 🩸$/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await project.evaluate(element => element.focus());
+    assert.ok(await project.evaluate(element => element === document.activeElement));
+    await page.keyboard.press("Tab");
+    assert.ok(await author.evaluate(element => element === document.activeElement));
+    await page.keyboard.press("Tab");
+    assert.ok(await blood.evaluate(element => element === document.activeElement));
   } finally {
     await context.close();
   }

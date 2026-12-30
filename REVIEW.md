@@ -13,6 +13,10 @@ checks below that cover the effect of the change.
 | Browser and privacy | Check the affected journey on the built site with the network blocked after startup. Cover keyboard interaction and status announcements where relevant. Reroll uses the last valid submission even after an unsubmitted edit. Keep job words and generated names out of network requests and persistent storage. If analytics changes, verify consent and revocation separately. |
 | Toolchain, workflow, or release | Verify pins and checksums where affected. Check that the intended job ran and inspect the artifact from the tested revision. Verify the live Pages behavior or downloaded archive when the change ships through that surface. |
 
+When a build adds or moves a required input, remove that input in a disposable
+checkout with an existing artifact. Require a build failure with the cached
+artifact still present.
+
 When a refactor moves a check or changes its assertion, show that the new
 test still detects the original failure. A deliberate break can help verify a
 critical assertion. See [Verification](docs/VERIFICATION.md) for an example and

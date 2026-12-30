@@ -159,6 +159,10 @@ function showRoll(selectedTheme, word, seed, roll, style = 0) {
       `No ${poolKind} names for that job. Using the general ${poolKind} pool${food ? " (Mixed)" : ""}. Five names ready.` :
       "Five names ready.";
     status.replaceChildren(notice, announcement);
+    const firstName = list.firstElementChild;
+    if (firstName.getBoundingClientRect().bottom > window.innerHeight) {
+      firstName.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
   } catch {
     loadError();
   }

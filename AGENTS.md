@@ -7,8 +7,8 @@ The native CLI and the static browser app share one offline Blood generator.
 | Area | Start here |
 | --- | --- |
 | Shared selector and themes | [`src/generator.blood`](src/generator.blood) and [`src/themes/`](src/themes/) |
-| Native CLI | [`src/main.blood`](src/main.blood) |
-| Browser | [`src/wasm.blood`](src/wasm.blood), [`web/generator.mjs`](web/generator.mjs), and [`web/app.mjs`](web/app.mjs) |
+| Native CLI | [`app/src/main.blood`](app/src/main.blood) |
+| Browser | [`app/src/wasm.blood`](app/src/wasm.blood), [`web/generator.mjs`](web/generator.mjs), and [`web/app.mjs`](web/app.mjs) |
 | Reviewed names and generated output | [`data/`](data/) and the [catalog commands](README.md#job-cues-and-reviewed-names) |
 | Builds and delivery | [`Makefile`](Makefile) and the [GitHub Actions workflow](.github/workflows/build.yml) |
 

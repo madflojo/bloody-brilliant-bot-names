@@ -1,4 +1,4 @@
-namespace botnames
+namespace botnames_app
 
 priv struct TextWriteCase {
     label: str

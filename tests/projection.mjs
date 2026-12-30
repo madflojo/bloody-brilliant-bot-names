@@ -235,7 +235,7 @@ test("cached CLI and Wasm builds reject a missing Resource catalog", async () =>
   const source = fileURLToPath(new URL("../", import.meta.url));
   const fixture = await mkdtemp(join(tmpdir(), "botnames-resource-build-input-"));
   const catalog = "src/themes/resource_catalog.blood";
-  const inputs = new Set(["LICENSE", "Makefile", "licenses", "package.blood", "src", "web"]);
+  const inputs = new Set(["LICENSE", "Makefile", "app", "licenses", "package.blood", "src", "web", "workspace.blood"]);
   const make = (...args) => {
     const result = spawnSync("make", args, { cwd: fixture, encoding: "utf8" });
     if (result.error) throw result.error;

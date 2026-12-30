@@ -26,10 +26,10 @@ if (params[1] === "map") {
   else result([
     { name: "botnames.generate", file: "src/generator.blood", kind: "fn" },
     { name: "botnames.undrawn", file: "src/themes/food.blood", kind: "fn" },
-    { name: "botnames.write_text", file: "src/wasm.blood", kind: "fn" },
-    { name: "botnames.fixture", file: "src/wasm_tests.blood", kind: "fn" },
+    { name: "botnames_app.write_text", file: "app/src/wasm.blood", kind: "fn" },
+    { name: "botnames_app.fixture", file: "app/src/wasm_tests.blood", kind: "fn" },
     { name: "botnames.generated", file: "src/themes/food_catalog.blood", kind: "fn" },
-  ]);
+  ].filter(({ file }) => file.startsWith(params.at(-1) + "/")));
 } else if (params.includes("--list")) {
   const symbol = params.at(-1);
   if (symbol === "botnames.generate") {
@@ -79,8 +79,8 @@ test("the unit report separates fresh runner results from static function reacha
   assert.match(summary, /Core and themes \| 1 \| 2 \|/);
   assert.match(summary, /CLI and Wasm adapters \| 0 \| 1 \|/);
   assert.match(summary, /botnames\.undrawn/);
-  assert.match(summary, /botnames\.write_text/);
-  assert.doesNotMatch(summary, /botnames\.fixture|botnames\.generated|%/);
+  assert.match(summary, /botnames_app\.write_text/);
+  assert.doesNotMatch(summary, /botnames_app\.fixture|botnames\.generated|%/);
   assert.equal(stdout.trim(), summary.trim());
 });
 

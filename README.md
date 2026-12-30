@@ -128,6 +128,11 @@ Reuse the existing stack where it meets the need.
 See [Build from source](#build-from-source) for tool versions and setup, and
 the [architecture guide](docs/ARCHITECTURE.md) for runtime boundaries.
 
+## Blood SDK
+
+Use [the SDK quickstart](docs/SDK.md) to call `botnames.default_names()`
+from a Blood application. It returns five distinct Food & Beverage names.
+
 ## Build from source
 
 Use [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25),
@@ -153,8 +158,9 @@ the [compiled catalog](src/themes/techbro_catalog.blood). `make check` detects a
 
 Dependabot maintains Actions references and the browser-test dependency. For a Blood
 or WASI SDK update, change the workflow's version and published checksum,
-update the Blood package pin and this quickstart, and rerun both target
-builds and tests.
+update the [workspace pin](workspace.blood) and this quickstart, and rerun
+both target builds and tests. For Blood updates, also refresh the
+[bundled notices](licenses/README.md).
 
 See the [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md),
 and [delivery plan](docs/DELIVERY.md).

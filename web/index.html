@@ -76,6 +76,15 @@
             <label for="job-word" id="job-label">Job word</label>
             <input id="job-word" type="text" aria-describedby="example status" autocomplete="off" spellcheck="false">
             <p id="example">Try diff or cache, or search for a cue such as CI doctor.</p>
+            <div id="food-style-controls" hidden>
+              <label for="food-style">General name style</label>
+              <select id="food-style" aria-describedby="food-style-hint">
+                <option value="mixed">Mixed</option>
+                <option value="simple">Simple</option>
+                <option value="puns">Puns</option>
+              </select>
+              <p id="food-style-hint">Mixed for variety, Simple for one-word food names, Puns for food wordplay.</p>
+            </div>
             <div id="cue-picker" role="group" aria-label="Suggested job cues" hidden>
               <div id="cue-choices"></div>
               <button id="roll-anyway" type="button" hidden>Roll anyway</button>

@@ -2,7 +2,7 @@ namespace botnames
 
 priv fn usage() -> str {
     let options = robotics_trait_options("|")
-    "Usage: botnames <job-word>\n       botnames --theme robotics [$options|surprise]\n       botnames --theme food [job-word]\n       botnames --theme cryptids [job-word]"
+    "Usage: botnames <job-word>\n       botnames --theme robotics [$options|surprise]\n       botnames --theme food [job-word]\n       botnames --theme food --style simple|puns\n       botnames --theme cryptids [job-word]"
 }
 
 pub fn main() -> u8 fails { std.sys.IoError } {
@@ -17,7 +17,17 @@ pub fn main() -> u8 fails { std.sys.IoError } {
         let robotics = theme == "robotics"
         let food = theme == "food"
         let cryptids = theme == "cryptids"
-        if (themed && (args.len() > 3 || (!robotics && !food && !cryptids))) || (!themed && args.len() != 1) {
+        let styled = themed && args.len() >= 3 && (args[2].to_str() ?? "") == "--style"
+        let food_style: u32 = if styled && food && args.len() == 4 {
+            match args[3].to_str() ?? "" {
+                "simple" => 1
+                "puns" => 2
+                _ => 0
+            }
+        } else { 0 }
+        if (styled && food_style == 0) ||
+            (themed && (!robotics && !food && !cryptids || (args.len() > 3 && !styled))) ||
+            (!themed && args.len() != 1) {
             std.sys.Stdio.eprintln(usage())
             return 2
         }
@@ -32,6 +42,8 @@ pub fn main() -> u8 fails { std.sys.IoError } {
         let names = if robotics {
             if args.len() == 3 { generate_robotics(args[2].view_of(), seed, 0) }
             else { generate_robotics("surprise", seed, 0) }
+        } else if food_style != 0 {
+            generate_food_style(food_style, seed, 0)
         } else if food {
             let result = if args.len() == 3 { generate_food(args[2].view_of(), seed, 0) }
             else { generate_food("", seed, 0) }

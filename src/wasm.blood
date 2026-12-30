@@ -27,6 +27,11 @@ pub fn generate_food_wasm(input: [u8], mut output: [u8], seed: u32, roll: u32) -
     write_text(result.names, mut output)
 }
 
+@export("bot_generate_food_style")
+pub fn generate_food_style_wasm(style: u32, mut output: [u8], seed: u32, roll: u32) -> i32 {
+    write_text(generate_food_style(style, seed, roll), mut output)
+}
+
 @export("bot_generate_cryptids")
 pub fn generate_cryptids_wasm(input: [u8], mut output: [u8], seed: u32, roll: u32) -> i32 {
     let result = generate_cryptids(input, seed, roll)

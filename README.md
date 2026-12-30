@@ -1,60 +1,31 @@
 # Bloody Brilliant Bot Names
 
-Enter one job word and get five TechBro Rap bot names, from Diff Daddy
-to Prod by Dre. The CLI and browser generate names on your device.
+Generate five names for bots and tools on your device, in the browser, at the terminal, or from a Blood app.
 
 ## Quickstart
 
-Open the [browser app](https://madflojo.github.io/bloody-brilliant-bot-names/),
-enter a job word such as `diff`, and select **Generate names**. Search
-for cues by typing a word or phrase. For example, `CI doctor` suggests
-`diagnose`. Choose a suggestion, open **Browse cues** to see the full list,
-or submit an unfamiliar valid word
-and select **Roll anyway**.
-**Reroll names** uses the last successful selection. Generation and rerolls work
-offline after the page loads. Enter letters and optional digits 0–9, up to
-64 UTF-8 bytes. Surrounding whitespace and case do not affect matching.
+[Try the generator](https://madflojo.github.io/bloody-brilliant-bot-names/) · [Install the CLI](#cli) · [Use the Blood SDK](#blood-sdk)
 
-On the hosted page, open **Privacy settings** in the footer to find the
-**Analytics** switch. It starts off. Turning it on lets Google Analytics use
-cookies to count page views.
-Job words and generated names stay in the browser. Turning it off clears the
-project’s analytics cookies. Other tabs pick up the change when they resume
-or reload.
+```console
+$ ./botnames diff
+Diff of Duty
+Hunk Tape
+Commit Haircut
+Diff on the B-Side
+Diff Leopard
+```
 
-Run `./botnames diff` in a terminal. Each invocation draws five names.
-For some job words, the fifth name is a vetted sound-alike. Try `diff`
-for Diff Leopard or `slice` for Slice-T.
+## CLI
 
-For [Robotics names](docs/ROBOTICS.md), choose **Robotics** in the browser
-and pick a bot trait or **Surprise me**. In the CLI, try
-`./botnames --theme robotics sleepy`, or omit the trait for a mix.
-
-For **Food & Beverage**, leave the job blank and choose **Mixed**, **Simple**
-(one-word food names), or **Puns**. Pick a cue such as `triage` for job-based
-names. An unfamiliar job rolls from the general Mixed pool. Reroll keeps the
-last submitted choice. In the CLI, try `./botnames --theme food`,
-`./botnames --theme food triage`, or `./botnames --theme food --style puns`.
-Use `--style simple` for Simple.
-
-For **Polite Monsters & Cryptids**, leave the job blank for a mixed roll
-or pick a cue such as `triage` from **Browse cues**. A valid unfamiliar job
-gets a general roll. In the CLI, try `./botnames --theme cryptids` or
-`./botnames --theme cryptids triage`.
-
-For **Resource names**, choose the theme and generate five identifiers such
-as `nimble_liskov` for local tools or files. In the CLI, use
-`./botnames --theme resource`. Check that your destination accepts underscores
-before using a name there.
+Sign in to GitHub and open a successful [main build][builds]. Under **Artifacts**,
+download and unzip the build for your platform. For tagged versions, see
+[GitHub Releases](https://github.com/madflojo/bloody-brilliant-bot-names/releases).
 
 ### macOS CLI
 
-For Apple Silicon Macs running macOS 15 or later, download the
-`botnames-macos-arm64-<commit SHA>` artifact from a successful
-[main build](https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain).
-Unzip it, then verify, extract, and run the archive contents. See
-[GitHub Releases](https://github.com/madflojo/bloody-brilliant-bot-names/releases)
-for versioned builds and their release notes.
+Use the `botnames-macos-arm64-<commit SHA>` artifact on Apple Silicon with
+macOS 15 or later. In the unzipped folder, run the checksum check and extract
+only if it succeeds.
 
 ```sh
 shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &&
@@ -62,21 +33,110 @@ shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &&
   ./botnames diff
 ```
 
-The binary uses an ad hoc signature. This release has no Developer ID
-signature or Apple notarization. If Gatekeeper blocks it, build the CLI
-locally using the instructions below.
+The binary uses an ad hoc signature and ships without Apple notarization.
+If Gatekeeper blocks it, [build the CLI
+from source](#build-from-source).
 
 ### Linux CLI and local web bundle
 
-Download the build artifact from a successful
-[main build](https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain).
-Unzip it, then extract the Linux x86-64 CLI archive and run `./botnames`
-as above. For the static web archive, serve its extracted directory over
-loopback and open [localhost on port 8000](http://127.0.0.1:8000/).
+Use the `botnames-builds-<commit SHA>` artifact on Linux x86-64. In the
+unzipped folder, verify the checksum and extract the archive.
 
 ```sh
-python3 -m http.server --bind 127.0.0.1 8000
+sha256sum -c botnames-linux-x86_64.tar.gz.sha256 &&
+  tar -xzf botnames-linux-x86_64.tar.gz &&
+  ./botnames diff
 ```
+
+The same artifact includes `botnames-web.tar.gz`. Extract it into a directory,
+serve that directory with `python3 -m http.server --bind 127.0.0.1 8000`, and
+open [localhost on port 8000](http://127.0.0.1:8000/).
+
+### CLI recipes
+
+| I want to name… | Run from the extracted directory |
+| --- | --- |
+| A code review bot | `./botnames diff` |
+| A bot with a food pun | `./botnames --theme food --style puns` |
+| A sleepy robot | `./botnames --theme robotics sleepy` |
+| A triage bot with a cryptid theme | `./botnames --theme cryptids triage` |
+| A tool or file with a Docker-style identifier | `./botnames --theme resource` |
+
+Each command prints five names, one per line. Run `./botnames --help` for
+all options. Check that your destination accepts underscores in Resource names.
+
+[builds]: https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain
+
+## Blood SDK
+
+With [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25),
+create a new directory and save this `package.blood`. It pins the SDK revision
+used by this example. The library uses local randomness and returns five
+distinct Food & Beverage names.
+
+```text
+Package {
+    name: "demo"
+    entry: "demo.main"
+    caps: [.Random, .Stdio]
+    deps: [Dep {
+        name: "botnames"
+        source: .Git {
+            url: "https://github.com/madflojo/bloody-brilliant-bot-names.git"
+            rev: "d1859d87e68b4f09b88d9edd2a627936951e8009"
+        }
+        caps: [.Random]
+    }]
+}
+```
+
+Save this as `src/main.blood`.
+
+```blood
+namespace demo
+
+pub fn main() -> u8 needs { std.sys.Random, std.sys.Stdio } fails { std.os.Errno, std.sys.IoError } {
+    for name in botnames.default_names()? {
+        std.sys.Stdio.write_out("$name\n")?
+    }
+    0
+}
+```
+
+Fetch the dependency once, then build and run from the local cache.
+
+```sh
+blood pkg lock &&
+  BLOOD_OFFLINE=1 blood build -o ./demo &&
+  ./demo
+```
+
+See the [SDK guide](docs/SDK.md) for capability and error details.
+
+## Browser
+
+Open the [generator](https://madflojo.github.io/bloody-brilliant-bot-names/),
+choose a theme, and select **Generate names**. It works offline after loading.
+
+- **TechBro Rap** takes a job word. Type `diff` or search for a cue such as
+  `CI doctor`. Use **Browse cues** to find more. To use a valid unlisted word,
+  select **Roll anyway**. Use letters and optional digits, up to 64 UTF-8 bytes.
+- **Robotics** takes a trait or **Surprise me**. See the [robotics notes](docs/ROBOTICS.md).
+- **Food & Beverage** and **Polite Monsters & Cryptids** accept an optional job
+  cue such as `triage`. A valid unfamiliar cue uses the general pool. For
+  general Food rolls, choose **Mixed**, **Simple**, or **Puns**.
+- **Resource names** generates lowercase `adjective_surname` identifiers.
+
+**Reroll names** uses the last successful selection. Surrounding whitespace
+and case do not affect job matching.
+
+### Privacy
+
+On the hosted page, the **Analytics** switch lives under **Privacy settings**
+and starts off. Google Analytics uses cookies to count page views when enabled.
+Job words and generated names stay on your device. Switching Analytics off
+clears the project's analytics cookies. Other tabs pick up the change when
+they resume or reload.
 
 ## Job cues and reviewed names
 
@@ -127,11 +187,6 @@ Reuse the existing stack where it meets the need.
 
 See [Build from source](#build-from-source) for tool versions and setup, and
 the [architecture guide](docs/ARCHITECTURE.md) for runtime boundaries.
-
-## Blood SDK
-
-Use [the SDK quickstart](docs/SDK.md) to call `botnames.default_names()`
-from a Blood application. It returns five distinct Food & Beverage names.
 
 ## Build from source
 

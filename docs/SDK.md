@@ -1,14 +1,22 @@
 # Blood SDK
 
-`botnames.default_names()` returns five distinct names from the general
-Food & Beverage pool as a `Vec<str>`. The library picks the names using local
-randomness. A roll may share names with earlier rolls. If the system cannot
-provide randomness, the call returns a `std.os.Errno` failure.
+Call `botnames.default_names()?` from your Blood app to roll five distinct
+names from the general Food & Beverage pool. The call returns a `Vec<str>`
+and uses local randomness. Names may repeat across rolls. If the system
+cannot provide randomness, the call returns a `std.os.Errno` failure.
+
+## Add the dependency
 
 Build your app with [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25).
-Save this manifest as `package.blood` in a new directory. It pins the SDK
-revision tested with this example. The app declares `.Stdio` to print names.
-The SDK dependency receives only `.Random`.
+For an existing app, add the `Dep { … }` entry below to the `deps` list in
+your `package.blood` and include `.Random` in the app's `caps` list. Blood
+makes the `botnames` namespace available through the manifest, so your source
+can call `botnames.default_names()?` directly. The calling function declares
+`needs { std.sys.Random }` and handles or propagates the error.
+
+For a standalone demo, save the full manifest as `package.blood` in a new
+directory. It pins the SDK revision. The demo also needs `.Stdio` to print
+the names.
 
 ```text
 Package {
@@ -26,7 +34,9 @@ Package {
 }
 ```
 
-Save the entry point at `src/main.blood`.
+## Make a roll
+
+For the standalone demo, save this entry point at `src/main.blood`.
 
 ```blood
 namespace demo
@@ -39,15 +49,31 @@ pub fn main() -> u8 needs { std.sys.Random, std.sys.Stdio } fails { std.os.Errno
 }
 ```
 
-Fetch and lock the pinned dependency once while online.
+After adding the dependency to your app or to the demo, fetch and lock the
+pinned revision while online.
 
 ```sh
 blood pkg lock
 ```
 
-Then build and run the example offline.
+Then build and run the demo offline.
 
 ```sh
 BLOOD_OFFLINE=1 blood build -o ./demo
 ./demo
 ```
+
+## Choose a theme
+
+The public SDK call uses the general Food & Beverage pool. For a specific
+theme, style, or job cue, use the
+[browser generator](https://madflojo.github.io/bloody-brilliant-bot-names/)
+or the [installed CLI](https://madflojo.github.io/bloody-brilliant-bot-names/index.md#pick-a-theme).
+
+| To generate | Run |
+| --- | --- |
+| TechBro Rap names for code review | `botnames diff` |
+| Food puns | `botnames --theme food --style puns` |
+| Sleepy Robotics names | `botnames --theme robotics sleepy` |
+| Cryptids for triage | `botnames --theme cryptids triage` |
+| Resource names | `botnames --theme resource` |

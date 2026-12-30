@@ -256,10 +256,10 @@ theme.addEventListener("change", updateTheme);
 
 rollExample.addEventListener("click", () => {
   if (!generator) return;
-  theme.value = "techbro";
+  theme.value = "robotics";
+  trait.value = "sleepy";
   updateTheme();
-  input.value = "diff";
-  showRoll("techbro", input.value, undefined, 0);
+  showRoll(theme.value, trait.value, undefined, 0);
   if (!results.hidden) heading.focus();
 });
 
@@ -275,8 +275,8 @@ try {
   techbroCues = await techbroIndex.json();
   foodCues = Object.fromEntries((await foodIndex.json()).map(cue => [cue, []]));
   cryptidCues = Object.fromEntries((await cryptidIndex.json()).map(cue => [cue, []]));
-  showAvailableCues();
   generator = await loadGenerator(await response.arrayBuffer());
+  updateTheme();
   controls.disabled = false;
   rollExample.hidden = false;
   status.textContent = "Generator ready.";

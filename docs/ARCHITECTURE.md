@@ -91,8 +91,10 @@ bytes. The builds compile the projection into the binary and Wasm. The
 
 ## Robotics theme
 
-[Robotics](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/ROBOTICS.md) is opt-in in both adapters. It uses a second
-bounded Blood selector and the additive `bot_generate_robotics` export.
+[Robotics](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/ROBOTICS.md)
+is the browser's default theme, with Surprise me selected. On the CLI, select
+it with `--theme robotics`. It uses a second bounded Blood selector and the
+additive `bot_generate_robotics` export.
 The legacy CLI form and `bot_generate` export continue to select TechBro Rap.
 
 ## Food & Beverage theme

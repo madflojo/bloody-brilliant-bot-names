@@ -70,13 +70,13 @@
           <fieldset id="controls" disabled>
             <label for="theme">Theme</label>
             <select id="theme">
-              <option value="techbro">TechBro Rap</option>
               <option value="robotics">Robotics</option>
+              <option value="techbro">TechBro Rap</option>
               <option value="food">Food &amp; Beverage</option>
               <option value="cryptids">Polite Monsters &amp; Cryptids</option>
               <option value="resource">Resource names</option>
             </select>
-            <div id="job-controls">
+            <div id="job-controls" hidden>
               <label for="job-word" id="job-label">Job word</label>
               <input id="job-word" type="text" aria-describedby="example status" autocomplete="off" spellcheck="false">
               <p id="example">Try diff or cache, or search for a cue such as CI doctor.</p>
@@ -94,7 +94,7 @@
                 <button id="roll-anyway" type="button" hidden>Roll anyway</button>
               </div>
             </div>
-            <div id="trait-controls" hidden>
+            <div id="trait-controls">
               <label for="bot-trait">Bot trait</label>
               <select id="bot-trait" aria-describedby="robotics-example status">
                 <option value="surprise">Surprise me</option>
@@ -117,7 +117,7 @@
               <button type="submit">Generate names</button>
               <button id="reroll" type="button" disabled>Reroll names</button>
             </div>
-            <details id="browse-cues">
+            <details id="browse-cues" hidden>
               <summary>Browse cues</summary>
               <label for="available-cues">Available job cues</label>
               <select id="available-cues"></select>
@@ -131,8 +131,8 @@
       <div class="name-card">
         <section id="starter" aria-labelledby="starter-title">
           <h2 id="starter-title">Suggested name</h2>
-          <p id="starter-name">Diff Daddy</p>
-          <p class="starter-context">Code review · TechBro Rap · <code>diff</code></p>
+          <p id="starter-name">Sleepy Asimov</p>
+          <p class="starter-context">Robotics · Sleepy trait</p>
           <button id="roll-example" type="button" hidden>Roll this example</button>
         </section>
         <section id="results" hidden aria-labelledby="result-word">
@@ -154,7 +154,7 @@
       </div>
       <section class="doc-section" aria-labelledby="browser-title">
         <h3 id="browser-title">Browser generator</h3>
-        <p>Choose <strong>Roll this example</strong> above for a code review bot. In <strong>TechBro Rap</strong>, open <strong>Browse cues</strong> to pick another job word. Choose <strong>Resource names</strong> for a roll without a cue.</p>
+        <p>Choose <strong>Generate names</strong> for a Robotics roll with a mix of traits, or <strong>Roll this example</strong> for five Sleepy names. In <strong>TechBro Rap</strong>, open <strong>Browse cues</strong> to pick a job word. Choose <strong>Resource names</strong> for lowercase names without a cue.</p>
         <p><a href="guide.html#roll-in-a-browser">Browser guide</a> · <a href="guide.html#run-the-web-bundle-locally">Serve the web bundle locally</a></p>
       </section>
       <section class="doc-section" aria-labelledby="cli-title">

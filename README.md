@@ -132,3 +132,9 @@ builds and tests.
 
 See the [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md),
 and [delivery plan](docs/DELIVERY.md).
+
+## License
+
+The project source is available under the [MIT License](LICENSE). Blood
+code and Unicode data retain their upstream terms. See the pinned toolchain's
+[third-party notices](https://github.com/anomalyco/blood/blob/v0.0.25/THIRD-PARTY-NOTICES.md).

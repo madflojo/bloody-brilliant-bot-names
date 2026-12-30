@@ -160,11 +160,10 @@ and case do not affect job matching.
 
 ### Privacy
 
-On the hosted page, the **Analytics** switch lives under **Privacy settings**
-and starts off. Google Analytics uses cookies to count page views when enabled.
-Job words and generated names stay on your device. Switching Analytics off
-clears the project's analytics cookies. Other tabs pick up the change when
-they resume or reload.
+The hosted homepage uses Google Analytics cookies to count visits. The tag
+respects Global Privacy Control and Do Not Track.
+Job words and generated names stay on your device. Local copies of the site
+operate without Analytics.
 
 ## Job cues and reviewed names
 
@@ -208,7 +207,7 @@ Reuse the existing stack where it meets the need.
 | Area | What we use |
 | --- | --- |
 | Generator and CLI | Blood. One generator and catalog serve the native CLI and the WebAssembly build. |
-| Browser | Static HTML and CSS, JavaScript modules, and WebAssembly. Generation runs on-device. Google Analytics is optional on the hosted site. |
+| Browser | Static HTML and CSS, JavaScript modules, and WebAssembly. Generation runs on-device. The hosted homepage measures visits with Google Analytics. |
 | Catalogs | Reviewed JSON in [`data/`](data/). Node.js scripts generate the Blood catalogs and browser cue indexes. |
 | Local preview | Blood's pinned `http` package serves the static bundle. An optional local Docker image packages the Linux preview executable and web bundle. |
 | Build and verification | Make, Clang and the WASI SDK. Node.js renders the static docs with markdown-it and tests the built interfaces. Blood tests the generator, Bloodwright runs browser tests in Chrome, and Python 3 drives selected CLI tests. |

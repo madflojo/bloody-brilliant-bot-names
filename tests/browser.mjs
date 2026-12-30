@@ -723,8 +723,9 @@ test("footer icon links retain accessible names and keyboard focus without JavaS
     const blood = footer.getByRole("link", { name: "Blood", exact: true });
     assert.ok(await blood.isVisible());
     assert.equal(await blood.getAttribute("href"), "https://blood-lang.org/");
-    assert.equal(await footer.getByRole("link").count(), 3);
-    assert.match(await footer.innerText(), /Made by Benjamin Cane · Made in\s+🩸$/);
+    assert.equal(await footer.getByRole("link").count(), 4);
+    assert.ok(await footer.getByRole("link", { name: "Google Analytics" }).isVisible());
+    assert.match(await footer.innerText(), /Made by Benjamin Cane · Made in\s+🩸/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     for (const icon of [project, blood]) {
       assert.equal(await icon.evaluate(element => getComputedStyle(element).textDecorationLine), "none");
@@ -803,8 +804,6 @@ test("the packaged Pages subpath serves the share image and discovery files", ()
 }));
 
 const tagId = "G-FDXTSW0M43";
-const cookieName = "botnames_analytics_ga";
-const sessionCookieName = `${cookieName}_FDXTSW0M43`;
 const publicOrigin = new URL(publicSite).origin;
 const tagScript = `
   const originalPush = window.dataLayer.push.bind(window.dataLayer);
@@ -813,7 +812,8 @@ const tagScript = `
     if (window["ga-disable-G-FDXTSW0M43"]) return;
     if (command[0] === "config") {
       for (const name of ["botnames_analytics_ga", "botnames_analytics_ga_FDXTSW0M43"]) {
-        document.cookie = name + "=test; Path=/bloody-brilliant-bot-names/; Secure; SameSite=Lax";
+        const defaults = window.dataLayer.find(entry => entry[0] === "set")[1];
+        document.cookie = name + "=test; Path=" + defaults.cookie_path + "; Secure; SameSite=Lax";
       }
     }
     if (command[0] !== "event" || command[1] !== "page_view") return;
@@ -856,284 +856,72 @@ async function interceptAnalytics(page, provideTag = route => route.fulfill({
   return google;
 }
 
-function privacySettings(page) {
-  return page.locator("#analytics-preference > summary").filter({ hasText: /^Privacy settings$/ });
-}
-
-async function openPrivacySettings(page) {
-  await privacySettings(page).click();
-  return page.getByRole("button", { name: "Analytics", exact: true });
-}
-
-test("analytics stays unavailable locally and on adjacent project paths", () => withPage(async page => {
-  const google = await interceptAnalytics(page);
-  const toggle = page.getByRole("button", { name: "Analytics", exact: true });
-  await page.goto(url);
-  assert.equal(await privacySettings(page).isVisible(), false);
-  assert.equal(await toggle.isVisible(), false);
-  await page.goto(`${publicSite}index.html`);
-  assert(await (await ready(page)).isEnabled());
-  assert.equal(await privacySettings(page).isVisible(), false);
-  assert.equal(await toggle.isVisible(), false);
-  assert.deepEqual(google, []);
-}));
-
-test("hosted Privacy settings starts closed and opens by keyboard without changing consent", () => withPage(async page => {
-  const google = await interceptAnalytics(page);
-  await page.goto(publicSite);
-  await ready(page);
-  const summary = privacySettings(page);
-  const toggle = page.getByRole("button", { name: "Analytics", exact: true });
-  assert(await summary.isVisible(), "Privacy settings should be available on the hosted path");
-  assert.equal(await toggle.isVisible(), false);
-  await summary.press("Enter");
-  assert(await toggle.isVisible());
-  assert.equal(await toggle.getAttribute("aria-pressed"), "false");
-  assert.equal(await toggle.getAttribute("aria-describedby"), "analytics-disclosure");
-  const policy = page.locator("#analytics-disclosure").getByRole("link", { name: /Google/ });
-  assert(await policy.isVisible());
-  await page.keyboard.press("Tab");
-  assert(await policy.evaluate(element => element === document.activeElement));
-  await page.keyboard.press("Tab");
-  assert(await toggle.evaluate(element => element === document.activeElement));
-  await summary.press("Enter");
-  assert.equal(await toggle.isVisible(), false);
-  assert.deepEqual(google, []);
-}));
-
-test("analytics waits for consent, sends one scrubbed page view and clears its cookies on revocation", () => withPage(async page => {
+test("analytics starts automatically on the hosted homepage without a switch", () => withPage(async page => {
   const google = await interceptAnalytics(page);
   await page.goto(`${publicOrigin}/private-referrer?referrer-marker=private`);
-  await page.getByRole("link", { name: "Open generator" }).click();
-  await ready(page);
-  await page.locator("#theme").selectOption("techbro");
-  const preference = await openPrivacySettings(page);
-  assert.equal(await preference.getAttribute("aria-pressed", { timeout: 500 }), "false");
-  assert.match(await page.evaluate(() => document.referrer), /referrer-marker/);
-
-  const roll = async () => {
-    await page.getByRole("textbox", { name: "Job word" }).fill("diff");
-    await page.getByRole("button", { name: "Generate names" }).click();
-    assert.equal(await page.getByRole("listitem").count(), 5);
-  };
-  await roll();
-  assert.deepEqual(google, []);
   const view = page.waitForRequest("https://www.google-analytics.com/g/collect?**");
-  await preference.click();
+  await page.getByRole("link", { name: "Open generator" }).click();
   const request = await view;
-  const params = new URL(request.url()).searchParams;
-  assert.deepEqual(Object.fromEntries(params), {
+  assert.deepEqual(Object.fromEntries(new URL(request.url()).searchParams), {
     en: "page_view", tid: tagId, dl: publicSite, dr: publicOrigin,
   });
   assert.equal((await request.allHeaders()).referer, undefined);
   assert.equal((await google[0].allHeaders()).referer, undefined);
-  assert.equal(await preference.getAttribute("aria-pressed"), "true");
-  const cookieNames = async () => (await page.context().cookies(publicSite)).map(cookie => cookie.name);
-  assert.ok((await cookieNames()).includes(cookieName));
-  assert.ok((await cookieNames()).includes(sessionCookieName));
+  assert.equal(await page.locator("#analytics-toggle").count(), 0);
+  const cookies = await page.context().cookies(publicSite);
+  assert.deepEqual(cookies.map(({ name }) => name).sort(), [
+    "botnames_analytics_ga", "botnames_analytics_ga_FDXTSW0M43",
+  ]);
+  assert(cookies.every(cookie => cookie.path === basePath));
+  const config = await page.evaluate(() => Array.from(window.dataLayer.find(command => command[0] === "config")));
+  assert.deepEqual(config, ["config", tagId, { send_page_view: false }]);
+  const consent = await page.evaluate(() => Array.from(window.dataLayer[0]));
+  assert.deepEqual(consent, ["consent", "default", {
+    ad_storage: "denied",
+    ad_user_data: "denied", ad_personalization: "denied",
+  }]);
 
-  await page.context().addCookies([{ name: "_ga", value: "another-project", url: publicOrigin }]);
-  await page.context().setOffline(true);
-  await roll();
+  const generate = await ready(page);
+  await page.locator("#theme").selectOption("techbro");
+  await page.getByRole("textbox", { name: "Job word" }).fill("diff");
+  await generate.click();
+  assert.equal(await page.getByRole("listitem").count(), 5);
   await page.getByRole("button", { name: "Reroll names" }).click();
-  assert.equal(google.length, 2, "rolling sends neither a page view nor an interaction request");
-  await preference.click();
-  assert.equal(await preference.getAttribute("aria-pressed"), "false");
-  assert.deepEqual(await cookieNames(), ["_ga"]);
-
-  await page.context().setOffline(false);
-  await page.reload();
-  await ready(page);
-  await openPrivacySettings(page);
-  assert.equal(await preference.getAttribute("aria-pressed"), "false");
   assert.equal(google.length, 2);
 }));
 
-test("withdrawing while the analytics script is loading prevents collection", () => withPage(async page => {
-  await page.addInitScript(() => {
-    document.addEventListener("load", event => {
-      if (event.target.src?.startsWith("https://www.googletagmanager.com/gtag/js?")) {
-        window.tagLoadCompleted = true;
-      }
-    }, true);
-  });
-  const started = Promise.withResolvers();
-  const release = Promise.withResolvers();
-  const served = Promise.withResolvers();
-  const google = await interceptAnalytics(page, async route => {
-    started.resolve();
-    await release.promise;
-    await route.fulfill({ contentType: "text/javascript", body: tagScript }).catch(() => {});
-    served.resolve();
-  });
-  try {
-    await page.goto(publicSite);
-    const preference = await openPrivacySettings(page);
-    assert.equal(await preference.getAttribute("aria-pressed", { timeout: 500 }), "false");
-    await preference.click();
-    await started.promise;
-    await preference.click();
-    release.resolve();
-    await served.promise;
-    await page.waitForFunction(() => window.tagLoadCompleted);
-    assert.deepEqual(await page.evaluate(() => window.dataLayer), [], "the withdrawn tag issued no commands");
-    assert.equal(google.length, 1, "the loaded tag made no measurement request before reload");
-    await page.reload();
-    assert(await (await ready(page)).isEnabled());
-    await openPrivacySettings(page);
-    assert.equal(await preference.getAttribute("aria-pressed"), "false");
-    assert.equal(google.length, 1, "only the interrupted tag request");
-  } finally {
-    release.resolve();
-  }
-}));
-
-test("blocked preference storage keeps analytics off without breaking the generator", () => withPage(async page => {
-  await page.addInitScript(() => {
-    Object.defineProperty(document, "cookie", {
-      get() { throw new DOMException("Cookies are blocked", "SecurityError"); },
-      set() { throw new DOMException("Cookies are blocked", "SecurityError"); },
-    });
-  });
+test("analytics stays off locally, on adjacent project paths, and with browser opt-outs", () => withPage(async page => {
   const google = await interceptAnalytics(page);
+  await page.goto(url);
+  await ready(page);
+  await page.goto(`${publicSite}index.html`);
+  await ready(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "globalPrivacyControl", { value: true });
+  });
   await page.goto(publicSite);
-  assert(await (await ready(page)).isEnabled());
-  const preference = await openPrivacySettings(page);
-  assert.equal(await preference.getAttribute("aria-pressed", { timeout: 500 }), "false");
-  assert(await preference.isDisabled());
+  await ready(page);
   assert.deepEqual(google, []);
 }));
 
-test("re-enabling during a previously withdrawn load can send the first page view", () => withPage(async page => {
-  const release = Promise.withResolvers();
-  const google = await interceptAnalytics(page, async route => {
-    await release.promise;
-    await route.fulfill({ contentType: "text/javascript", body: tagScript });
-  });
-  try {
-    await page.goto(publicSite);
-    const preference = await openPrivacySettings(page);
-    const tagRequest = page.waitForRequest("https://www.googletagmanager.com/gtag/js?**");
-    await preference.click();
-    await tagRequest;
-    await preference.click();
-    assert.equal(await preference.getAttribute("aria-pressed"), "false");
-
-    const view = page.waitForRequest("https://www.google-analytics.com/g/collect?**", { timeout: 1500 });
-    await preference.click();
-    release.resolve();
-    await view;
-    assert.equal(await preference.getAttribute("aria-pressed"), "true");
-    assert.equal(google.length, 2);
-  } finally {
-    release.resolve();
-  }
-}));
-
-test("a revocation in another page is honored by new and resumed tabs", () => withPage(async page => {
+test("analytics respects Do Not Track", () => withPage(async page => {
   const google = await interceptAnalytics(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "doNotTrack", { value: "1" });
+  });
   await page.goto(publicSite);
-  const preference = await openPrivacySettings(page);
-  const firstView = page.waitForRequest("https://www.google-analytics.com/g/collect?**");
-  await preference.click();
-  await firstView;
-
-  const secondPage = await page.context().newPage();
-  const secondGoogle = await interceptAnalytics(secondPage);
-  const secondView = secondPage.waitForRequest("https://www.google-analytics.com/g/collect?**");
-  await secondPage.goto(publicSite);
-  await secondView;
-  await (await openPrivacySettings(secondPage)).click();
-
-  await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
-  assert.equal(await preference.getAttribute("aria-pressed"), "false");
-  assert.equal(google.length, 2);
-  await secondPage.reload();
-  const reloadedPreference = await openPrivacySettings(secondPage);
-  assert.equal(await reloadedPreference.getAttribute("aria-pressed"), "false");
-  assert.equal(secondGoogle.length, 2);
+  await ready(page);
+  assert.deepEqual(google, []);
 }));
 
-for (const savedConsent of [true, false]) {
-  test(`analytics waits for a connection after ${savedConsent ? "an offline startup" : "an offline opt-in"}`, () => withPage(async page => {
-    const google = await interceptAnalytics(page);
-    if (savedConsent) {
-      await page.context().addCookies([{
-        name: "botnames_analytics_preference", value: "on",
-        domain: new URL(publicSite).hostname, path: basePath, secure: true,
-      }]);
-      await page.context().setOffline(true);
-    }
-    await page.goto(publicSite);
-    const preference = await openPrivacySettings(page);
-    if (!savedConsent) {
-      await page.context().setOffline(true);
-      await page.waitForFunction(() => !navigator.onLine);
-      await preference.click();
-    }
-    assert.equal(await preference.getAttribute("aria-pressed"), "true");
-    assert.equal(await page.locator('script[src*="googletagmanager.com"]').count(), 0);
-    assert.deepEqual(google, []);
-
-    const pageView = page.waitForRequest("https://www.google-analytics.com/g/collect?**");
-    await page.context().setOffline(false);
-    await (await pageView).response();
-    assert.equal(google.length, 2);
-  }));
-}
-
-for (const interrupted of [false, true]) {
-  const outcome = interrupted ? "retries an interrupted tag once after reconnecting" :
-    "defers a pending tag's page view until connectivity returns";
-  test(`analytics ${outcome}`, () => withPage(async page => {
-    await page.addInitScript(() => {
-      window.simulatedOnline = true;
-      Object.defineProperty(navigator, "onLine", { get: () => window.simulatedOnline });
-      document.addEventListener("load", event => {
-        if (event.target.src?.startsWith("https://www.googletagmanager.com/gtag/js?")) {
-          window.tagLoadCompleted = true;
-        }
-      }, true);
-    });
-    const release = Promise.withResolvers();
-    let firstTag = true;
-    const google = await interceptAnalytics(page, async route => {
-      if (firstTag) {
-        firstTag = false;
-        await release.promise;
-        if (interrupted) return route.abort("internetdisconnected");
-      }
-      return route.fulfill({ contentType: "text/javascript", body: tagScript });
-    });
-    try {
-      await page.goto(publicSite);
-      const tagRequest = page.waitForRequest("https://www.googletagmanager.com/gtag/js?**");
-      await (await openPrivacySettings(page)).click();
-      await tagRequest;
-      await page.evaluate(() => {
-        window.simulatedOnline = false;
-        dispatchEvent(new Event("offline"));
-      });
-      if (!interrupted) {
-        release.resolve();
-        await page.waitForFunction(() => window.tagLoadCompleted);
-        assert.deepEqual(await page.evaluate(() => window.dataLayer), []);
-        assert.equal(google.length, 1);
-      }
-
-      const pageView = page.waitForRequest("https://www.google-analytics.com/g/collect?**", { timeout: 2000 });
-      await page.evaluate(() => {
-        window.simulatedOnline = true;
-        dispatchEvent(new Event("online"));
-      });
-      release.resolve();
-      await (await pageView).response();
-      assert.equal(google.length, interrupted ? 3 : 2, "one page view after reconnecting");
-    } finally {
-      release.resolve();
-    }
-  }));
-}
+test("a blocked analytics tag leaves offline generation usable", () => withPage(async page => {
+  await interceptAnalytics(page, route => route.abort());
+  await page.goto(publicSite);
+  const generate = await ready(page);
+  await page.context().setOffline(true);
+  await generate.click();
+  assert.equal(await page.getByRole("listitem").count(), 5);
+}));
 
 test("Food rolls cue-free and supported names offline and rerolls the last selection", () => withPage(async page => {
   const requests = [];

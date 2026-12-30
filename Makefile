@@ -4,6 +4,9 @@ BUILD := build
 SITE := $(BUILD)/site
 MACOS_ARCHIVE := botnames-macos-arm64.tar.gz
 WEB := web/mascot.webp web/favicon.png web/index.html web/style.css web/app.mjs web/analytics.mjs web/generator.mjs web/techbro-cues.json web/food-cues.json web/cryptid-cues.json web/social-card.png web/sitemap.xml web/llms.txt
+NOTICE_FILES := LICENSE licenses/blood/LICENSE licenses/blood/THIRD-PARTY-NOTICES.md licenses/blood/UNICODE-LICENSE.txt
+BUILD_NOTICES := $(addprefix $(BUILD)/,$(NOTICE_FILES))
+SITE_NOTICES := $(addprefix $(SITE)/,$(NOTICE_FILES))
 BLOOD_UNIT_REPORT = node scripts/report-blood-unit-tests.mjs "$(BLOOD)"
 SOURCES := package.blood $(filter-out %_tests.blood,$(wildcard src/*.blood src/themes/*.blood))
 
@@ -11,15 +14,23 @@ SOURCES := package.blood $(filter-out %_tests.blood,$(wildcard src/*.blood src/t
 
 build: cli web
 
-cli: $(BUILD)/botnames
+cli: $(BUILD)/botnames $(BUILD_NOTICES)
 
 macos-archive: cli
 	test "$$(uname -s)-$$(uname -m)" = Darwin-arm64
 	test "$$(lipo -archs $(BUILD)/botnames)" = arm64
-	COPYFILE_DISABLE=1 tar -czf $(BUILD)/$(MACOS_ARCHIVE) -C $(BUILD) botnames
+	COPYFILE_DISABLE=1 tar -czf $(BUILD)/$(MACOS_ARCHIVE) -C $(BUILD) botnames LICENSE licenses
 	cd $(BUILD) && shasum -a 256 $(MACOS_ARCHIVE) > $(MACOS_ARCHIVE).sha256
 
-web: $(SITE)/botnames.wasm $(patsubst web/%,$(SITE)/%,$(WEB))
+web: $(SITE)/botnames.wasm $(patsubst web/%,$(SITE)/%,$(WEB)) $(SITE_NOTICES)
+
+$(BUILD_NOTICES): $(BUILD)/%: %
+	mkdir -p $(@D)
+	cp $< $@
+
+$(SITE_NOTICES): $(SITE)/%: $(BUILD)/%
+	mkdir -p $(@D)
+	cp $< $@
 
 $(BUILD)/botnames: $(SOURCES)
 	mkdir -p $(BUILD)

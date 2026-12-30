@@ -135,6 +135,7 @@ and [delivery plan](docs/DELIVERY.md).
 
 ## License
 
-The project source is available under the [MIT License](LICENSE). Blood
-code and Unicode data retain their upstream terms. See the pinned toolchain's
-[third-party notices](https://github.com/anomalyco/blood/blob/v0.0.25/THIRD-PARTY-NOTICES.md).
+The project source is available under the [MIT License](LICENSE). The native
+CLI archives and the Pages and offline web bundles include `LICENSE` and the
+upstream Blood and Unicode notices under `licenses/blood/`. See the
+[notice sources and update instructions](licenses/README.md).

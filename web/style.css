@@ -138,6 +138,26 @@ button:disabled { color: var(--muted); box-shadow: none; cursor: default; }
   min-inline-size: 0;
 }
 
+@media (min-width: 56rem) {
+  .generator-column {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .generator-column > .control-panel {
+    grid-column: 2;
+  }
+
+  .results-header {
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  #reroll {
+    flex: none;
+  }
+}
+
 #copy-status { margin: 0.55rem 0 0; font-size: 0.9rem; }
 #startup-recovery a { color: inherit; font-weight: 750; }
 .privacy-note { margin: 0.85rem 0 0; color: var(--muted); font-size: 0.85rem; }

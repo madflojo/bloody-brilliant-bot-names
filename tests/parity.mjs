@@ -551,6 +551,20 @@ test("Robotics seeded rolls cover every surname and change membership through wr
   assert.deepEqual([...surpriseTraits].sort(), [...roboticsTraits].sort());
 });
 
+test("each Robotics reroll yields at least three names absent from its predecessor", () => {
+  for (const trait of ["surprise", ...roboticsTraits]) {
+    for (const seed of [...Array(48).keys(), 0xfffffff7, 0xffffffff]) {
+      for (const roll of [...Array(48).keys(), 0xfffffffe, 0xffffffff]) {
+        const previous = new Set(generator.robotics(trait, seed, roll));
+        const next = generator.robotics(trait, seed, (roll + 1) >>> 0);
+        nameSet(next);
+        const fresh = next.filter(name => !previous.has(name));
+        assert.ok(fresh.length >= 3, `${trait}, seed ${seed}, roll ${roll}: ${fresh.length} fresh names`);
+      }
+    }
+  }
+});
+
 test("Food CLI prints five names for general, known, and unsupported jobs", () => {
   for (const [args, expectedNote] of [
     [[], null],

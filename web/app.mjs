@@ -19,8 +19,7 @@ const choices = document.querySelector("#cue-choices");
 const rollAnyway = document.querySelector("#roll-anyway");
 const reroll = document.querySelector("#reroll");
 const status = document.querySelector("#status");
-const starter = document.querySelector("#starter");
-const rollExample = document.querySelector("#roll-example");
+const copyStatus = document.querySelector("#copy-status");
 const results = document.querySelector("#results");
 const heading = document.querySelector("#result-word");
 const list = document.querySelector("#result-names");
@@ -30,6 +29,7 @@ let techbroCues;
 let foodCues;
 let cryptidCues;
 let pendingFallback;
+let pendingCopy;
 
 function clearPicker() {
   pendingFallback = undefined;
@@ -97,7 +97,7 @@ function clearResults() {
   lastRoll = undefined;
   reroll.disabled = true;
   results.hidden = true;
-  starter.hidden = false;
+  clearCopyStatus();
   list.replaceChildren();
 }
 
@@ -106,8 +106,48 @@ function loadError() {
   clearResults();
   generator = undefined;
   controls.disabled = true;
-  rollExample.hidden = true;
   status.textContent = "The name generator could not start. Reload the page to try again.";
+}
+
+function clearCopyStatus() {
+  pendingCopy = undefined;
+  copyStatus.textContent = "";
+}
+
+async function copyName(label, button) {
+  const name = label.textContent;
+  const request = {};
+  pendingCopy = request;
+  copyStatus.textContent = "";
+  try {
+    await navigator.clipboard.writeText(name);
+    if (pendingCopy === request) copyStatus.textContent = `Copied ${name}.`;
+  } catch {
+    if (pendingCopy !== request) return;
+    copyStatus.textContent = "Couldn’t copy. Select the name to copy it.";
+    if (document.activeElement !== button) return;
+    label.focus();
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+}
+
+function nameRow(name) {
+  const entry = document.createElement("li");
+  const label = document.createElement("span");
+  label.className = "result-name";
+  label.tabIndex = -1;
+  label.textContent = name;
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.textContent = "Copy";
+  copy.setAttribute("aria-label", `Copy ${name}`);
+  copy.addEventListener("click", () => copyName(label, copy));
+  entry.append(label, copy);
+  return entry;
 }
 
 function drawNames({ theme: selectedTheme, word, seed, roll, style }) {
@@ -148,7 +188,7 @@ function describeRoll({ theme: selectedTheme, word, style }) {
   }
 }
 
-function showRoll({ theme: selectedTheme, word = "", seed, roll = 0, style = 0 }) {
+function showRoll({ theme: selectedTheme, word = "", seed, roll = 0, style = 0 }, { scroll = true } = {}) {
   clearPicker();
   try {
     const request = { theme: selectedTheme, word, seed: seed ?? crypto.getRandomValues(new Uint32Array(1))[0], roll, style };
@@ -171,12 +211,8 @@ function showRoll({ theme: selectedTheme, word = "", seed, roll = 0, style = 0 }
     if (!resource) field.removeAttribute("aria-invalid");
     const { title, notice } = describeRoll(request);
     heading.textContent = title;
-    list.replaceChildren(...names.map(name => {
-      const entry = document.createElement("li");
-      entry.textContent = name;
-      return entry;
-    }));
-    starter.hidden = true;
+    clearCopyStatus();
+    list.replaceChildren(...names.map(nameRow));
     results.hidden = false;
     const announcement = document.createElement("span");
     announcement.className = "visually-hidden";
@@ -184,7 +220,7 @@ function showRoll({ theme: selectedTheme, word = "", seed, roll = 0, style = 0 }
     announcement.textContent = ` ${context}. ${names.join(". ")}.`;
     status.replaceChildren(notice, announcement);
     const firstName = list.firstElementChild;
-    if (firstName.getBoundingClientRect().bottom > window.innerHeight) {
+    if (scroll && (firstName.getBoundingClientRect().top < 0 || firstName.getBoundingClientRect().bottom > window.innerHeight)) {
       firstName.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   } catch {
@@ -276,19 +312,10 @@ function updateTheme() {
     "Try diff or cache, or search for a cue such as CI doctor.";
   updateFoodStyle();
   if (!jobs.hidden) showAvailableCues();
-  status.textContent = `${theme.selectedOptions[0].textContent} ready.`;
+  status.textContent = "";
 }
 
 theme.addEventListener("change", updateTheme);
-
-rollExample.addEventListener("click", () => {
-  if (!generator) return;
-  theme.value = "robotics";
-  trait.value = "sleepy";
-  updateTheme();
-  showRoll({ theme: theme.value, word: trait.value });
-  if (!results.hidden) heading.focus();
-});
 
 status.textContent = "Loading the name generator…";
 try {
@@ -303,10 +330,11 @@ try {
   foodCues = Object.fromEntries((await foodIndex.json()).map(cue => [cue, []]));
   cryptidCues = Object.fromEntries((await cryptidIndex.json()).map(cue => [cue, []]));
   generator = await loadGenerator(await response.arrayBuffer());
+  theme.value = "robotics";
+  trait.value = "surprise";
   updateTheme();
   controls.disabled = false;
-  rollExample.hidden = false;
-  status.textContent = "Generator ready.";
+  showRoll({ theme: "robotics", word: "surprise" }, { scroll: false });
 } catch {
   loadError();
 }

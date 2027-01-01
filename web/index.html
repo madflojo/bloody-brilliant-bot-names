@@ -59,13 +59,19 @@
   <header class="brand">
     <div class="brand-copy">
       <h1><span>Bloody Brilliant</span> <span>Bot Names</span></h1>
-      <p>Roll five bot names. Works offline after loading.</p>
+      <p>Pick a name for your bot.</p>
       <a class="brand-docs" href="#quickstart-title">CLI &amp; SDK setup</a>
     </div>
     <img class="brand-mark" src="mascot.webp" width="512" height="512" alt="">
   </header>
   <div class="console">
     <div class="generator-column">
+      <section id="results" class="name-card" hidden aria-labelledby="result-word">
+        <h2 id="result-word"></h2>
+        <ul id="result-names" role="list"></ul>
+        <button id="reroll" type="button" disabled>Reroll names</button>
+        <p id="copy-status" aria-live="polite"></p>
+      </section>
       <div class="control-panel">
         <form id="naming">
           <fieldset id="controls" disabled>
@@ -116,7 +122,6 @@
             </div>
             <div class="actions">
               <button type="submit">Generate names</button>
-              <button id="reroll" type="button" disabled>Reroll names</button>
             </div>
             <details id="browse-cues" hidden>
               <summary>Browse cues</summary>
@@ -127,19 +132,8 @@
           </fieldset>
         </form>
         <p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>
+        <p class="privacy-note">Names are generated on this device. <a href="https://policies.google.com/technologies/partner-sites">Privacy</a></p>
         <noscript>Enable JavaScript to run the offline generator.</noscript>
-      </div>
-      <div class="name-card">
-        <section id="starter" aria-labelledby="starter-title">
-          <h2 id="starter-title">Suggested name</h2>
-          <p id="starter-name">Sleepy Asimov</p>
-          <p class="starter-context">Robotics · Sleepy trait</p>
-          <button id="roll-example" type="button" hidden>Roll this example</button>
-        </section>
-        <section id="results" hidden aria-labelledby="result-word">
-          <h2 id="result-word" tabindex="-1"></h2>
-          <ul id="result-names" role="list"></ul>
-        </section>
       </div>
     </div>
     <section class="quickstart" aria-labelledby="quickstart-title">

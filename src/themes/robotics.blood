@@ -32,12 +32,13 @@ pub fn generate_robotics(input: [u8], seed: u32, roll: u32) -> str {
         "Greiner", "Howard", "Kanade", "Khatib", "Matarić", "Moravec", "Whittaker", "Thrun"
     ]
     let start = seed.to_u64() + roll.to_u64()
-    // Both strides traverse all 16 surnames. Each roll changes the start.
+    // Both strides traverse all 16 surnames. For stride 1, advance past the previous window.
     let stride = if (seed.to_u64() / 8) % 2 == 0 { 1 } else { 3 }
+    let surname_start = seed.to_u64() + roll.to_u64() * (if stride == 1 { 5 } else { 1 })
     let names: Vec<str> = []
     for offset in 0..NAME_COUNT {
         let chosen = if trait.is_empty() { traits[(start + offset) % traits.len()] } else { trait }
-        let surname = surnames[(start + offset * stride) % surnames.len()]
+        let surname = surnames[(surname_start + offset * stride) % surnames.len()]
         names.push("$chosen $surname")
     }
     let result = std.text.join(names, "\n")

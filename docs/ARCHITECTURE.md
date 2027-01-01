@@ -185,28 +185,13 @@ for commands that use downloaded artifacts.
 
 ## Verification
 
-Verify that each active catalog entry appears verbatim through initial seeds and
-rerolls, and that vetted sound-alikes appear only in the fifth slot.
-Exercise fixed-entropy order, curated and generated choices, UTF-8 limits,
-and invalid-then-valid submissions. Lock and build a separate Blood consumer
-through a local Git dependency, then verify it can roll general names
-with only Random granted. When changing names or patterns, compare
-ordinary CLI rolls for curated and unfamiliar words. Verify offline keyboard submission,
-reroll without reusing an edited draft, asset-load recovery, and absence of
-storage writes in the browser.
-Measure native startup, browser startup and generation, and total asset size.
-CI builds the Linux CLI and static site on Ubuntu 24.04 x86-64. Browser
-checks serve the built site under its GitHub Pages project path. The macOS 15
-ARM64 job verifies the pinned compiler download, builds the native CLI,
-and tests the extracted archive and checksum on the runner.
+- **Offline generation.** The browser can roll and reroll names after the page
+  loads. The native CLI generates names locally.
+- **Consistent naming.** The CLI and browser use the same generator and
+  catalogs. With the same inputs, including the seed and roll number, they
+  return the same names in the same order.
+- **Checked downloads.** GitHub Actions tests the Linux and macOS CLI archives
+  and the web bundle. The [download guide](https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#get-the-cli)
+  shows how to check a native archive before extracting it.
 
-Successful `main` runs upload the Linux and web archives together and
-upload the macOS archive and checksum as a separate, commit-scoped artifact.
-They also deploy the checked static site to GitHub Pages after both build
-jobs pass. Deployments run one at a time, retain queued jobs, and check the live
-`main` ref immediately before publishing. Only the deployment job receives Pages and
-identity-token write access. Pull requests use a read-only token. The release owner publishes
-the verified macOS files from the main run for the release commit.
-
-Revert a bad site revision through Git and deploy the new main build.
-The application has no data migration.
+For test commands and coverage, see [Contributor verification](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/VERIFICATION.md).

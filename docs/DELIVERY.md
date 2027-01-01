@@ -93,4 +93,7 @@ checksum on Apple Silicon. Verify Dependabot recognition when its
 configuration or supported ecosystems change.
 For a versioned CLI release, the release owner attaches both files to the
 release for that commit and verifies the downloads.
+See the [build workflow](../.github/workflows/build.yml) for artifact and
+deployment gates. To roll back a site change, revert it in Git and verify
+the Pages deployment from the new main commit.
 Catalog expansion remains ongoing.

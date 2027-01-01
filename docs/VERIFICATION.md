@@ -8,6 +8,21 @@ the build and test step using the same artifacts.
 The selector and fixtures were reviewed against main
 `80d06e3ccef8155a702f5601d9fba1c3ba0ba8e7`.
 
+## Choose checks for your change
+
+- **Catalog or selector.** Run `make check`, `make tests`, and
+  `make verify-selector`. Check name reachability across initial rolls and
+  rerolls, exact output for reviewed entries, and fifth-slot placement for
+  vetted sound-alikes. Exercise the built CLI with curated and unfamiliar jobs.
+- **SDK or browser.** Use `make tests` to check the local Git SDK consumer with
+  only Random granted. Use `make browser-tests` for the built Pages path,
+  including offline keyboard submission, reroll after editing an unsubmitted
+  choice, asset-load recovery, and storage checks.
+- **Performance or delivery.** Use the [performance check](../README.md#performance-check)
+  for native startup, Wasm setup and generation, and web bundle size. Follow
+  the [delivery checks](DELIVERY.md#review-and-acceptance) for hosted builds
+  and downloads.
+
 ## Finite traversal model
 
 The model checks all 128 pairs of a start residue from 0 through 15 and

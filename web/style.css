@@ -199,6 +199,59 @@ button:disabled { color: var(--muted); box-shadow: none; cursor: default; }
   overflow-x: auto;
 }
 
+.doc-page .request-paths {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.5rem 0.65rem;
+  max-inline-size: 34rem;
+  margin-block: 1rem;
+  padding: 0;
+  line-height: 1.35;
+}
+
+.doc-page .request-paths ol { padding: 0; }
+.request-paths li::marker { color: transparent; }
+.doc-page .request-paths > li {
+  position: relative;
+  align-self: end;
+  margin: 0;
+  padding: 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.45rem;
+  background: #fffaf0;
+  text-align: center;
+}
+
+.request-paths > li > strong { font-size: 0.875rem; }
+.request-paths > li:last-child { grid-column: 1 / -1; }
+.request-paths > li:last-child ol :first-child { background: var(--lime); }
+
+.doc-page .request-paths ol > li {
+  position: relative;
+  padding: 0.4rem 0.25rem;
+  border: 1px solid var(--ink);
+  border-radius: 0.3rem;
+  background: var(--cream);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.doc-page .request-paths ol > li + li { margin-block-start: 1rem; }
+.request-paths ol > li:not(:last-child)::after,
+.request-paths > li:not(:last-child)::after {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 50%;
+  inline-size: 0.8rem;
+  block-size: 0.95rem;
+  translate: -50%;
+  background: currentColor;
+  clip-path: polygon(44% 0, 56% 0, 56% 54%, 100% 54%, 50% 100%, 0 54%, 44% 54%);
+  content: "";
+}
+
+.request-paths > li:not(:last-child)::after { block-size: 1.45rem; }
+
 .results-header {
   display: flex;
   align-items: baseline;

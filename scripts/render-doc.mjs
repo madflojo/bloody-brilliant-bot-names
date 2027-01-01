@@ -38,6 +38,12 @@ for (const [index, token] of tokens.entries()) {
     usedIds.add(id);
     token.attrSet('id', id);
     if (token.tag === 'h2') sections.push({ id, title: tokens[index + 1].content, index });
+    const nextBlock = tokens[index + 3];
+    if (htmlPath === 'docs/ARCHITECTURE.html' && id === 'request-paths' &&
+        nextBlock?.type === 'bullet_list_open') {
+      nextBlock.attrSet('class', 'request-paths');
+      nextBlock.attrSet('aria-labelledby', id);
+    }
   }
   for (const child of token.children ?? []) {
     if (child.type !== 'link_open') continue;

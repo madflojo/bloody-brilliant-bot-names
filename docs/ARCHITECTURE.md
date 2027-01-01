@@ -24,14 +24,21 @@ only Random to the SDK dependency and calls `default_names()` or
 `techbro_names(job)`. The other imported functions serve the adapters
 and may change independently of the SDK.
 
-```mermaid
-flowchart LR
-    CLI["Native CLI"] --> CORE["Blood generator"]
-    FORM["Static HTML form"] --> JS["JavaScript adapter"]
-    JS --> WASM["WebAssembly adapter"]
-    WASM --> CORE
-    CORE --> DATA["TechBro Rap, Robotics, Food & Beverage, Polite Monsters & Cryptids, and Resource names"]
-```
+### Request paths
+
+- **Browser**
+  1. Static HTML form
+  2. JavaScript adapter
+  3. WebAssembly adapter
+- **Native**
+  1. Native CLI
+- **Shared**
+  1. Blood generator
+  2. Bundled theme catalogs
+
+The WebAssembly adapter and the native CLI both call the Blood generator.
+The generator reads the bundled catalogs for TechBro Rap, Robotics,
+Food & Beverage, Polite Monsters & Cryptids, and Resource names.
 
 ## Generator contract
 

@@ -10,12 +10,12 @@ The files are public on [GitHub Releases][release].
 
 ### macOS CLI
 
-On Apple Silicon with macOS 15 or later, build the CLI from the v0.2.0 tag.
+On Apple Silicon with macOS 15 or later, build the CLI from the v0.3.0 tag.
 Install [Blood 0.0.26][blood] and Clang first. The release download is
 ad hoc signed and may be blocked by Gatekeeper because it is unnotarized.
 
 ```sh
-git clone --depth 1 --branch v0.2.0 \
+git clone --depth 1 --branch v0.3.0 \
   https://github.com/madflojo/bloody-brilliant-bot-names.git &&
   cd bloody-brilliant-bot-names &&
   make cli &&
@@ -24,7 +24,7 @@ git clone --depth 1 --branch v0.2.0 \
 
 ### Linux CLI and local web bundle
 
-On Linux x86-64, download and run the [v0.2.0 installer][linux-installer].
+On Linux x86-64, download and run the [v0.3.0 installer][linux-installer].
 It verifies the release and installs into `~/.local/bin`. Tested on Ubuntu
 24.04. No root access is needed.
 
@@ -34,7 +34,7 @@ It verifies the release and installs into `~/.local/bin`. Tested on Ubuntu
   installer=$(mktemp)
   trap 'rm -f "$installer"' EXIT
   curl -fL -o "$installer" \
-    'https://raw.githubusercontent.com/madflojo/bloody-brilliant-bot-names/3a34fb2b1cc0220723a2b9fb9bc16d434f95c5b7/scripts/install-cli.sh'
+    'https://raw.githubusercontent.com/madflojo/bloody-brilliant-bot-names/50048c3beaee91fed20d7211b4e15b82b6f6640f/scripts/install-cli.sh'
   sh "$installer"
 )
 ```
@@ -111,22 +111,15 @@ to find canonical job cues
 supported by each theme. Each `jobs` entry has a canonical `cue`, any
 `aliases` with their supported themes, and `hints` for search. Robotics and
 Resource have empty job lists. `CI doctor` is a search hint for `diagnose`.
-The older browser indexes for [TechBro](techbro-cues.json),
-[Food](food-cues.json), and [Cryptids](cryptid-cues.json) remain internal
-formats.
 
-The v0.2.0 installer and tagged source build above do not include
-`--list-jobs`, `--job`, or `--surprise`. [Build the feature CLI](#build-the-feature-cli)
-to use these commands. For Blood apps, see the [SDK revision for these features][sdk-cues].
-
-Run `./build/botnames --list-jobs` to read the catalog bundled with that
-executable.
+Install v0.3.0 or later for `--list-jobs`, `--job`, and `--surprise`.
+For Blood apps, see [Discover jobs and roll a Surprise][sdk-cues].
 
 Use `--job` for a choice from the catalog. An unsupported choice reports
 an error before generating names.
 
 ```sh
-./build/botnames --theme food --job triage
+botnames --theme food --job triage
 ```
 
 ### Let the generator choose
@@ -135,27 +128,13 @@ Choose any theme and press **Surprise me**. TechBro Rap shows the reviewed
 job it picked. Reroll keeps the effective job, even if you edit the draft.
 Press **Surprise me** again to draw a fresh set.
 
-The CLI example requires the [feature build](#build-the-feature-cli).
-
 ```sh
-./build/botnames --theme techbro --surprise
+botnames --theme techbro --surprise
 ```
 
 The CLI writes the five names to stdout and the TechBro job to stderr.
 Use `robotics`, `food`, `cryptids`, or `resource` in the same command to
 roll from that theme's default pool.
-
-### Build the feature CLI
-
-Install [Blood 0.0.26][blood] and Clang. From a checkout of this repository,
-build the tested feature revision:
-
-```sh
-git fetch --depth 1 origin fb36501371bda1fb5c6fc28ae6b93af88122e654 &&
-git checkout --detach FETCH_HEAD &&
-make cli &&
-./build/botnames --list-jobs
-```
 
 ## Troubleshoot the CLI
 
@@ -220,10 +199,10 @@ Open [127.0.0.1:8000](http://127.0.0.1:8000/) and confirm you see five
 Robotics names. Press Ctrl+C to stop. If port 8000 is busy, run
 `./botnames-preview site 8001` and open [127.0.0.1:8001](http://127.0.0.1:8001/).
 
-[release]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/tag/v0.2.0
-[release-source]: https://github.com/madflojo/bloody-brilliant-bot-names/tree/v0.2.0#build-from-source
+[release]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/tag/v0.3.0
+[release-source]: https://github.com/madflojo/bloody-brilliant-bot-names/tree/v0.3.0#build-from-source
 [blood]: https://github.com/anomalyco/blood/releases/tag/v0.0.26
-[linux-installer]: https://raw.githubusercontent.com/madflojo/bloody-brilliant-bot-names/3a34fb2b1cc0220723a2b9fb9bc16d434f95c5b7/scripts/install-cli.sh
+[linux-installer]: https://raw.githubusercontent.com/madflojo/bloody-brilliant-bot-names/50048c3beaee91fed20d7211b4e15b82b6f6640f/scripts/install-cli.sh
 [container]: https://github.com/madflojo/bloody-brilliant-bot-names/pkgs/container/bloody-brilliant-bot-names-preview
 [builds]: https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain
 [types]: https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/bot-types.json

@@ -5,7 +5,7 @@ returns a `Vec<str>` in roll order and uses local randomness.
 
 ## Add the dependency
 
-Build your app with [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25).
+Build your app with [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26).
 Save this manifest as `package.blood` in a new directory. It pins the SDK
 revision used by this guide.
 
@@ -18,7 +18,7 @@ Package {
         name: "botnames"
         source: .Git {
             url: "https://github.com/madflojo/bloody-brilliant-bot-names.git"
-            rev: "5ec62da9a1fbe972d6e0a23a938cfe51c7f0c408"
+            rev: "91c8a20227af7a9df9d3cafefdd6034c2e8ebd34"
         }
         caps: [.Random]
     }]
@@ -74,10 +74,8 @@ the machine-readable catalogs.
 
 ## Discover jobs and roll a Surprise
 
-The quickstart pin above and v0.2.0 predate these SDK functions. To use
-them, build with [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26),
-set the dependency's `rev` to `fb36501371bda1fb5c6fc28ae6b93af88122e654`,
-and run `blood pkg lock` again.
+The v0.3.0 revision in the quickstart includes these SDK functions.
+If you update an existing app's pin, run `blood pkg lock` again.
 
 `botnames.cue_catalog()` returns the versioned catalog as JSON text and
 needs no capability. Its `themes`

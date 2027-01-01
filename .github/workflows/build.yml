@@ -52,6 +52,15 @@ jobs:
       - name: Verify selector
         run: make verify-selector
 
+      - name: Test the pinned Linux installer
+        timeout-minutes: 2
+        run: |
+          archive="$RUNNER_TEMP/botnames-linux-x86_64.tar.gz"
+          curl -q --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --max-time 60 --output "$archive" \
+            https://github.com/madflojo/bloody-brilliant-bot-names/releases/download/v0.2.0/botnames-linux-x86_64.tar.gz
+          sh tests/install-cli.sh "$archive"
+
       - name: Report performance
         if: github.event_name == 'pull_request'
         timeout-minutes: 2

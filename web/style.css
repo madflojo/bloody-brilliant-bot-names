@@ -120,6 +120,7 @@ button:disabled { color: var(--muted); box-shadow: none; cursor: default; }
 }
 
 #cue-picker { margin-block-end: 0.85rem; }
+#cue-label { margin: 0.5rem 0; font-weight: 750; }
 #cue-choices { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 #cue-choices button { background: var(--canvas); }
 #cue-choices button:hover { background: var(--lime); }
@@ -138,6 +139,7 @@ button:disabled { color: var(--muted); box-shadow: none; cursor: default; }
 }
 
 #copy-status { margin: 0.55rem 0 0; font-size: 0.9rem; }
+#startup-recovery a { color: inherit; font-weight: 750; }
 .privacy-note { margin: 0.85rem 0 0; color: var(--muted); font-size: 0.85rem; }
 
 .quickstart h2 { margin: 0; font-size: 1.45rem; letter-spacing: -0.035em; }

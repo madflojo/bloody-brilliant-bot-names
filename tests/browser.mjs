@@ -138,15 +138,47 @@ test("clipboard denial selects the exact name and announces manual recovery", ()
   });
   await page.goto(url);
   await ready(page);
-  await page.getByRole("button", { name: "Copy Steady Čapek", exact: true }).press("Enter");
-  await page.locator("#copy-status").filter({ hasText: "Couldn’t copy. Select the name to copy it." }).waitFor();
+  await page.context().setOffline(true);
+  const copy = page.getByRole("button", { name: "Copy Steady Čapek", exact: true });
+  await copy.press("Enter");
   assert.deepEqual(await page.evaluate(() => [
     document.activeElement.textContent, window.getSelection().toString(),
   ]), ["Steady Čapek", "Steady Čapek"]);
+  assert.equal(await page.locator("#copy-status").textContent(), "Name selected. Use your copy shortcut or Copy menu.");
+  const modifier = process.platform === "darwin" ? "Meta" : "Control";
+  await page.keyboard.press(`${modifier}+c`);
   await page.keyboard.press("Tab");
-  assert(await page.getByRole("button", { name: "Copy Steady Čapek", exact: true })
-    .evaluate(button => document.activeElement === button));
+  assert(await copy.evaluate(button => document.activeElement === button));
+
+  await page.evaluate(() => {
+    const paste = document.createElement("textarea");
+    paste.id = "manual-paste";
+    document.body.append(paste);
+    paste.focus();
+  });
+  await page.keyboard.press(`${modifier}+v`);
+  assert.equal(await page.locator("#manual-paste").inputValue(), "Steady Čapek");
 }));
+
+for (const moveFocus of [false, true]) {
+  test(`clipboard denial offers manual instructions ${moveFocus ? "after focus moves" : "when text cannot be selected"}`, () => withPage(async page => {
+    await page.addInitScript(moved => {
+      crypto.getRandomValues = array => array.fill(0);
+      navigator.clipboard.writeText = () => new Promise((_, reject) => {
+        window.denyCopy = () => reject(new DOMException("Denied", "NotAllowedError"));
+      });
+      if (!moved) Selection.prototype.addRange = () => {};
+    }, moveFocus);
+    await page.goto(url);
+    const generate = await ready(page);
+    await page.getByRole("button", { name: "Copy Steady Čapek", exact: true }).press("Enter");
+    if (moveFocus) await generate.focus();
+    await page.evaluate(() => { window.denyCopy(); });
+    assert.equal(await page.locator("#copy-status").textContent(), "Couldn’t copy. Select the name and copy it manually.");
+    assert.equal(await page.evaluate(() => window.getSelection().toString()), "");
+    if (moveFocus) assert(await generate.evaluate(button => document.activeElement === button));
+  }));
+}
 
 test("copy completion cannot announce a name from a replaced or cleared roll", () => withPage(async page => {
   await page.addInitScript(() => {
@@ -488,23 +520,117 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   }
 }, { javaScriptEnabled: false }));
 
+test("the current module starts with the previous homepage markup and stylesheet", () => withPage(async page => {
+  const homepage = await readFile(resolve(site, "index.html"), "utf8");
+  const cachedHomepage = homepage
+    .replace(/<p id="status" role="status">.*?<\/p>/s,
+      '<p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>')
+    .replace(/<p id="startup-recovery">.*?<\/p>/s, "")
+    .replace(/<p id="cue-label">.*?<\/p>/s, "")
+    .replace('aria-labelledby="cue-label"', 'aria-label="Suggested job cues"');
+  assert.doesNotMatch(cachedHomepage, /id="(?:startup-recovery|startup-hint|cue-label)"/);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route(url, route => route.fulfill({ contentType: "text/html", body: cachedHomepage }));
+  await page.route(`${url}style.css`, route => route.fulfill({ contentType: "text/css", body: "" }));
+  await page.goto(url);
+  assert(await (await ready(page)).isEnabled());
+  const names = page.locator(".result-name");
+  assert.equal(new Set(await names.allTextContents()).size, 5);
+  await page.context().setOffline(true);
+  await page.locator("#theme").selectOption("techbro");
+  const input = page.getByRole("textbox", { name: "Job word", exact: true });
+  await input.fill("CI doctor");
+  await page.getByRole("button", { name: "diagnose", exact: true }).press("Enter");
+  assert.equal(await page.locator("#result-word").textContent(), "Names for diagnose");
+  assert.equal(new Set(await names.allTextContents()).size, 5);
+  assert.deepEqual(errors, []);
+}));
+
+test("the current homepage clears recovery when the previous module starts", () => withPage(async page => {
+  // The previous module replaces #status while starting and enables #controls
+  // after loading Wasm. Use that existing DOM contract with a real generator.
+  const cachedModule = `
+    const status = document.querySelector("#status");
+    const controls = document.querySelector("#controls");
+    status.textContent = "Loading the name generator…";
+    const { loadGenerator } = await import("./generator.mjs");
+    const response = await fetch("./botnames.wasm");
+    const generator = await loadGenerator(await response.arrayBuffer());
+    status.textContent = "";
+    controls.disabled = false;
+    const list = document.querySelector("#result-names");
+    for (const name of generator.robotics("surprise", 0, 0)) {
+      const row = document.createElement("li");
+      row.className = "result-name";
+      row.textContent = name;
+      list.append(row);
+    }
+    document.querySelector("#result-word").textContent = "Robotics names for Surprise me";
+    document.querySelector("#results").hidden = false;
+    status.textContent = "Five names ready.";
+  `;
+  await page.route(`${url}app.mjs`, route => route.fulfill({ contentType: "text/javascript", body: cachedModule }));
+  await page.route(`${url}style.css`, route => route.fulfill({ contentType: "text/css", body: "" }));
+  await page.goto(url);
+  await ready(page);
+  assert.equal(new Set(await page.locator(".result-name").allTextContents()).size, 5);
+  assert.equal(await page.getByRole("link", { name: "Reload the page", exact: true }).count(), 0,
+    "a successful roll clears startup recovery even with the previous module and stylesheet");
+}));
+
 for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.json", "food-cues.json", "cryptid-cues.json"]) {
-  test(`failed ${asset} gives reload guidance and recovers`, () => withPage(async page => {
-    const path = `${url}${asset}`;
-    await page.route(path, route => route.fulfill({ status: 404 }));
-    await page.goto(url);
-    const status = page.getByRole("status");
-    if (asset !== "app.mjs") await status.filter({ hasText: "could not start" }).waitFor();
-    assert.match(await status.ariaSnapshot(), /reload/i);
-    assert.equal(await page.locator("#results").isVisible(), false);
-    assert(await quickstart(page).isVisible());
-    assert(await page.getByRole("button", { name: "Generate names" }).isDisabled());
-    await page.unroute(path);
-    await page.reload();
-    assert(await (await ready(page)).isEnabled());
-    assert.equal(await page.locator("#theme").inputValue(), "robotics");
-    assert.equal(await page.locator("#bot-trait").inputValue(), "surprise");
-  }));
+  const widths = ["app.mjs", "botnames.wasm"].includes(asset) ? [320, 390] : [1280];
+  for (const width of widths) {
+    test(`failed ${asset} gives reload guidance and recovers at ${width}px`, () => withPage(async page => {
+      await page.setViewportSize({ width, height: 740 });
+      const requests = [];
+      page.on("request", request => requests.push(request.url()));
+      const path = `${url}${asset}`;
+      await page.route(path, route => route.fulfill({ status: 404 }));
+      await page.goto(url);
+      const status = page.getByRole("status");
+      if (asset !== "app.mjs") await status.filter({ hasText: "could not start" }).waitFor();
+      if (asset === "app.mjs") assert.match(await page.locator("#startup-recovery").allTextContents().then(words => words.join("")), /trouble loading names/i);
+      assert.equal(await page.locator("#results").isVisible(), false);
+      assert(await quickstart(page).isVisible());
+      assert(await page.getByRole("button", { name: "Generate names" }).isDisabled());
+
+      const retry = page.getByRole("link", { name: "Reload the page", exact: true });
+      assert.equal(await retry.count(), 1, "show a real reload link while the generator is unavailable");
+      const cli = page.locator("#startup-recovery").getByRole("link", { name: "install the CLI", exact: true });
+      assert.equal(await cli.getAttribute("href"), "guide.html#get-the-cli");
+      assert.equal((await fetch(new URL(await cli.getAttribute("href"), url))).status, 200);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+
+      await page.getByRole("link", { name: "CLI & SDK setup", exact: true }).focus();
+      await page.keyboard.press("Tab");
+      assert(await retry.evaluate(link => document.activeElement === link && link.matches(":focus-visible")));
+      await page.unroute(path);
+      await page.keyboard.press("Enter");
+      assert(await (await ready(page)).isEnabled());
+      assert.equal(await page.locator("#theme").inputValue(), "robotics");
+      assert.equal(await page.locator("#bot-trait").inputValue(), "surprise");
+      const names = page.locator(".result-name");
+      const initial = await names.allTextContents();
+      assert.equal(initial.length, 5);
+      assert.equal(new Set(initial).size, 5);
+      assert.equal(await retry.count(), 0);
+      assert.doesNotMatch(await status.ariaSnapshot(), /could not start|trouble loading names/i);
+      assert(await page.evaluate(() => document.activeElement === document.body));
+
+      const initialRequests = requests.length;
+      await page.context().setOffline(true);
+      const reroll = page.locator("#reroll");
+      await reroll.press("Enter");
+      const next = await names.allTextContents();
+      assert.equal(new Set(next).size, 5);
+      assert.notDeepEqual(next, initial);
+      await page.getByRole("button", { name: `Copy ${next[0]}`, exact: true }).press("Enter");
+      await page.locator("#copy-status").filter({ hasText: `Copied ${next[0]}.` }).waitFor();
+      assert.equal(requests.length, initialRequests);
+    }));
+  }
 }
 
 test("keyboard-only offline use announces validation and results through the status role", () => withPage(async page => {
@@ -580,7 +706,7 @@ test("keyboard-only offline use announces validation and results through the sta
 
   await input.fill("hydrate");
   await button.press("Enter");
-  await page.getByRole("button", { name: "Roll anyway", exact: true }).press("Enter");
+  await page.getByRole("button", { name: "Generate from my word", exact: true }).press("Enter");
   const recovered = await entries.allTextContents();
   assert.equal(new Set(recovered).size, 5);
   assert.ok(recovered.every(name => name.includes("Hydrate")));
@@ -684,9 +810,10 @@ test("Robotics works offline, retains the submitted trait, and clears stale stat
   assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
 }));
 
-test("TechBro cue search and explicit fallback work offline with keyboard", () => withPage(async page => {
+async function verifyTechBroSearch(page, width) {
   const requests = [];
   page.on("request", request => requests.push(request.url()));
+  await page.setViewportSize({ width, height: 740 });
   await page.goto(url);
   const generate = await ready(page);
   const initialRequests = requests.length;
@@ -698,7 +825,7 @@ test("TechBro cue search and explicit fallback work offline with keyboard", () =
   const reroll = page.locator("#reroll");
   const results = page.locator(".result-name");
   const status = page.getByRole("status");
-  const rollAnyway = page.getByRole("button", { name: "Roll anyway" });
+  const rollAnyway = page.getByRole("button", { name: "Generate from my word" });
   await input.fill(" DIFF ");
   await generate.press("Enter");
   assert.equal(await results.count(), 5);
@@ -713,8 +840,9 @@ test("TechBro cue search and explicit fallback work offline with keyboard", () =
   assert.ok(logNames.slice(0, 3).every(name => logPool.includes(name)));
   assert.ok(logNames.slice(3).every(name => /\bLog\b/.test(name)));
 
+  assert.match(await page.locator("#example").innerText(), /CI doctor.*diagnose.*generate/i);
   await input.fill("CI doctor");
-  assert.match(await status.ariaSnapshot(), /suggested job cues: diagnose/i);
+  assert.match(await status.ariaSnapshot(), /suggested jobs: diagnose/i);
   const diagnose = page.getByRole("button", { name: "diagnose", exact: true });
   await diagnose.waitFor();
   assert.equal(await rollAnyway.count(), 0);
@@ -727,6 +855,7 @@ test("TechBro cue search and explicit fallback work offline with keyboard", () =
   const first = await results.allTextContents();
 
   await input.fill("orbit");
+  assert.match(await status.ariaSnapshot(), /example jobs: diagnose, cache, deploy/i);
   await reroll.press("Enter");
   assert.equal(await page.getByRole("heading", { name: "Names for diagnose" }).count(), 1);
   assert.notDeepEqual((await results.allTextContents()).sort(), first.sort());
@@ -734,7 +863,7 @@ test("TechBro cue search and explicit fallback work offline with keyboard", () =
   await generate.press("Enter");
   assert.equal(await results.count(), 0);
   assert.ok(await reroll.isDisabled());
-  assert.match(await status.ariaSnapshot(), /no exact cue/i);
+  assert.match(await status.ariaSnapshot(), /no reviewed match/i);
   assert.ok(await input.evaluate(element => element === document.activeElement));
   await input.fill("calendar");
   assert.equal(await rollAnyway.count(), 0);
@@ -742,7 +871,7 @@ test("TechBro cue search and explicit fallback work offline with keyboard", () =
   await input.fill("constructor");
   await generate.press("Enter");
   assert.equal(await results.count(), 0);
-  assert.match(await status.ariaSnapshot(), /no exact cue/i);
+  assert.match(await status.ariaSnapshot(), /no reviewed match/i);
   await input.fill("orbit");
   await generate.press("Enter");
   const suggestionCount = await page.locator("#cue-choices button").count();
@@ -752,6 +881,8 @@ test("TechBro cue search and explicit fallback work offline with keyboard", () =
   assert.ok(await input.evaluate(element => element === document.activeElement));
   assert.equal(await results.count(), 5);
   assert.ok((await results.allTextContents()).every(name => name.includes("Orbit")));
+  assert(await page.getByRole("heading", { name: "Generated names for orbit", exact: true }).isVisible());
+  assert.match(await status.ariaSnapshot(), /generated from your word without a reviewed match/i);
   await input.fill("calendar");
   assert.ok(await page.getByRole("button", { name: "schedule", exact: true }).isVisible());
   const theme = page.getByRole("combobox", { name: "Theme" });
@@ -759,25 +890,31 @@ test("TechBro cue search and explicit fallback work offline with keyboard", () =
   await theme.selectOption("techbro");
   assert.equal(await results.count(), 0);
   assert.ok(await reroll.isDisabled());
-  assert.equal(await page.getByRole("group", { name: "Suggested job cues" }).count(), 0);
+  assert.equal(await page.locator("#cue-picker").isVisible(), false);
   assert.equal(requests.length, initialRequests);
   assert.equal(page.url(), initialURL);
   assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
-}));
+}
 
-test("Browse cues lists every active cue and invalid submissions keep the word correction", () => withPage(async page => {
+async function verifySupportedJobs(page, width) {
+  await page.setViewportSize({ width, height: 740 });
   await page.goto(url);
   const generate = await ready(page);
   await page.locator("#theme").selectOption("techbro");
   await page.context().setOffline(true);
-  const browse = page.locator("#browse-cues summary");
+  const browse = page.getByText("Browse supported jobs", { exact: true });
   await browse.press("Enter");
-  const catalog = page.getByRole("combobox", { name: "Available job cues" });
+  const catalog = page.getByRole("combobox", { name: "Supported job" });
   const expected = JSON.parse(await readFile(resolve(site, "techbro-cues.json"), "utf8"));
   assert.deepEqual(await catalog.locator("option").evaluateAll(nodes => nodes.map(node => node.value)),
     Object.keys(expected));
+  await page.keyboard.press("Tab");
+  assert(await catalog.evaluate(select => document.activeElement === select));
   await catalog.selectOption("handoff");
-  await page.getByRole("button", { name: "Use cue", exact: true }).press("Enter");
+  await page.keyboard.press("Tab");
+  const useJob = page.getByRole("button", { name: "Generate for this job", exact: true });
+  assert(await useJob.evaluate(button => document.activeElement === button));
+  await page.keyboard.press("Enter");
   assert.equal(await page.getByRole("heading", { name: "Names for handoff" }).count(), 1);
 
   const input = page.getByRole("textbox", { name: "Job word", exact: true });
@@ -787,10 +924,17 @@ test("Browse cues lists every active cue and invalid submissions keep the word c
     await generate.press("Enter");
     assert.match(await status.ariaSnapshot(), /one job word.*64 UTF-8 bytes/);
     assert.equal(await page.locator("#result-names li").count(), 0);
-    assert.equal(await page.getByRole("button", { name: "Roll anyway" }).count(), 0);
+    assert.equal(await page.getByRole("button", { name: "Generate from my word" }).count(), 0);
     assert.ok(await page.locator("#reroll").isDisabled());
   }
-}));
+}
+
+for (const width of [320, 390]) {
+  test(`TechBro job search and explicit fallback work offline at ${width}px`, () =>
+    withPage(page => verifyTechBroSearch(page, width)));
+  test(`Browse supported jobs and invalid submissions work by keyboard at ${width}px`, () =>
+    withPage(page => verifySupportedJobs(page, width)));
+}
 
 test("the local mascot and generator fit narrow screens", () => withPage(async page => {
   for (const width of [320, 390]) {
@@ -1064,12 +1208,12 @@ test("Food rolls cue-free and supported names offline and rerolls the last selec
   assert.equal(new Set(await names()).size, 5);
 
   await page.locator("#browse-cues summary").click();
-  const cues = page.getByRole("combobox", { name: "Available job cues" });
+  const cues = page.getByRole("combobox", { name: "Supported job" });
   assert.deepEqual(await cues.getByRole("option").allTextContents(), [
     "access", "brief", "cache", "forecast", "schedule", "test", "triage",
   ]);
   await cues.selectOption("triage");
-  await page.getByRole("button", { name: "Use cue" }).click();
+  await page.getByRole("button", { name: "Generate for this job" }).click();
   await heading.filter({ hasText: "Food & Beverage names for triage" }).waitFor();
   const prior = await names();
   assert.equal(new Set(prior).size, 5);
@@ -1170,8 +1314,8 @@ test("Food style works offline and keyboard rerolls use the committed draft", ()
   await generate.press("Enter");
   await verifyPool(styles.simple);
   await page.locator("#browse-cues summary").press("Enter");
-  await page.getByRole("combobox", { name: "Available job cues" }).selectOption("test");
-  await page.getByRole("button", { name: "Use cue" }).press("Enter");
+  await page.getByRole("combobox", { name: "Supported job" }).selectOption("test");
+  await page.getByRole("button", { name: "Generate for this job" }).press("Enter");
   assert.match(await heading.textContent(), /for test$/);
   assert.equal(await style.isDisabled(), true);
   await verifyPool(cues.test);
@@ -1212,10 +1356,10 @@ test("Cryptids uses optional job cues, keyboard browse and committed rerolls off
   await heading.filter({ hasText: /^Polite Monsters & Cryptids names$/ }).waitFor();
   await assertNames(general);
   await browse.press("Enter");
-  const index = page.getByRole("combobox", { name: "Available job cues" });
+  const index = page.getByRole("combobox", { name: "Supported job" });
   assert.deepEqual(await index.getByRole("option").allTextContents(), Object.keys(cues).sort());
   await index.selectOption("triage");
-  await page.getByRole("button", { name: "Use cue" }).press("Enter");
+  await page.getByRole("button", { name: "Generate for this job" }).press("Enter");
   await heading.filter({ hasText: "Polite Monsters & Cryptids names for triage" }).waitFor();
   const prior = await assertNames(cues.triage);
 

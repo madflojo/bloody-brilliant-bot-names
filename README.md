@@ -66,8 +66,10 @@ Open the [generator](https://madflojo.github.io/bloody-brilliant-bot-names/),
 choose a theme, and select **Generate names**. It works offline after loading.
 
 - **TechBro Rap** takes a job word. Type `cache` or search for a cue such as
-  `CI doctor`. Use **Browse cues** to find more. To use a valid unlisted word,
-  select **Roll anyway**. Use letters and optional digits, up to 64 UTF-8 bytes.
+  `CI doctor` and choose `diagnose` to generate names for that job.
+  Use **Browse supported jobs** to find more. For an unmatched valid word,
+  select **Generate from my word**. Use letters and optional digits, up to
+  64 UTF-8 bytes.
 - **Robotics** takes a trait or **Surprise me**. See the [robotics notes](docs/ROBOTICS.md).
 - **Food & Beverage** and **Polite Monsters & Cryptids** accept an optional job
   cue such as `triage`. A valid unfamiliar cue uses the general pool. For

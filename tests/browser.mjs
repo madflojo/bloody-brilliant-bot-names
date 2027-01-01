@@ -304,7 +304,10 @@ test("agents can find and fetch the Markdown quickstarts without JavaScript", ()
 
   const sdk = await fetch(new URL("docs/SDK.md", url));
   assert.equal(sdk.status, 200);
-  assert.match(await sdk.text(), /\nblood pkg lock\n[\s\S]*\nBLOOD_OFFLINE=1 blood build/);
+  const sdkMarkdown = await sdk.text();
+  assert.match(sdkMarkdown, /\nblood pkg lock\n[\s\S]*\nBLOOD_OFFLINE=1 blood build/);
+  assert(sdkMarkdown.includes("https://madflojo.github.io/bloody-brilliant-bot-names/index.md#find-job-cues"));
+  assert(sdkMarkdown.includes("https://madflojo.github.io/bloody-brilliant-bot-names/index.md#recipes-by-job"));
   const index = await fetch(new URL("llms.txt", url));
   assert.equal(index.status, 200);
   assert.match(await index.text(), /bloody-brilliant-bot-names\/index\.md[\s\S]*bloody-brilliant-bot-names\/docs\/SDK\.md/);
@@ -445,8 +448,8 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   ]) {
     assert(guide.includes(recipe), recipe);
   }
-  assert.match(guide, /shasum -a 256 -c botnames-macos-arm64\.tar\.gz\.sha256[\s\S]*tar -xzf botnames-macos-arm64\.tar\.gz/);
-  assert.match(guide, /sha256sum -c botnames-linux-x86_64\.tar\.gz\.sha256[\s\S]*tar -xzf botnames-linux-x86_64\.tar\.gz/);
+  assert.match(guide, /archive=botnames-macos-arm64\.tar\.gz\s+shasum -a 256 -c "\$archive\.sha256" &&\s+tar -xzf "\$archive"/);
+  assert.match(guide, /archive=botnames-linux-x86_64\.tar\.gz\s+sha256sum -c "\$archive\.sha256" &&\s+tar -xzf "\$archive"/);
   assert.match(guide, /install -m 755 botnames "\$HOME\/\.local\/bin\/"\s+export PATH="\$HOME\/\.local\/bin:\$PATH"/);
   for (const [label, file] of [
     ["TechBro", "techbro-cues.json"], ["Food", "food-cues.json"], ["Cryptids", "cryptid-cues.json"],

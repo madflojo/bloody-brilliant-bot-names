@@ -1,6 +1,6 @@
 # Bloody Brilliant Bot Names
 
-[Pick a name in your browser](./), install the CLI, or call the Blood SDK.
+[Pick a name in your browser][generator], install the CLI, or call the Blood SDK.
 The generator returns five names per roll.
 
 ## Get the CLI
@@ -15,16 +15,13 @@ On Apple Silicon with macOS 15 or later, choose
 `botnames-macos-arm64-<commit SHA>`. The unzipped artifact contains
 `botnames-macos-arm64.tar.gz` and its `.sha256` file.
 
-Keep both files in the same folder. Verify the checksum first.
+Keep both files in the same folder. This command extracts the archive
+only if the checksum passes.
 
 ```sh
-shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256
-```
-
-If it reports `OK`, extract the archive.
-
-```sh
-tar -xzf botnames-macos-arm64.tar.gz
+archive=botnames-macos-arm64.tar.gz
+shasum -a 256 -c "$archive.sha256" &&
+  tar -xzf "$archive"
 ```
 
 The binary uses an ad hoc signature and ships without Apple notarization.
@@ -36,16 +33,12 @@ On Linux x86-64, choose `botnames-builds-<commit SHA>`. The unzipped
 artifact contains the CLI archive and checksum, the website bundle,
 and a Dockerfile.
 
-From the unzipped folder, run the checksum check.
+In the unzipped folder, extract the archive if the checksum passes.
 
 ```sh
-sha256sum -c botnames-linux-x86_64.tar.gz.sha256
-```
-
-If it reports `OK`, extract the CLI.
-
-```sh
-tar -xzf botnames-linux-x86_64.tar.gz
+archive=botnames-linux-x86_64.tar.gz
+sha256sum -c "$archive.sha256" &&
+  tar -xzf "$archive"
 ```
 
 For other platforms, see the project's [source build requirements](https://github.com/madflojo/bloody-brilliant-bot-names#build-from-source).
@@ -96,7 +89,7 @@ Run `botnames --help` for options and preset Robotics traits.
 
 ### Find job cues
 
-In the [browser generator](./), choose TechBro Rap, Food & Beverage, or
+In the [browser generator][generator], choose TechBro Rap, Food & Beverage, or
 Cryptids and open **Browse cues**. For TechBro Rap you can also type a task
 such as `CI doctor` and select a suggested cue such as `diagnose`.
 Pass the resulting one-word cue to the CLI or TechBro SDK.
@@ -127,7 +120,7 @@ source catalogs at that revision.
 
 ## Use the Blood SDK
 
-Follow the [Blood SDK quickstart](docs/SDK.md) to roll five TechBro names for
+Follow the [Blood SDK quickstart][sdk] to roll five TechBro names for
 `lint` from a pinned Blood app. Use `botnames.default_names()?` for a
 general Food & Beverage roll.
 
@@ -158,14 +151,16 @@ Robotics names. Press Ctrl+C to stop. If port 8000 is busy, run
 
 Use Docker with Linux x86-64 container support. On Apple Silicon, Docker
 Desktop needs amd64 emulation. Unzip the Linux and web artifact in a fresh
-folder containing its Dockerfile. Verify the Linux archive as shown above,
-using `shasum -a 256 -c` on macOS, then prepare the two files the Dockerfile
-copies:
+folder containing its Dockerfile. Verify the archive before extracting
+the preview and website. On macOS, use `shasum -a 256 -c` in place of
+`sha256sum -c`.
 
 ```sh
-tar -xzf botnames-linux-x86_64.tar.gz botnames-preview
-mkdir site
-tar -xzf botnames-web.tar.gz -C site
+archive=botnames-linux-x86_64.tar.gz
+sha256sum -c "$archive.sha256" &&
+  tar -xzf "$archive" botnames-preview &&
+  mkdir site &&
+  tar -xzf botnames-web.tar.gz -C site
 ```
 
 Build the local preview image.
@@ -189,3 +184,5 @@ loads. Press Ctrl+C to stop.
 [techbro]: https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/data/techbro-names.json
 [food]: https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/data/food-names.json
 [cryptids]: https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/data/cryptid-names.json
+[generator]: https://madflojo.github.io/bloody-brilliant-bot-names/
+[sdk]: https://madflojo.github.io/bloody-brilliant-bot-names/docs/SDK.md

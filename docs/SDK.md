@@ -69,7 +69,7 @@ can be resolved from your cache, run `blood pkg lock --offline`.
 
 To roll from the general Food & Beverage pool, replace the call to
 `botnames.techbro_names("lint")?` with `botnames.default_names()?`.
-See [Find job cues](../index.md#find-job-cues) for browser discovery and
+See [Find job cues](https://madflojo.github.io/bloody-brilliant-bot-names/index.md#find-job-cues) for browser discovery and
 the machine-readable catalogs.
 
 ## Roll TechBro names and recover from an invalid job
@@ -102,5 +102,5 @@ pub fn main() -> u8 needs { std.sys.Random, std.sys.Stdio } fails { botnames.Inv
 }
 ```
 
-Use the [browser generator](../) or the [CLI theme recipes](../index.md#recipes-by-job)
+Use the [browser generator](https://madflojo.github.io/bloody-brilliant-bot-names/) or the [CLI theme recipes](https://madflojo.github.io/bloody-brilliant-bot-names/index.md#recipes-by-job)
 to try other themes or choose a Food style.

@@ -10,143 +10,59 @@ Generate five names for bots and tools on your device, in the browser, at the te
 
 Try a roll directly from the extracted archive:
 
-```console
-$ ./botnames diff
-Side by Side Syd
-Diff Daddy
-Diff Jam
-Big Diff Energy
-Diff Leopard
+```sh
+./botnames lint
 ```
+
+The CLI prints five names, one per line.
 
 ## CLI
 
-Sign in to GitHub and open a successful [main build][builds]. Under **Artifacts**,
-download and unzip the build for your platform. For tagged versions, see
-[GitHub Releases](https://github.com/madflojo/bloody-brilliant-bot-names/releases).
+Follow the [CLI install guide][cli-guide] to verify the download and try a roll.
 
 ### macOS CLI
 
-Use the `botnames-macos-arm64-<commit SHA>` artifact on Apple Silicon with
-macOS 15 or later. In the unzipped folder, run the checksum check and extract
-only if it succeeds.
-
-```sh
-shasum -a 256 -c botnames-macos-arm64.tar.gz.sha256 &&
-  tar -xzf botnames-macos-arm64.tar.gz
-```
-
+For Apple Silicon on macOS 15 or later, use the [checked macOS build][mac-guide].
 The binary uses an ad hoc signature and ships without Apple notarization.
-If Gatekeeper blocks it, [build the CLI
-from source](#build-from-source).
 
 ### Linux CLI and local web bundle
 
-Use the `botnames-builds-<commit SHA>` artifact on Linux x86-64. In the
-unzipped folder, verify the checksum and extract the archive.
-
-```sh
-sha256sum -c botnames-linux-x86_64.tar.gz.sha256 &&
-  tar -xzf botnames-linux-x86_64.tar.gz
-```
-
-The same artifact includes `botnames-web.tar.gz` and a Dockerfile.
+For Linux x86-64, use the [checked GitHub Actions artifact][linux-guide].
 
 ### Preview the website locally
 
-Put the extracted `botnames-preview` for your platform and
-`botnames-web.tar.gz` from the same build in a fresh directory.
-
-```sh
-mkdir site &&
-  tar -xzf botnames-web.tar.gz -C site &&
-  ./botnames-preview site
-```
-
-Open [127.0.0.1:8000](http://127.0.0.1:8000/). See the
-[local web guide](https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#run-the-web-bundle-locally)
-for Docker and alternate ports.
+Use the [preview guide][preview-guide] to serve the web bundle with the
+packaged native server or Docker.
 
 ### Install on your PATH
 
-After extracting the CLI on macOS or Linux, run these commands from the extracted directory.
-
-```sh
-mkdir -p "$HOME/.local/bin" &&
-  install -m 755 botnames "$HOME/.local/bin/botnames" &&
-  export PATH="$HOME/.local/bin:$PATH"
-```
-
-If needed, add the `export PATH` line to your shell startup file for new terminals.
+Follow the [PATH instructions][path-guide] to run `botnames` from any folder.
 
 ### CLI recipes
 
-| I want to name… | Run after installing |
-| --- | --- |
-| A code review bot | `botnames diff` |
-| A bot with a food pun | `botnames --theme food --style puns` |
-| A sleepy robot | `botnames --theme robotics sleepy` |
-| A triage bot with a cryptid theme | `botnames --theme cryptids triage` |
-| A tool or file with a Docker-style identifier | `botnames --theme resource` |
-
-Each command prints five names, one per line. Run `botnames --help` for
-all options. Check that your destination accepts underscores in Resource names.
-
-[builds]: https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain
+See [CLI recipes and cue discovery][recipes-guide] for jobs, Robotics
+traits, and the other themes. Run `botnames --help` for the available flags.
 
 ## Blood SDK
 
-With [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25),
-create a new directory and save this `package.blood`. It pins the SDK revision
-used by this example. The library uses local randomness and returns five
-distinct Food & Beverage names.
+The [Blood SDK quickstart][sdk-guide] includes a pinned manifest and a
+runnable example that generates five TechBro names for `lint`. It also shows
+how to use the default Food & Beverage pool and handle invalid jobs.
 
-```text
-Package {
-    name: "demo"
-    entry: "demo.main"
-    caps: [.Random, .Stdio]
-    deps: [Dep {
-        name: "botnames"
-        source: .Git {
-            url: "https://github.com/madflojo/bloody-brilliant-bot-names.git"
-            rev: "5ec62da9a1fbe972d6e0a23a938cfe51c7f0c408"
-        }
-        caps: [.Random]
-    }]
-}
-```
-
-Save this as `src/main.blood`.
-
-```blood
-namespace demo
-
-pub fn main() -> u8 needs { std.sys.Random, std.sys.Stdio } fails { std.os.Errno, std.sys.IoError } {
-    for name in botnames.default_names()? {
-        std.sys.Stdio.write_out("$name\n")?
-    }
-    0
-}
-```
-
-Fetch the dependency once, then build and run from the local cache.
-
-```sh
-blood pkg lock &&
-  BLOOD_OFFLINE=1 blood build -o ./demo &&
-  ./demo
-```
-
-See the [SDK guide](https://madflojo.github.io/bloody-brilliant-bot-names/docs/SDK.html)
-for job-based rolls, capability requirements, and typed error recovery.
+[cli-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#get-the-cli
+[mac-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#macos-cli
+[linux-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#linux-cli-and-local-web-bundle
+[preview-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#run-the-web-bundle-locally
+[path-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#install-on-your-path
+[recipes-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#recipes-by-job
+[sdk-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/docs/SDK.html
 
 ## Browser
 
 Open the [generator](https://madflojo.github.io/bloody-brilliant-bot-names/),
 choose a theme, and select **Generate names**. It works offline after loading.
 
-- **TechBro Rap** takes a job word. Type `diff` or search for a cue such as
+- **TechBro Rap** takes a job word. Type `cache` or search for a cue such as
   `CI doctor`. Use **Browse cues** to find more. To use a valid unlisted word,
   select **Roll anyway**. Use letters and optional digits, up to 64 UTF-8 bytes.
 - **Robotics** takes a trait or **Surprise me**. See the [robotics notes](docs/ROBOTICS.md).

@@ -4,6 +4,9 @@
 
 ## Docs
 
+- [Cue discovery](https://madflojo.github.io/bloody-brilliant-bot-names/index.md#find-job-cues): Reviewed source catalogs and generated browser indexes.
+- [TechBro job catalog](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/bot-types.json): One-word cues, task descriptions, and examples.
+
 - [Quickstart Markdown](https://madflojo.github.io/bloody-brilliant-bot-names/index.md): CLI commands, available themes, and how to run the browser bundle locally.
 - [Blood SDK Markdown](https://madflojo.github.io/bloody-brilliant-bot-names/docs/SDK.md): Runnable example for calling the Blood library.
 - [Architecture Markdown](https://madflojo.github.io/bloody-brilliant-bot-names/docs/ARCHITECTURE.md): Generator behavior, theme contracts, and builds.

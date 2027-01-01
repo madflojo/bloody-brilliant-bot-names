@@ -15,6 +15,9 @@ if (!sourcePath || !pages.some(page => page.html === htmlPath && page.markdown =
 }
 
 const markdown = new MarkdownIt({ html: false });
+const renderFence = markdown.renderer.rules.fence;
+markdown.renderer.rules.fence = (...args) => renderFence(...args)
+  .replace('<pre>', '<pre tabindex="0" aria-label="Code example">');
 const tokens = markdown.parse(readFileSync(sourcePath, 'utf8'), {});
 const titleIndex = tokens.findIndex(token => token.type === 'heading_open' && token.tag === 'h1');
 if (titleIndex === -1) throw new Error(`Documentation source has no top-level heading: ${sourcePath}`);

@@ -70,8 +70,6 @@ async function withPage(run, options) {
 async function ready(page) {
   const button = page.getByRole("button", { name: "Generate names" });
   await page.waitForFunction(() => !document.querySelector("#naming button[type=submit]").matches(":disabled"));
-  const status = page.getByRole("status");
-  assert.match(await status.ariaSnapshot(), /Generator ready/);
   return button;
 }
 
@@ -82,17 +80,18 @@ function quickstart(page) {
 test("the first roll generates five Robotics names offline without input", () => withPage(async page => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto(process.env.BOTNAMES_PREVIEW_URL || url);
-  const generate = await ready(page);
+  await ready(page);
   assert.equal(await page.getByRole("combobox", { name: "Theme" }).inputValue(), "robotics");
   assert.equal(await page.getByRole("combobox", { name: "Bot trait" }).inputValue(), "surprise");
   assert.equal(await page.locator("#job-controls").isVisible(), false);
   assert.equal(await page.locator("#browse-cues").isVisible(), false);
-  assert.equal(await page.locator("#results").isVisible(), false);
+  assert.equal(await page.locator("#results").isVisible(), true, "show the first roll on readiness");
+  assert(await page.evaluate(() => document.querySelector("#results")
+    .compareDocumentPosition(document.querySelector("#naming")) & Node.DOCUMENT_POSITION_FOLLOWING));
   await page.context().setOffline(true);
-  await generate.press("Enter");
 
   assert(await page.getByRole("heading", { name: "Robotics names for Surprise me" }).isVisible());
-  const names = await page.locator("#result-names li").allTextContents();
+  const names = await page.locator(".result-name").allTextContents();
   assert.equal(names.length, 5);
   assert.equal(new Set(names).size, 5);
   const traits = new Set();
@@ -104,7 +103,74 @@ test("the first roll generates five Robotics names offline without input", () =>
   }
   assert.equal(traits.size, 5);
   assert.match(await page.getByRole("status").ariaSnapshot(), /Five names ready/);
-  assert(await page.getByRole("button", { name: "Reroll names" }).isEnabled());
+  assert(await page.locator("#reroll").isEnabled());
+}));
+
+test("keyboard Copy pastes an exact Unicode name while offline", () => withPage(async page => {
+  await page.addInitScript(() => { crypto.getRandomValues = array => array.fill(0); });
+  await page.goto(url);
+  const generate = await ready(page);
+  await page.context().setOffline(true);
+  await generate.press("Enter");
+  const copy = page.getByRole("button", { name: "Copy Steady Čapek", exact: true });
+  assert.equal(await copy.count(), 1, "offer a keyboard copy action beside the Unicode name");
+  await page.getByRole("button", { name: "Copy Curious Brooks", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  assert(await copy.evaluate(button => document.activeElement === button));
+  await page.keyboard.press("Enter");
+  await page.locator("#copy-status").filter({ hasText: "Copied Steady Čapek." }).waitFor();
+  assert(await copy.evaluate(button => document.activeElement === button));
+
+  await page.evaluate(() => {
+    const paste = document.createElement("textarea");
+    paste.id = "paste-target";
+    document.body.append(paste);
+    paste.focus();
+  });
+  await page.keyboard.press(process.platform === "darwin" ? "Meta+v" : "Control+v");
+  assert.equal(await page.locator("#paste-target").inputValue(), "Steady Čapek");
+}));
+
+test("clipboard denial selects the exact name and announces manual recovery", () => withPage(async page => {
+  await page.addInitScript(() => {
+    crypto.getRandomValues = array => array.fill(0);
+    navigator.clipboard.writeText = async () => { throw new DOMException("Denied", "NotAllowedError"); };
+  });
+  await page.goto(url);
+  await ready(page);
+  await page.getByRole("button", { name: "Copy Steady Čapek", exact: true }).press("Enter");
+  await page.locator("#copy-status").filter({ hasText: "Couldn’t copy. Select the name to copy it." }).waitFor();
+  assert.deepEqual(await page.evaluate(() => [
+    document.activeElement.textContent, window.getSelection().toString(),
+  ]), ["Steady Čapek", "Steady Čapek"]);
+  await page.keyboard.press("Tab");
+  assert(await page.getByRole("button", { name: "Copy Steady Čapek", exact: true })
+    .evaluate(button => document.activeElement === button));
+}));
+
+test("copy completion cannot announce a name from a replaced or cleared roll", () => withPage(async page => {
+  await page.addInitScript(() => {
+    crypto.getRandomValues = array => array.fill(0);
+    navigator.clipboard.writeText = () => new Promise((resolve, reject) => {
+      window.finishCopy = fail => fail ? reject(new DOMException("Denied", "NotAllowedError")) : resolve();
+    });
+  });
+  await page.goto(url);
+  const generate = await ready(page);
+  const copyStatus = page.locator("#copy-status");
+  const firstCopy = () => page.getByRole("button", { name: /^Copy / }).first();
+  await firstCopy().press("Enter");
+  await page.locator("#reroll").press("Enter");
+  await page.evaluate(() => { window.finishCopy(false); });
+  assert.equal(await copyStatus.textContent(), "");
+  assert(await page.locator("#reroll").evaluate(button => document.activeElement === button));
+
+  await firstCopy().press("Enter");
+  await page.locator("#theme").selectOption("resource");
+  await page.evaluate(() => { window.finishCopy(true); });
+  await generate.press("Enter");
+  assert.equal(await copyStatus.textContent(), "");
+  assert(await generate.evaluate(button => document.activeElement === button));
 }));
 
 test("the first generated name enters the viewport on a short phone without moving focus", () => withPage(async page => {
@@ -137,22 +203,18 @@ test("all theme labels fit the native picker at 280px", () => withPage(async pag
   }), "theme labels fit after allowing for the native arrow and control padding");
 }));
 
-test("tablet actions stay aligned and results stay anchored when cue controls grow", () => withPage(async page => {
+test("tablet results stay anchored when cue controls grow", () => withPage(async page => {
   await page.setViewportSize({ width: 721, height: 900 });
   await page.goto(url);
   const generate = await ready(page);
-  const actionsFit = await page.locator(".actions").evaluate(actions => {
-    const [generate, reroll] = [...actions.children].map(button => button.getBoundingClientRect());
-    return Math.abs(generate.width - reroll.width) <= 1;
-  });
-  assert(actionsFit, "Generate and Reroll have equal widths even when stacked");
 
   await page.locator("#theme").selectOption("cryptids");
   await generate.click();
   const heading = page.locator("#result-word");
-  const before = (await heading.boundingBox()).y;
+  const documentTop = () => heading.evaluate(element => element.getBoundingClientRect().top + scrollY);
+  const before = await documentTop();
   await page.locator("#browse-cues summary").click();
-  assert(Math.abs((await heading.boundingBox()).y - before) <= 1);
+  assert(Math.abs(await documentTop() - before) <= 1);
 }));
 
 test("long guides provide touch-sized navigation and stable section links without JavaScript", () => withPage(async page => {
@@ -192,18 +254,15 @@ async function verifyGeneratorLayout(page, width) {
     const docsHeader = docs.querySelector(".docs-header").getBoundingClientRect();
     const sections = [...docs.querySelectorAll(".doc-section")].map(section => section.getBoundingClientRect());
     const same = (first, second) => Math.abs(first - second) <= 1;
-    const placement = viewportWidth === 320 ? formBox.bottom < nameBox.top :
-      formBox.right < nameBox.left && same(formBox.top, nameBox.top) &&
-      same(formBox.height, nameBox.height) && same(docsBox.left, formBox.left) &&
-      same(docsBox.right, nameBox.right);
-
-    return Boolean(controls.compareDocumentPosition(nameCard) & Node.DOCUMENT_POSITION_FOLLOWING)
-      && Boolean(nameCard.compareDocumentPosition(docs) & Node.DOCUMENT_POSITION_FOLLOWING)
-      && placement && Math.max(formBox.bottom, nameBox.bottom) < docsBox.top
+    return Boolean(nameCard.compareDocumentPosition(controls) & Node.DOCUMENT_POSITION_FOLLOWING)
+      && Boolean(controls.compareDocumentPosition(docs) & Node.DOCUMENT_POSITION_FOLLOWING)
+      && nameBox.bottom < formBox.top && formBox.bottom < docsBox.top
+      && same(nameBox.left, formBox.left) && same(nameBox.right, formBox.right)
+      && same(docsBox.left, formBox.left) && same(docsBox.right, formBox.right)
       && sections.length === 3 && sections.every((section, index) =>
         same(section.left, docsHeader.left) && same(section.right, docsHeader.right)
         && (index === 0 || sections[index - 1].bottom < section.top))
-      && document.documentElement.scrollWidth === window.innerWidth;
+      && document.documentElement.scrollWidth === viewportWidth;
   }, width), "generator, name card, and full-width quickstart follow the viewport layout without overflow");
 }
 
@@ -215,7 +274,7 @@ for (const width of [1280, 320]) {
     const panel = quickstart(page);
     assert(await panel.isVisible());
     assert.equal(await panel.locator("pre code").first().innerText(), "botnames diff");
-    assert.equal(await page.locator("#results").isVisible(), false);
+    assert.equal(await page.locator("#results").isVisible(), true);
     await verifyGeneratorLayout(page, width);
 
     const mac = panel.getByRole("link", { name: "macOS CLI" });
@@ -228,7 +287,7 @@ for (const width of [1280, 320]) {
     await page.keyboard.press("Tab");
     assert(await page.locator("#browse-cues summary").evaluate(element => element === document.activeElement));
     await page.keyboard.press("Tab");
-    assert(await page.getByRole("button", { name: "Roll this example" }).evaluate(element => element === document.activeElement));
+    assert(await page.getByRole("link", { name: "Privacy", exact: true }).evaluate(element => element === document.activeElement));
     for (const label of ["CLI", "SDK", "Run it yourself", "Quickstart", "Markdown for agents", "macOS CLI"]) {
       await page.keyboard.press("Tab");
       const link = panel.getByRole("link", { name: label, exact: true });
@@ -243,51 +302,6 @@ for (const width of [1280, 320]) {
     await verifyGeneratorLayout(page, width);
   }));
 }
-
-test("the static Suggested name fits on a narrow screen without JavaScript", () => withPage(async page => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto(url);
-  const starter = page.getByRole("region", { name: "Suggested name", exact: true });
-  assert(await starter.isVisible(), "the shipped suggestion should be visible without JavaScript");
-  assert.equal(await starter.getAttribute("id"), "starter");
-  assert.equal(await page.locator("#roll-example").isVisible(), false);
-  const name = starter.locator("#starter-name");
-  assert(await name.isVisible());
-  const suggestedName = await name.innerText();
-  assert.equal(suggestedName, "Sleepy Asimov");
-  assert(roboticsTraits.includes("Sleepy"));
-  assert(roboticsSurnames.includes("Asimov"));
-  assert.match(await starter.innerText(), /Robotics.*Sleepy trait/);
-  assert.equal(await page.locator("#theme").inputValue(), "robotics");
-  assert.equal(await page.locator("#bot-trait").inputValue(), "surprise");
-  assert.equal(await page.locator("#job-controls").isVisible(), false);
-  assert.equal(await page.locator("#browse-cues").isVisible(), false);
-  assert(await name.evaluate(element => {
-    const card = element.closest(".name-card").getBoundingClientRect();
-    const text = document.createRange();
-    text.selectNodeContents(element);
-    return [...text.getClientRects()].every(rect => rect.left >= card.left && rect.right <= card.right);
-  }), "the entire visible suggestion fits within the narrow name card");
-  assert.equal(await page.locator("#results").isVisible(), false);
-}, { javaScriptEnabled: false }));
-
-test("the starter runs a real offline Sleepy Robotics roll with one keyboard action", () => withPage(async page => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto(url);
-  await ready(page);
-  await page.locator("#theme").selectOption("resource");
-  await page.context().setOffline(true);
-  const starter = page.getByRole("button", { name: "Roll this example" });
-  await starter.press("Enter", { timeout: 3500 });
-  assert.equal(await page.locator("#theme").inputValue(), "robotics");
-  assert.equal(await page.locator("#bot-trait").inputValue(), "sleepy");
-  const names = await page.locator("#result-names li").allTextContents();
-  assert.equal(names.length, 5);
-  assert.equal(new Set(names).size, 5);
-  assert(names.every(name => roboticsSurnames.some(surname => name === `Sleepy ${surname}`)));
-  const result = page.getByRole("heading", { name: "Robotics names for Sleepy" });
-  assert(await result.evaluate(element => element === document.activeElement));
-}));
 
 test("agents can find and fetch the Markdown quickstarts without JavaScript", () => withPage(async page => {
   await page.goto(url);
@@ -352,23 +366,21 @@ test("first-party docs have HTML and paired Markdown without JavaScript", () => 
   }
 }, { javaScriptEnabled: false }));
 
-test("the suggestion stays separate from an offline roll and returns when results clear", () => withPage(async page => {
+test("offline roll results clear on rejected input without extra requests", () => withPage(async page => {
   const requests = [];
   page.on("request", request => requests.push(request.url()));
   await page.goto(url);
   const generate = await ready(page);
-  const starter = page.getByRole("region", { name: "Suggested name", exact: true });
   await page.locator("#theme").selectOption("techbro");
   const input = page.getByRole("textbox", { name: "Job word", exact: true });
-  const reroll = page.getByRole("button", { name: "Reroll names", exact: true });
+  const reroll = page.locator("#reroll");
   const results = page.locator("#results");
-  const rows = results.getByRole("listitem");
+  const rows = results.locator(".result-name");
   const status = page.getByRole("status");
-  assert(await starter.isVisible());
   assert.equal(await input.inputValue(), "");
   assert(await reroll.isDisabled());
   assert.equal(await results.isVisible(), false);
-  assert.doesNotMatch(await status.ariaSnapshot(), /Five names ready/);
+  assert.equal(await page.locator("#status").textContent(), "");
   const knownAssets = new Set(Object.keys(files).map(path => `${url}${path}`));
   assert(requests.every(request => knownAssets.has(request)), requests.join("\n"));
   assert.equal(new Set(requests).size, requests.length, "each startup asset should be requested only once");
@@ -378,7 +390,6 @@ test("the suggestion stays separate from an offline roll and returns when result
   const initialRequests = requests.length;
   await input.fill("diff");
   await generate.press("Enter");
-  assert.equal(await starter.isVisible(), false);
   const rolled = await rows.allTextContents();
   assert.equal(rolled.length, 5);
   assert.equal(new Set(rolled).size, 5);
@@ -388,11 +399,9 @@ test("the suggestion stays separate from an offline roll and returns when result
   assert.equal(rerolled.length, 5);
   assert.equal(new Set(rerolled).size, 5);
   assert.notDeepEqual(new Set(rerolled), new Set(rolled));
-  assert.equal(await starter.isVisible(), false);
 
   await input.fill("");
   await generate.press("Enter");
-  assert(await starter.isVisible());
   assert.equal(await results.isVisible(), false);
   assert(await reroll.isDisabled());
   assert.equal(requests.length, initialRequests);
@@ -457,7 +466,7 @@ for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.
     const status = page.getByRole("status");
     if (asset !== "app.mjs") await status.filter({ hasText: "could not start" }).waitFor();
     assert.match(await status.ariaSnapshot(), /reload/i);
-    assert.equal(await page.locator("#roll-example").isVisible(), false);
+    assert.equal(await page.locator("#results").isVisible(), false);
     assert(await quickstart(page).isVisible());
     assert(await page.getByRole("button", { name: "Generate names" }).isDisabled());
     await page.unroute(path);
@@ -492,8 +501,8 @@ test("keyboard-only offline use announces validation and results through the sta
   await page.context().setOffline(true);
 
   const input = page.getByRole("textbox", { name: "Job word", exact: true });
-  const reroll = page.getByRole("button", { name: "Reroll names", exact: true });
-  const entries = page.getByRole("listitem");
+  const reroll = page.locator("#reroll");
+  const entries = page.locator(".result-name");
   assert.equal(await input.count(), 1, "the form has a labeled single-word input");
   assert(await reroll.isDisabled());
 
@@ -559,8 +568,8 @@ test("the offline browser reaches retained shortlist names through real rerolls"
   await page.locator("#theme").selectOption("techbro");
   await page.context().setOffline(true);
   const input = page.getByRole("textbox", { name: "Job word", exact: true });
-  const reroll = page.getByRole("button", { name: "Reroll names", exact: true });
-  const entries = page.getByRole("listitem");
+  const reroll = page.locator("#reroll");
+  const entries = page.locator(".result-name");
 
   for (const [cue, original] of Object.entries({ ...pools, cache: namePools("cache").curated })) {
     const { curated } = namePools(cue);
@@ -595,8 +604,8 @@ test("Robotics works offline, retains the submitted trait, and clears stale stat
   await page.context().setOffline(true);
   const theme = page.getByRole("combobox", { name: "Theme" });
   const trait = page.getByRole("combobox", { name: "Bot trait" });
-  const reroll = page.getByRole("button", { name: "Reroll names" });
-  const entries = page.getByRole("listitem");
+  const reroll = page.locator("#reroll");
+  const entries = page.locator(".result-name");
   const status = page.getByRole("status");
   assert.equal(await theme.inputValue(), "robotics");
   assert.equal(await trait.inputValue(), "surprise");
@@ -622,7 +631,7 @@ test("Robotics works offline, retains the submitted trait, and clears stale stat
   await reroll.press("Enter");
   const next = await entries.allTextContents();
   assert.ok(next.every(name => name.startsWith("Sleepy ")));
-  assert.notDeepEqual([...first].sort(), [...next].sort());
+  assert.ok(next.filter(name => !first.includes(name)).length >= 3);
   assert.match(await status.ariaSnapshot(), /Robotics.*Sleepy/s);
   assert.notEqual(await status.ariaSnapshot(), announcement);
   await theme.selectOption("techbro");
@@ -656,8 +665,8 @@ test("TechBro cue search and explicit fallback work offline with keyboard", () =
   await page.locator("#theme").selectOption("techbro");
 
   const input = page.getByRole("textbox", { name: "Job word", exact: true });
-  const reroll = page.getByRole("button", { name: "Reroll names" });
-  const results = page.locator("#result-names li");
+  const reroll = page.locator("#reroll");
+  const results = page.locator(".result-name");
   const status = page.getByRole("status");
   const rollAnyway = page.getByRole("button", { name: "Roll anyway" });
   await input.fill(" DIFF ");
@@ -749,7 +758,7 @@ test("Browse cues lists every active cue and invalid submissions keep the word c
     assert.match(await status.ariaSnapshot(), /one job word.*64 UTF-8 bytes/);
     assert.equal(await page.locator("#result-names li").count(), 0);
     assert.equal(await page.getByRole("button", { name: "Roll anyway" }).count(), 0);
-    assert.ok(await page.getByRole("button", { name: "Reroll names" }).isDisabled());
+    assert.ok(await page.locator("#reroll").isDisabled());
   }
 }));
 
@@ -764,8 +773,8 @@ test("the local mascot and generator fit narrow screens", () => withPage(async p
     assert.ok(await logo.evaluate(image => image.complete && image.naturalWidth > 0));
     const icon = await page.request.get(`${url}favicon.png`);
     assert.equal(icon.status(), 200);
-    const button = await generate.boundingBox();
-    assert.ok(button && button.y + button.height <= 740, `Generate fits above the fold at ${width}px`);
+    const button = await page.locator("#reroll").boundingBox();
+    assert.ok(button && button.y + button.height <= 740, `Reroll fits above the fold at ${width}px`);
     await page.context().setOffline(true);
     await generate.press("Enter");
     assert.equal(await page.locator("#result-names li").count(), 5);
@@ -782,7 +791,8 @@ const authorProfiles = ["https://github.com/madflojo", "https://www.linkedin.com
 test("the page explains the generator without JavaScript", () => withPage(async page => {
   await page.goto(url);
   assert.match(await page.title(), /Bot Name Generator/);
-  assert.match(await page.locator(".brand").innerText(), /Roll five bot names\. Works offline after loading\./);
+  assert.match(await page.locator(".brand").innerText(), /Pick a name for your bot/);
+  assert.match(await page.locator(".privacy-note").innerText(), /Names are generated on this device/);
 }, { javaScriptEnabled: false }));
 
 test("footer icon links retain accessible names and keyboard focus without JavaScript", async () => {
@@ -965,8 +975,8 @@ test("analytics starts automatically on the hosted homepage without a switch", (
   await page.locator("#theme").selectOption("techbro");
   await page.getByRole("textbox", { name: "Job word" }).fill("diff");
   await generate.click();
-  assert.equal(await page.getByRole("listitem").count(), 5);
-  await page.getByRole("button", { name: "Reroll names" }).click();
+  assert.equal(await page.locator(".result-name").count(), 5);
+  await page.locator("#reroll").click();
   assert.equal(google.length, 2);
 }));
 
@@ -1000,7 +1010,7 @@ test("a blocked analytics tag leaves offline generation usable", () => withPage(
   const generate = await ready(page);
   await page.context().setOffline(true);
   await generate.click();
-  assert.equal(await page.getByRole("listitem").count(), 5);
+  assert.equal(await page.locator(".result-name").count(), 5);
 }));
 
 test("Food rolls cue-free and supported names offline and rerolls the last selection", () => withPage(async page => {
@@ -1016,7 +1026,7 @@ test("Food rolls cue-free and supported names offline and rerolls the last selec
   const input = page.getByRole("textbox", { name: "Job word (optional)", exact: true });
   const status = page.getByRole("status");
   const heading = page.locator("#result-word");
-  const rows = page.getByRole("listitem");
+  const rows = page.locator(".result-name");
   const names = () => rows.allTextContents();
 
   await generate.click();
@@ -1035,7 +1045,7 @@ test("Food rolls cue-free and supported names offline and rerolls the last selec
   assert.equal(new Set(prior).size, 5);
 
   await input.fill("orbit");
-  await page.getByRole("button", { name: "Reroll names" }).click();
+  await page.locator("#reroll").click();
   assert.match(await heading.textContent(), /for triage$/);
   assert.equal((await names()).filter(name => !prior.includes(name)).length, 4);
 
@@ -1064,10 +1074,10 @@ test("Food style works offline and keyboard rerolls use the committed draft", ()
   await page.getByRole("combobox", { name: "Theme" }).selectOption("food");
   const style = page.getByRole("combobox", { name: "General name style" });
   const word = page.getByRole("textbox", { name: "Job word (optional)" });
-  const reroll = page.getByRole("button", { name: "Reroll names" });
+  const reroll = page.locator("#reroll");
   const heading = page.locator("#result-word");
   const status = page.getByRole("status");
-  const rows = page.getByRole("listitem");
+  const rows = page.locator(".result-name");
   const catalog = async () => JSON.parse(await readFile(new URL("../data/food-names.json", import.meta.url), "utf8"));
   const verifyPool = async pool => {
     const names = await rows.allTextContents();
@@ -1146,8 +1156,8 @@ test("Cryptids uses optional job cues, keyboard browse and committed rerolls off
   const generate = await ready(page);
   const theme = page.getByRole("combobox", { name: "Theme" });
   const browse = page.locator("#browse-cues summary");
-  const reroll = page.getByRole("button", { name: "Reroll names" });
-  const rows = page.getByRole("listitem");
+  const reroll = page.locator("#reroll");
+  const rows = page.locator(".result-name");
   const names = () => rows.allTextContents();
   const status = page.getByRole("status");
   const requestCount = requests.length;
@@ -1212,9 +1222,9 @@ test("Resource names work offline by keyboard and theme switches reset reroll", 
   const job = page.getByRole("textbox", { name: "Job word", exact: true });
   const trait = page.getByRole("combobox", { name: "Bot trait" });
   const browse = page.locator("#browse-cues summary");
-  const reroll = page.getByRole("button", { name: "Reroll names" });
+  const reroll = page.locator("#reroll");
   const heading = page.locator("#result-word");
-  const results = page.getByRole("listitem");
+  const results = page.locator(".result-name");
   const status = page.getByRole("status");
   const catalog = async () => JSON.parse(await readFile(new URL("../data/resource-names.json", import.meta.url), "utf8"));
 
@@ -1225,7 +1235,7 @@ test("Resource names work offline by keyboard and theme switches reset reroll", 
   await theme.selectOption("resource");
   assert.equal(await theme.inputValue(), "resource");
   assert.equal(await theme.getByRole("option", { name: "Resource names" }).count(), 1);
-  assert.match(await status.ariaSnapshot(), /Resource names ready/);
+  assert.equal(await page.locator("#status").textContent(), "");
   assert.equal(await job.isVisible(), false);
   assert.equal(await trait.isVisible(), false);
   assert.equal(await browse.isVisible(), false);

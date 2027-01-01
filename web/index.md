@@ -5,18 +5,22 @@ The generator returns five names per roll.
 
 ## Get the CLI
 
-Sign in to GitHub and open a successful [main build][builds]. Find
-**Artifacts** at the bottom of that run, then download and unzip the build
-for your platform. Run the extracted binary directly to try a roll.
+Download the archive and its matching checksum from
+[GitHub Releases v0.2.0][release]. You can download both while signed out.
 
 ### macOS CLI
 
-On Apple Silicon with macOS 15 or later, choose
-`botnames-macos-arm64-<commit SHA>`. The unzipped artifact contains
-`botnames-macos-arm64.tar.gz` and its `.sha256` file.
+Use these downloads on Apple Silicon with macOS 15 or later.
 
-Keep both files in the same folder. This command extracts the archive
-only if the checksum passes.
+- [macOS archive][mac-archive]
+- [macOS SHA-256 checksum][mac-checksum]
+
+The binary uses an ad hoc signature and ships without Apple notarization.
+If Gatekeeper blocks it, **[build from the v0.2.0 source][release-source]**
+using a checkout of that tag.
+
+Keep both downloads in the same folder. From that folder, verify and extract
+the archive:
 
 ```sh
 archive=botnames-macos-arm64.tar.gz
@@ -24,16 +28,15 @@ shasum -a 256 -c "$archive.sha256" &&
   tar -xzf "$archive"
 ```
 
-The binary uses an ad hoc signature and ships without Apple notarization.
-If Gatekeeper blocks it, [build from source](https://github.com/madflojo/bloody-brilliant-bot-names#build-from-source).
-
 ### Linux CLI and local web bundle
 
-On Linux x86-64, choose `botnames-builds-<commit SHA>`. The unzipped
-artifact contains the CLI archive and checksum, the website bundle,
-and a Dockerfile.
+Use these downloads on Linux x86-64. The CLI was tested on Ubuntu 24.04.
 
-In the unzipped folder, extract the archive if the checksum passes.
+- [Linux archive][linux-archive]
+- [Linux SHA-256 checksum][linux-checksum]
+
+Keep both downloads in the same folder. From that folder, verify and extract
+the archive:
 
 ```sh
 archive=botnames-linux-x86_64.tar.gz
@@ -41,12 +44,24 @@ sha256sum -c "$archive.sha256" &&
   tar -xzf "$archive"
 ```
 
-For other platforms, see the project's [source build requirements](https://github.com/madflojo/bloody-brilliant-bot-names#build-from-source).
+For the static web bundle, see [Run the Blood preview](#run-the-blood-preview).
+For other platforms, see the [source build requirements][release-source].
+
+## Run your first command
+
+From the extracted folder, run:
+
+```sh
+./botnames lint
+```
+
+Expect five distinct names, one per line. Another roll can reuse names.
+Warnings and errors go to stderr.
 
 ### Install on your PATH
 
-Install only if you want to run `botnames` from other folders. In the
-folder where you extracted it, run:
+To run `botnames lint` from any folder, optionally install it from the
+extracted folder:
 
 ```sh
 mkdir -p "$HOME/.local/bin"
@@ -57,18 +72,6 @@ command -v botnames
 
 The last command should print the installed path. Add the `export PATH`
 line to your shell startup file if new terminals cannot find it.
-
-## Run your first command
-
-From the extracted folder, run:
-
-```sh
-./botnames lint
-```
-
-If you installed it on your PATH, use `botnames lint` from any folder.
-Expect five distinct names, one per line. Another roll can reuse names.
-Warnings and errors go to stderr.
 
 ## Pick a theme
 
@@ -150,10 +153,12 @@ in place of the tagged reference above.
 
 ### Run the Blood preview
 
-For a native preview, download `botnames-web.tar.gz` from the
-[Linux and web artifact](#linux-cli-and-local-web-bundle). Use
-`botnames-preview` from the same build's verified native archive. On
-Apple Silicon, use that run's macOS artifact for the executable.
+For native preview or development builds, sign in to GitHub and open a
+successful [main build][builds]. Under **Artifacts**, download
+`botnames-builds-<commit SHA>` and unzip it for `botnames-web.tar.gz`.
+Verify the appropriate native archive from the same run before extracting
+`botnames-preview`. On Apple Silicon, use that run's
+`botnames-macos-arm64-<commit SHA>` artifact for the executable.
 
 Put the executable and web archive in a fresh folder, then run:
 
@@ -167,6 +172,12 @@ Open [127.0.0.1:8000](http://127.0.0.1:8000/) and confirm you see five
 Robotics names. Press Ctrl+C to stop. If port 8000 is busy, run
 `./botnames-preview site 8001` and open [127.0.0.1:8001](http://127.0.0.1:8001/).
 
+[release]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/tag/v0.2.0
+[release-source]: https://github.com/madflojo/bloody-brilliant-bot-names/tree/v0.2.0#build-from-source
+[mac-archive]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/download/v0.2.0/botnames-macos-arm64.tar.gz
+[mac-checksum]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/download/v0.2.0/botnames-macos-arm64.tar.gz.sha256
+[linux-archive]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/download/v0.2.0/botnames-linux-x86_64.tar.gz
+[linux-checksum]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/download/v0.2.0/botnames-linux-x86_64.tar.gz.sha256
 [container]: https://github.com/madflojo/bloody-brilliant-bot-names/pkgs/container/bloody-brilliant-bot-names-preview
 [builds]: https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain
 [types]: https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/bot-types.json

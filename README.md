@@ -18,16 +18,18 @@ The CLI prints five names, one per line.
 
 ## CLI
 
-Follow the [CLI install guide][cli-guide] to verify the download and try a roll.
+Use the [CLI install guide][cli-guide] to download v0.2.0 from GitHub
+Releases, verify the checksum, and try a roll.
 
 ### macOS CLI
 
-For Apple Silicon on macOS 15 or later, use the [checked macOS build][mac-guide].
+For Apple Silicon on macOS 15 or later, use the [macOS release downloads][mac-guide].
 The binary uses an ad hoc signature and ships without Apple notarization.
+If Gatekeeper blocks it, [build from the v0.2.0 source][release-source].
 
 ### Linux CLI and local web bundle
 
-For Linux x86-64, use the [checked GitHub Actions artifact][linux-guide].
+Use the [Linux x86-64 release downloads][linux-guide]. Tested on Ubuntu 24.04.
 
 ### Preview the website locally
 
@@ -49,6 +51,7 @@ The [Blood SDK quickstart][sdk-guide] includes a pinned manifest and a
 runnable example that generates five TechBro names for `lint`. It also shows
 how to use the default Food & Beverage pool and handle invalid jobs.
 
+[release-source]: https://github.com/madflojo/bloody-brilliant-bot-names/tree/v0.2.0#build-from-source
 [cli-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#get-the-cli
 [mac-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#macos-cli
 [linux-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#linux-cli-and-local-web-bundle

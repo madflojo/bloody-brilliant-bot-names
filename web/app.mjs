@@ -87,7 +87,7 @@ function chooseCue(cue) {
 function renderPicker(query, fallback) {
   clearPicker();
   const { cues, label } = suggestions(query);
-  cueLabel.textContent = label;
+  if (cueLabel) cueLabel.textContent = label;
   for (const cue of cues) {
     const button = document.createElement("button");
     button.type = "button";
@@ -114,8 +114,11 @@ function loadError(message = "The name generator could not start.") {
   clearResults();
   generator = undefined;
   controls.disabled = true;
-  status.textContent = message;
-  recovery.hidden = false;
+  if (recovery) {
+    status.replaceChildren(`${message} `, recovery);
+  } else {
+    status.textContent = `${message} Reload the page to try again.`;
+  }
 }
 
 function clearCopyStatus() {
@@ -330,8 +333,7 @@ function updateTheme() {
 
 theme.addEventListener("change", updateTheme);
 
-startupHint.hidden = true;
-recovery.hidden = true;
+startupHint?.remove();
 status.textContent = "Loading the name generator…";
 try {
   const { loadGenerator } = await import("./generator.mjs");

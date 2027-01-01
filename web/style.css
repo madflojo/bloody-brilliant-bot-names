@@ -139,7 +139,6 @@ button:disabled { color: var(--muted); box-shadow: none; cursor: default; }
 }
 
 #copy-status { margin: 0.55rem 0 0; font-size: 0.9rem; }
-#startup-recovery { margin-block-end: 0; }
 #startup-recovery a { color: inherit; font-weight: 750; }
 .privacy-note { margin: 0.85rem 0 0; color: var(--muted); font-size: 0.85rem; }
 

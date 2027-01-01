@@ -520,6 +520,65 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   }
 }, { javaScriptEnabled: false }));
 
+test("the current module starts with the previous homepage markup and stylesheet", () => withPage(async page => {
+  const homepage = await readFile(resolve(site, "index.html"), "utf8");
+  const cachedHomepage = homepage
+    .replace(/<p id="status" role="status">.*?<\/p>/s,
+      '<p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>')
+    .replace(/<p id="startup-recovery">.*?<\/p>/s, "")
+    .replace(/<p id="cue-label">.*?<\/p>/s, "")
+    .replace('aria-labelledby="cue-label"', 'aria-label="Suggested job cues"');
+  assert.doesNotMatch(cachedHomepage, /id="(?:startup-recovery|startup-hint|cue-label)"/);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route(url, route => route.fulfill({ contentType: "text/html", body: cachedHomepage }));
+  await page.route(`${url}style.css`, route => route.fulfill({ contentType: "text/css", body: "" }));
+  await page.goto(url);
+  assert(await (await ready(page)).isEnabled());
+  const names = page.locator(".result-name");
+  assert.equal(new Set(await names.allTextContents()).size, 5);
+  await page.context().setOffline(true);
+  await page.locator("#theme").selectOption("techbro");
+  const input = page.getByRole("textbox", { name: "Job word", exact: true });
+  await input.fill("CI doctor");
+  await page.getByRole("button", { name: "diagnose", exact: true }).press("Enter");
+  assert.equal(await page.locator("#result-word").textContent(), "Names for diagnose");
+  assert.equal(new Set(await names.allTextContents()).size, 5);
+  assert.deepEqual(errors, []);
+}));
+
+test("the current homepage clears recovery when the previous module starts", () => withPage(async page => {
+  // The previous module replaces #status while starting and enables #controls
+  // after loading Wasm. Use that existing DOM contract with a real generator.
+  const cachedModule = `
+    const status = document.querySelector("#status");
+    const controls = document.querySelector("#controls");
+    status.textContent = "Loading the name generator…";
+    const { loadGenerator } = await import("./generator.mjs");
+    const response = await fetch("./botnames.wasm");
+    const generator = await loadGenerator(await response.arrayBuffer());
+    status.textContent = "";
+    controls.disabled = false;
+    const list = document.querySelector("#result-names");
+    for (const name of generator.robotics("surprise", 0, 0)) {
+      const row = document.createElement("li");
+      row.className = "result-name";
+      row.textContent = name;
+      list.append(row);
+    }
+    document.querySelector("#result-word").textContent = "Robotics names for Surprise me";
+    document.querySelector("#results").hidden = false;
+    status.textContent = "Five names ready.";
+  `;
+  await page.route(`${url}app.mjs`, route => route.fulfill({ contentType: "text/javascript", body: cachedModule }));
+  await page.route(`${url}style.css`, route => route.fulfill({ contentType: "text/css", body: "" }));
+  await page.goto(url);
+  await ready(page);
+  assert.equal(new Set(await page.locator(".result-name").allTextContents()).size, 5);
+  assert.equal(await page.getByRole("link", { name: "Reload the page", exact: true }).count(), 0,
+    "a successful roll clears startup recovery even with the previous module and stylesheet");
+}));
+
 for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.json", "food-cues.json", "cryptid-cues.json"]) {
   const widths = ["app.mjs", "botnames.wasm"].includes(asset) ? [320, 390] : [1280];
   for (const width of widths) {

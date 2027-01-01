@@ -8,28 +8,26 @@ Generate five names for bots and tools on your device, in the browser, at the te
 
 [Try the generator](https://madflojo.github.io/bloody-brilliant-bot-names/) · [Install the CLI](#cli) · [Use the Blood SDK](#blood-sdk)
 
-Try a roll directly from the extracted archive:
+After installing, try a roll:
 
 ```sh
-./botnames lint
+botnames lint
 ```
 
 The CLI prints five names, one per line.
 
 ## CLI
 
-Use the [CLI install guide][cli-guide] to download v0.2.0 from GitHub
-Releases, verify the checksum, and try a roll.
+Use the [CLI install guide][cli-guide] for v0.2.0 on Linux or Apple Silicon.
 
 ### macOS CLI
 
-For Apple Silicon on macOS 15 or later, use the [macOS release downloads][mac-guide].
-The binary uses an ad hoc signature and ships without Apple notarization.
-If Gatekeeper blocks it, [build from the v0.2.0 source][release-source].
+For Apple Silicon on macOS 15 or later, follow the [macOS source build][mac-guide].
+Gatekeeper may block the unnotarized release binary.
 
 ### Linux CLI and local web bundle
 
-Use the [Linux x86-64 release downloads][linux-guide]. Tested on Ubuntu 24.04.
+Use the [Linux x86-64 installer][linux-guide]. Tested on Ubuntu 24.04.
 
 ### Preview the website locally
 
@@ -51,7 +49,6 @@ The [Blood SDK quickstart][sdk-guide] includes a pinned manifest and a
 runnable example that generates five TechBro names for `lint`. It also shows
 how to use the default Food & Beverage pool and handle invalid jobs.
 
-[release-source]: https://github.com/madflojo/bloody-brilliant-bot-names/tree/v0.2.0#build-from-source
 [cli-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#get-the-cli
 [mac-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#macos-cli
 [linux-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#linux-cli-and-local-web-bundle

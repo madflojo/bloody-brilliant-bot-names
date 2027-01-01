@@ -4,7 +4,7 @@ BUILD := build
 SITE := $(BUILD)/site
 LINUX_ARCHIVE := botnames-linux-x86_64.tar.gz
 MACOS_ARCHIVE := botnames-macos-arm64.tar.gz
-WEB := web/mascot.webp web/favicon.png web/index.html web/index.md web/style.css web/app.mjs web/analytics.mjs web/generator.mjs web/techbro-cues.json web/food-cues.json web/cryptid-cues.json web/social-card.png web/sitemap.xml web/llms.txt
+WEB := web/mascot.webp web/favicon.png web/index.html web/index.md web/style.css web/app.mjs web/analytics.mjs web/generator.mjs web/techbro-cues.json web/food-cues.json web/cryptid-cues.json web/job-cues.json web/social-card.png web/sitemap.xml web/llms.txt
 WEB_ASSETS := $(patsubst web/%,$(SITE)/%,$(WEB))
 DOCS := SDK ARCHITECTURE
 DOC_PAGES := $(addprefix $(SITE)/docs/,$(addsuffix .html,$(DOCS)))
@@ -14,11 +14,11 @@ NOTICE_FILES := LICENSE licenses/blood/LICENSE licenses/blood/THIRD-PARTY-NOTICE
 BUILD_NOTICES := $(addprefix $(BUILD)/,$(NOTICE_FILES))
 SITE_NOTICES := $(addprefix $(SITE)/,$(NOTICE_FILES))
 BLOOD_UNIT_REPORT = node scripts/report-blood-unit-tests.mjs "$(BLOOD)"
-CATALOGS := src/themes/techbro_catalog.blood src/themes/food_catalog.blood src/themes/cryptids_catalog.blood src/themes/resource_catalog.blood
+CATALOGS := src/job_catalog.blood src/themes/techbro_catalog.blood src/themes/food_catalog.blood src/themes/cryptids_catalog.blood src/themes/resource_catalog.blood
 SOURCES := $(CATALOGS) package.blood workspace.blood app/package.blood $(filter-out %_tests.blood,$(wildcard app/src/*.blood)) $(filter-out %_tests.blood,$(wildcard src/*.blood src/themes/*.blood))
 PREVIEW_SOURCES := preview/package.blood preview/package.lock preview/src/main.blood
 
-.PHONY: build cli web preview check tests unit-report browser-tests linux-archive macos-archive update-techbro-names update-food-names update-cryptid-names update-resource-names verify-selector performance-check
+.PHONY: build cli web preview check tests unit-report browser-tests linux-archive macos-archive update-techbro-names update-food-names update-cryptid-names update-resource-names update-job-cues verify-selector performance-check
 
 build: cli web
 
@@ -89,21 +89,28 @@ $(WEB_ASSETS): $(SITE)/%: web/%
 
 update-techbro-names:
 	node scripts/project-techbro-names.mjs --write
+	node scripts/project-job-cues.mjs --write
 
 update-food-names:
 	node scripts/project-food-names.mjs --write
+	node scripts/project-job-cues.mjs --write
 
 update-cryptid-names:
 	node scripts/project-cryptid-names.mjs --write
+	node scripts/project-job-cues.mjs --write
 
 update-resource-names:
 	node scripts/project-resource-names.mjs --write
+
+update-job-cues:
+	node scripts/project-job-cues.mjs --write
 
 check:
 	node scripts/project-techbro-names.mjs --check
 	node scripts/project-food-names.mjs --check
 	node scripts/project-cryptid-names.mjs --check
 	node scripts/project-resource-names.mjs --check
+	node scripts/project-job-cues.mjs --check
 	$(BLOOD) check
 	$(BLOOD) lint
 

@@ -10,6 +10,7 @@ export async function loadGenerator(source) {
     bot_generate_food_style: generateFoodStyle,
     bot_generate_cryptids: generateCryptids, bot_normalize_job: normalizeJob,
     bot_generate_resource: generateResource,
+    bot_cue_catalog_revision: cueCatalogRevision, bot_surprise_job: surpriseJob,
   } = instance.exports;
 
   initialize?.();
@@ -53,6 +54,8 @@ export async function loadGenerator(source) {
 
   return {
     limit,
+    catalogRevision: cueCatalogRevision && (cueCatalogRevision() >>> 0),
+    surpriseJob: surpriseJob && (seed => readOutput(surpriseJob(output, outputCapacity, seed))),
     normalizeJob: word => readWith(normalizeJob, word),
     names: (word, seed, roll = 0) => namesWith(generate, word, seed, roll),
     robotics: (trait, seed, roll = 0) => namesWith(generateRobotics, trait, seed, roll),

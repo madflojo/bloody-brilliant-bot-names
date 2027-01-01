@@ -1,6 +1,6 @@
 namespace botnames_preview
 
-priv const ASSETS: [str; 25] = [
+priv const ASSETS: [str; 26] = [
     "/",
     "/index.html",
     "/guide.html",
@@ -16,6 +16,7 @@ priv const ASSETS: [str; 25] = [
     "/techbro-cues.json",
     "/food-cues.json",
     "/cryptid-cues.json",
+    "/job-cues.json",
     "/sitemap.xml",
     "/llms.txt",
     "/docs/SDK.html",

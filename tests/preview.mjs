@@ -62,6 +62,7 @@ test("the preview serves bundle bytes with explicit MIME, and hides unrelated pa
       ["app.mjs", "text/javascript"],
       ["style.css", "text/css"],
       ["botnames.wasm", "application/wasm"],
+      ["job-cues.json", "application/json"],
       ["index.md", "text/markdown"],
       ["docs/SDK.html", "text/html"],
       ["docs/SDK.md", "text/markdown"],

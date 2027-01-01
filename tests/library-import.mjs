@@ -5,12 +5,13 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { test } from 'node:test';
+import { loadGenerator } from '../build/site/generator.mjs';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 const compiler = process.env.BLOOD || 'blood';
 const blood = compiler.includes('/') ? resolve(compiler) : compiler;
 
-test('a file-only Git consumer can run the SDK quickstart and recover from invalid input', () => {
+test('a file-only Git consumer can run the SDK quickstart and recover from invalid input', async () => {
   const scratch = mkdtempSync(join(tmpdir(), 'botnames-library-import-'));
   try {
     const provider = join(scratch, 'provider');
@@ -106,6 +107,32 @@ test('a file-only Git consumer can run the SDK quickstart and recover from inval
     assert.equal(foodNames.length, 5);
     assert.equal(new Set(foodNames).size, 5);
     assert.ok(foodNames.every(name => general.includes(name)), foodNames.join(', '));
+
+    writeFileSync(main, `namespace demo
+pub fn main() -> u8 fails { botnames.InvalidTheme, std.sys.IoError } {
+    provide { std.sys.Host } {
+        std.sys.Stdio.write_out("\${botnames.cue_catalog()}\\n")?
+        for theme in ["techbro", "robotics", "food", "cryptids", "resource"] {
+            let roll = botnames.generate_surprise(theme, 0x39a820e2, 0)?
+            std.sys.Stdio.write_out("\${roll.cue}\\n\${std.text.join(roll.names, "\\n")}\\n")?
+        }
+        0
+    }
+}
+`);
+    run(blood, ['build', '-o', bin], consumer);
+    const [catalog, ...draws] = run(bin, [], scratch, { silent: true }).split('\n');
+    assert.deepEqual(JSON.parse(catalog), JSON.parse(readFileSync(join(project, 'web', 'job-cues.json'), 'utf8')));
+    const wasm = await loadGenerator(readFileSync(join(project, 'build', 'site', 'botnames.wasm')));
+    const seed = 0x39a820e2;
+    const cue = wasm.surpriseJob(seed);
+    assert.deepEqual(draws, [
+      cue, ...wasm.names(cue, seed),
+      '', ...wasm.robotics('surprise', seed),
+      '', ...wasm.food('', seed),
+      '', ...wasm.cryptids(seed),
+      '', ...wasm.resource(seed),
+    ]);
 
     manifest('.Random');
     const randomOnly = `namespace demo

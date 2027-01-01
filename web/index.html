@@ -125,9 +125,14 @@
             </div>
             <div class="actions">
               <button type="submit">Generate names</button>
+              <button id="surprise" type="button" hidden>Surprise me</button>
             </div>
             <details id="browse-cues" hidden>
               <summary>Browse supported jobs</summary>
+              <div id="cue-filter-controls" hidden>
+                <label for="cue-filter">Filter supported jobs</label>
+                <input id="cue-filter" type="search" autocomplete="off" spellcheck="false">
+              </div>
               <label for="available-cues">Supported job</label>
               <select id="available-cues"></select>
               <button id="use-cue" type="button">Generate for this job</button>

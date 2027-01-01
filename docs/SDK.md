@@ -72,6 +72,23 @@ To roll from the general Food & Beverage pool, replace the call to
 See [Find job cues](https://madflojo.github.io/bloody-brilliant-bot-names/index.md#find-job-cues) for browser discovery and
 the machine-readable catalogs.
 
+## Discover jobs and roll a Surprise
+
+On revisions with the shared job catalog, `botnames.cue_catalog()` returns
+the versioned catalog as JSON text and needs no capability. Its `themes`
+object lists the canonical jobs each theme supports. The `jobs` entries
+include aliases with their supported themes and search hints. Robotics
+traits have a separate vocabulary. Use `botnames.catalog_job(theme, input)`
+to resolve a normalized job or alias, with an empty string for unsupported input.
+
+Inside a `std.sys.Random` provider, call `botnames.surprise_names("techbro")?`.
+The returned `SurpriseRoll` contains five names and the canonical `cue`
+used for the roll. Pass `robotics`, `food`, `cryptids`, or `resource` for
+that theme's default draw. Those rolls have an empty `cue`. An unknown theme
+returns `botnames.InvalidTheme` before requesting randomness. Use
+`botnames.generate_surprise(theme, seed, roll)` for repeatable draws without
+a randomness provider.
+
 ## Roll TechBro names and recover from an invalid job
 
 Pass one job word with Unicode letters and optional ASCII digits. The SDK

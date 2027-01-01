@@ -51,3 +51,11 @@ priv fn write_text(names: str, mut output: [u8]) -> i32 {
     }
     names.len().to_i32()
 }
+
+@export("bot_cue_catalog_revision")
+pub fn cue_catalog_revision() -> u32 { botnames.CUE_CATALOG_REVISION }
+
+@export("bot_surprise_job")
+pub fn surprise_job_wasm(mut output: [u8], seed: u32) -> i32 {
+    write_text(botnames.surprise_job(seed), mut output)
+}

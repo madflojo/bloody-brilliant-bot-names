@@ -1438,6 +1438,9 @@ test("Resource names work offline by keyboard and theme switches reset reroll", 
 
   await theme.focus();
   await page.keyboard.press("Tab");
+  assert(await page.getByRole("checkbox", { name: "Add a random suffix" })
+    .evaluate(checkbox => document.activeElement === checkbox));
+  await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), "Generate names");
   await page.keyboard.press("Enter");
   await heading.filter({ hasText: /^Resource names$/ }).waitFor();
@@ -1601,21 +1604,153 @@ test("an injected job outside the selected catalog cannot generate from the gene
 
 const previousSite = process.env.BOTNAMES_PREVIOUS_WEB_DIR;
 if (previousSite) {
-  for (const cached of [["", "style.css"], ["app.mjs", "style.css"], ["generator.mjs", "botnames.wasm"], ["botnames.wasm"]]) {
+  const previousSurprise = (await readFile(resolve(previousSite, "index.html"), "utf8")).includes('id="surprise"');
+  for (const cached of [["", "style.css"], ["app.mjs", "style.css"], ["generator.mjs", "botnames.wasm"], ["botnames.wasm"], ["style.css"]]) {
     test(`the actual previous ${cached.map(asset => asset || "homepage").join(" and ")} can be mixed with new site assets`, () => withPage(async page => {
       for (const asset of cached) {
         const body = await readFile(resolve(previousSite, files[asset][0]));
         await page.route(path => path.href === `${url}${asset}`, route => route.fulfill({ contentType: files[asset][1], body }));
       }
+      await page.setViewportSize({ width: 320, height: 740 });
       await page.goto(url);
       const generate = await ready(page);
       assert.equal(await page.locator(".result-name").count(), 5);
       assert.equal(await page.locator("#startup-recovery").count(), 0);
+      const suffix = page.getByRole("checkbox", { name: "Add a random suffix" });
+      const cssOnly = cached.length === 1 && cached[0] === "style.css";
+      if (cssOnly) await suffix.check();
+      else assert.equal(await suffix.count(), 0);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
       await page.locator("#theme").selectOption("techbro");
-      assert.equal(await page.getByRole("button", { name: "Surprise me", exact: true }).count(), 0);
+      const surprise = page.getByRole("button", { name: "Surprise me", exact: true });
+      if (previousSurprise || cssOnly) {
+        await surprise.press("Enter");
+        assert.equal(await page.locator(".result-name").count(), 5);
+        assert.ok((await page.locator(".result-name").allTextContents())
+          .every(name => /-[0-9a-hjkmnp-tv-z]{12}$/.test(name) === cssOnly));
+      } else {
+        assert.equal(await surprise.count(), 0);
+      }
       await page.getByRole("textbox", { name: "Job word", exact: true }).fill("lint");
       await generate.press("Enter");
       assert.equal(await page.getByRole("heading", { name: "Names for lint" }).count(), 1);
     }));
   }
 }
+
+test("offline suffix opt-in follows the accepted roll and copies the entire name", () => withPage(async page => {
+  await page.addInitScript(() => {
+    let draw = 0;
+    Object.defineProperty(crypto, "getRandomValues", { value: values => {
+      if (values instanceof Uint32Array) values.fill(0x39a820e2);
+      else values.fill(draw++ ? 255 : 0);
+      return values;
+    } });
+  });
+  await page.goto(url);
+  const generate = await ready(page);
+  const suffix = page.getByRole("checkbox", { name: "Add a random suffix" });
+  assert.equal(await suffix.isChecked(), false);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.context().setOffline(true);
+  await page.locator("#theme").selectOption("techbro");
+  await page.getByRole("textbox", { name: "Job word", exact: true }).fill("Étage9");
+  await suffix.check();
+  await generate.press("Enter");
+  await page.getByRole("button", { name: "Generate from my word" }).press("Enter");
+  const rows = page.locator(".result-name");
+  const names = await rows.allTextContents();
+  assert.equal(names.length, 5);
+  assert.ok(names.every(name => name.endsWith("-000000000000")));
+  assert.ok(names.some(name => /Étage9/iu.test(name)));
+  await page.locator("#result-names button").first().press("Enter");
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), names[0]);
+
+  await suffix.uncheck();
+  await page.getByRole("button", { name: "Reroll names" }).press("Enter");
+  assert.ok((await rows.allTextContents()).every(name => name.endsWith("-zzzzzzzzzzzz")));
+  await page.locator("#theme").selectOption("resource");
+  await generate.press("Enter");
+  assert.ok((await rows.allTextContents()).every(name => !/-[0-9a-hjkmnp-tv-z]{12}$/.test(name)));
+}));
+
+test("every browser theme decorates ordinary and Surprise draws, and failure clears pending Copy", () => withPage(async page => {
+  await page.addInitScript(() => {
+    window.suffixEntropy = { calls: 0, fail: false };
+    Object.defineProperty(crypto, "getRandomValues", { value: values => {
+      if (values instanceof Uint32Array) return values.fill(1);
+      window.suffixEntropy.calls++;
+      if (window.suffixEntropy.fail) throw new Error("entropy unavailable");
+      for (let i = 0; i < values.length; i++) values[i] = i;
+      return values;
+    } });
+    Object.defineProperty(navigator, "clipboard", { value: {
+      writeText: () => new Promise(resolve => { window.resolveCopy = resolve; }),
+    } });
+  });
+  await page.goto(url);
+  const generate = await ready(page);
+  const theme = page.getByRole("combobox", { name: "Theme" });
+  await theme.selectOption("techbro");
+  const surprise = page.getByRole("button", { name: "Surprise me", exact: true });
+  await surprise.waitFor();
+  assert.equal(await page.evaluate(() => window.suffixEntropy.calls), 0);
+  await page.getByRole("checkbox", { name: "Add a random suffix" }).check();
+  const generator = await loadGenerator(await readFile(resolve(site, "botnames.wasm")));
+  const ordinary = {
+    techbro: generator.names("lint", 1), robotics: generator.robotics("sleepy", 1),
+    food: generator.food("", 1, 0, 1), cryptids: generator.cryptids(1), resource: generator.resource(1),
+  };
+  const random = {
+    ...ordinary, techbro: generator.names(generator.surpriseJob(1), 1),
+    robotics: generator.robotics("surprise", 1), food: generator.food("", 1),
+  };
+  const suffixes = ["000g40r40m30", "104gm2rc1m70", "208h44rm2mb1", "30chm6rw3mf1", "40gj48s44mk2"];
+  const decorate = names => names.map((name, index) => `${name}-${suffixes[index]}`);
+  const rows = page.locator(".result-name");
+
+  for (const value of Object.keys(ordinary)) {
+    await theme.selectOption(value);
+    if (value === "techbro") await page.locator("#job-word").fill("lint");
+    if (value === "robotics") await page.locator("#bot-trait").selectOption("sleepy");
+    if (value === "food" || value === "cryptids") await page.locator("#job-word").fill("");
+    if (value === "food") await page.locator("#food-style").selectOption("simple");
+    await generate.press("Enter");
+    assert.deepEqual(await rows.allTextContents(), decorate(ordinary[value]), value);
+    await surprise.press("Enter");
+    assert.deepEqual(await rows.allTextContents(), decorate(random[value]), value);
+  }
+  assert.equal(await page.evaluate(() => window.suffixEntropy.calls), 10);
+
+  await page.locator("#result-names button").first().press("Enter");
+  await page.waitForFunction(() => typeof window.resolveCopy === "function");
+  await page.evaluate(() => { window.suffixEntropy.fail = true; });
+  await page.locator("#reroll").press("Enter");
+  await page.evaluate(() => window.resolveCopy());
+  assert.equal(await rows.count(), 0);
+  assert.equal(await page.locator("#copy-status").textContent(), "");
+  assert.match(await page.getByRole("status").textContent(), /Could not add random suffixes/);
+  await page.evaluate(() => { window.suffixEntropy.fail = false; });
+  await generate.press("Enter");
+  assert.deepEqual(await rows.allTextContents(), decorate(ordinary.resource));
+}));
+
+
+test("the native suffix checkbox fits narrow screens and supports visible keyboard focus", () => withPage(async page => {
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto(url);
+    await ready(page);
+    await page.locator("#bot-trait").focus();
+    await page.keyboard.press("Tab");
+    const checkbox = page.getByRole("checkbox", { name: "Add a random suffix" });
+    assert(await checkbox.evaluate(input => input === document.activeElement && getComputedStyle(input).outlineStyle !== "none"));
+    const box = await checkbox.boundingBox();
+    const target = await page.locator('label[for="random-suffix"]').boundingBox();
+    assert(box && box.width >= 16 && box.width <= 24);
+    assert(target && target.height >= 44);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    await page.keyboard.press("Space");
+    assert(await checkbox.isChecked());
+  }
+}));

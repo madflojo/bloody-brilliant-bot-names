@@ -2,102 +2,121 @@ namespace botnames_app
 
 priv fn usage() -> str {
     let options = botnames.robotics_trait_options("|")
-    "Usage: botnames <job-word>\n       botnames --theme robotics [$options|surprise]\n       botnames --theme food [job-word]\n       botnames --theme food --style simple|puns\n       botnames --theme cryptids [job-word]\n       botnames --theme resource\n       botnames --list-jobs\n       botnames --theme THEME --job CUE\n       botnames --theme THEME --surprise"
+    "Usage: botnames [--suffix]\n       botnames <job-word>\n       botnames --theme robotics [$options|surprise]\n       botnames --theme food [job-word]\n       botnames --theme food --style simple|puns\n       botnames --theme cryptids [job-word]\n       botnames --theme resource\n       botnames --list-jobs\n       botnames --theme THEME --job CUE\n       botnames --theme THEME --surprise\nAppend --suffix to any naming command to add a random suffix."
 }
 
 pub fn main() -> u8 fails { std.sys.IoError } {
     provide { std.sys.Host } {
-        let args = std.os.args_bytes()
-        if args.len() == 1 && (args[0].to_str() ?? "") == "--help" {
-            std.sys.Stdio.write_out("${usage()}\n")?
-            return 0
+        run(std.os.args_bytes())?
+    }
+}
+
+priv fn run(args: [std.bytes.Bytes]) -> u8 needs { std.sys.Stdio, std.sys.Random } fails { std.sys.IoError } {
+    let suffix = args.len() > 0 && (args[args.len() - 1].to_str() ?? "") == "--suffix"
+    let count = args.len() - (if suffix { 1 } else { 0 })
+    let bare = count == 0
+    if !suffix && count == 1 && (args[0].to_str() ?? "") == "--help" {
+        std.sys.Stdio.write_out("${usage()}\n")?
+        return 0
+    }
+    if !suffix && count == 1 && (args[0].to_str() ?? "") == "--list-jobs" {
+        std.sys.Stdio.write_out("${botnames.cue_catalog()}\n")?
+        return 0
+    }
+    let themed = count > 0 && (args[0].to_str() ?? "") == "--theme"
+    let theme = if themed && count >= 2 { args[1].to_str() ?? "" } else { "" }
+    let robotics = bare || theme == "robotics"
+    let food = theme == "food"
+    let cryptids = theme == "cryptids"
+    let resource = theme == "resource"
+    let option = if themed && count >= 3 { args[2].to_str() ?? "" } else { "" }
+    let styled = option == "--style"
+    let surprise = option == "--surprise"
+    let selected_job = option == "--job"
+    let explicit = surprise || selected_job
+    let cue = if selected_job && count == 4 { botnames.catalog_job(theme, args[3].view_of()) } else { "" }
+    let food_style: u32 = if styled && food && count == 4 {
+        match args[3].to_str() ?? "" {
+            "simple" => 1
+            "puns" => 2
+            _ => 0
         }
-        if args.len() == 1 && (args[0].to_str() ?? "") == "--list-jobs" {
-            std.sys.Stdio.write_out("${botnames.cue_catalog()}\n")?
-            return 0
+    } else { 0 }
+    let invalid_legacy = (resource && count != 2) || (styled && food_style == 0) ||
+        (themed && (!robotics && !food && !cryptids && !resource || (count > 3 && !styled))) ||
+        (!themed && !bare && count != 1)
+    if (!explicit && invalid_legacy) ||
+        (explicit && (!botnames.known_theme(theme) ||
+            (surprise && count != 3) || (selected_job && count != 4))) {
+        std.sys.Stdio.eprintln(usage())
+        return 2
+    }
+    if selected_job && cue.is_empty() {
+        std.sys.Stdio.eprintln("That theme does not support the selected job. Run botnames --list-jobs.")
+        return 2
+    }
+    let entropy = std.sys.Random.bytes(4) catch {
+        std.os.Errno { .. } => {
+            std.sys.Stdio.eprintln("Could not get randomness for the name generator.")
+            return 1
         }
-        let themed = args.len() > 0 && (args[0].to_str() ?? "") == "--theme"
-        let theme = if themed && args.len() >= 2 { args[1].to_str() ?? "" } else { "" }
-        let robotics = theme == "robotics"
-        let food = theme == "food"
-        let cryptids = theme == "cryptids"
-        let resource = theme == "resource"
-        let option = if themed && args.len() >= 3 { args[2].to_str() ?? "" } else { "" }
-        let styled = option == "--style"
-        let surprise = option == "--surprise"
-        let selected_job = option == "--job"
-        let explicit = surprise || selected_job
-        let cue = if selected_job && args.len() == 4 { botnames.catalog_job(theme, args[3].view_of()) } else { "" }
-        let food_style: u32 = if styled && food && args.len() == 4 {
-            match args[3].to_str() ?? "" {
-                "simple" => 1
-                "puns" => 2
-                _ => 0
-            }
-        } else { 0 }
-        let invalid_legacy = (resource && args.len() != 2) || (styled && food_style == 0) ||
-            (themed && (!robotics && !food && !cryptids && !resource || (args.len() > 3 && !styled))) ||
-            (!themed && args.len() != 1)
-        if (!explicit && invalid_legacy) ||
-            (explicit && (!botnames.known_theme(theme) ||
-                (surprise && args.len() != 3) || (selected_job && args.len() != 4))) {
-            std.sys.Stdio.eprintln(usage())
+    }
+    let seed = entropy[0].to_u32() | (entropy[1].to_u32() << 8) |
+        (entropy[2].to_u32() << 16) | (entropy[3].to_u32() << 24)
+    if surprise {
+        let result = botnames.generate_surprise(theme, seed, 0) catch {
+            botnames.InvalidTheme {} => return 2
+        }
+        if !result.cue.is_empty() { std.sys.Stdio.eprintln("Job: ${result.cue}") }
+        return write_names(std.text.join(result.names, "\n"), suffix)?
+    }
+    let names = if resource {
+        botnames.generate_resource(seed, 0)
+    } else if robotics {
+        if count == 3 { botnames.generate_robotics(args[2].view_of(), seed, 0) }
+        else { botnames.generate_robotics("surprise", seed, 0) }
+    } else if food_style != 0 {
+        botnames.generate_food_style(food_style, seed, 0)
+    } else if food {
+        let result = if selected_job { botnames.generate_food(cue, seed, 0) }
+        else if count == 3 { botnames.generate_food(args[2].view_of(), seed, 0) }
+        else { botnames.generate_food("", seed, 0) }
+        if result.fell_back { std.sys.Stdio.eprintln("No food names for that job. Using the general food pool.") }
+        result.names
+    } else if cryptids {
+        let result = if selected_job { botnames.generate_cryptids(cue, seed, 0) }
+        else if count == 3 { botnames.generate_cryptids(args[2].view_of(), seed, 0) }
+        else { botnames.generate_cryptids("", seed, 0) }
+        if result.fell_back { std.sys.Stdio.eprintln("No Cryptids names for that job. Using the general Cryptids pool.") }
+        result.names
+    } else if selected_job {
+        botnames.generate(cue, seed, 0)
+    } else {
+        botnames.generate(args[0].view_of(), seed, 0)
+    }
+    if names.is_empty() {
+        if robotics {
+            let options = botnames.robotics_trait_options(", ")
+            std.sys.Stdio.eprintln("Choose a bot trait: $options, or surprise.")
             return 2
         }
-        if selected_job && cue.is_empty() {
-            std.sys.Stdio.eprintln("That theme does not support the selected job. Run botnames --list-jobs.")
-            return 2
-        }
-        let entropy = std.sys.Random.bytes(4) catch {
+        std.sys.Stdio.eprintln("Enter one job word with letters and optional digits 0–9, up to ${botnames.INPUT_LIMIT} UTF-8 bytes.")
+        return 2
+    }
+    write_names(names, suffix)?
+}
+
+
+priv fn write_names(names: str, suffix: bool) -> u8 needs { std.sys.Stdio, std.sys.Random } fails { std.sys.IoError } {
+    let output = if suffix {
+        let decorated = botnames.with_name_options(names.lines(), botnames.NameOptions { suffix: true }) catch {
             std.os.Errno { .. } => {
-                std.sys.Stdio.eprintln("Could not get randomness for the name generator.")
+                std.sys.Stdio.eprintln("Could not get randomness for name suffixes.")
                 return 1
             }
         }
-        let seed = entropy[0].to_u32() | (entropy[1].to_u32() << 8) |
-            (entropy[2].to_u32() << 16) | (entropy[3].to_u32() << 24)
-        if surprise {
-            let result = botnames.generate_surprise(theme, seed, 0) catch {
-                botnames.InvalidTheme {} => return 2
-            }
-            if !result.cue.is_empty() { std.sys.Stdio.eprintln("Job: ${result.cue}") }
-            std.sys.Stdio.write_out("${std.text.join(result.names, "\n")}\n")?
-            return 0
-        }
-        let names = if resource {
-            botnames.generate_resource(seed, 0)
-        } else if robotics {
-            if args.len() == 3 { botnames.generate_robotics(args[2].view_of(), seed, 0) }
-            else { botnames.generate_robotics("surprise", seed, 0) }
-        } else if food_style != 0 {
-            botnames.generate_food_style(food_style, seed, 0)
-        } else if food {
-            let result = if selected_job { botnames.generate_food(cue, seed, 0) }
-            else if args.len() == 3 { botnames.generate_food(args[2].view_of(), seed, 0) }
-            else { botnames.generate_food("", seed, 0) }
-            if result.fell_back { std.sys.Stdio.eprintln("No food names for that job. Using the general food pool.") }
-            result.names
-        } else if cryptids {
-            let result = if selected_job { botnames.generate_cryptids(cue, seed, 0) }
-            else if args.len() == 3 { botnames.generate_cryptids(args[2].view_of(), seed, 0) }
-            else { botnames.generate_cryptids("", seed, 0) }
-            if result.fell_back { std.sys.Stdio.eprintln("No Cryptids names for that job. Using the general Cryptids pool.") }
-            result.names
-        } else if selected_job {
-            botnames.generate(cue, seed, 0)
-        } else {
-            botnames.generate(args[0].view_of(), seed, 0)
-        }
-        if names.is_empty() {
-            if robotics {
-                let options = botnames.robotics_trait_options(", ")
-                std.sys.Stdio.eprintln("Choose a bot trait: $options, or surprise.")
-                return 2
-            }
-            std.sys.Stdio.eprintln("Enter one job word with letters and optional digits 0–9, up to ${botnames.INPUT_LIMIT} UTF-8 bytes.")
-            return 2
-        }
-        std.sys.Stdio.write_out("$names\n")?
-        0
-    }
+        std.text.join(decorated, "\n")
+    } else { names.clone() }
+    std.sys.Stdio.write_out("$output\n")?
+    0
 }

@@ -53,6 +53,11 @@ botnames lint
 Expect five distinct names, one per line. Another roll can reuse names.
 Warnings and errors go to stderr.
 
+Run `botnames --list-jobs` to list job cues. The v0.3.0 installer requires
+a job word or theme. [Build the current source](#build-the-current-cli)
+to run `botnames` for five Robotics Surprise names, just like the
+browser's first roll.
+
 ### Install on your PATH
 
 For a macOS source build, copy the executable from the checkout:
@@ -136,6 +141,38 @@ The CLI writes the five names to stdout and the TechBro job to stderr.
 Use `robotics`, `food`, `cryptids`, or `resource` in the same command to
 roll from that theme's default pool.
 
+### Add a random suffix
+
+In the browser, select **Add a random suffix** before **Generate names**
+or **Surprise me**. Reroll keeps the previous roll's setting and draws
+fresh suffixes.
+
+For the CLI, [build the current source](#build-the-current-cli)
+before using `--suffix`. The v0.3.0 installer does not include this option.
+
+```sh
+./build/botnames --suffix
+./build/botnames lint --suffix
+./build/botnames --theme food --surprise --suffix
+```
+
+Each base name keeps its original spelling and gains a hyphen followed
+by 12 lowercase Crockford base32 characters. The 60 random bits per name
+reduce collisions. For draws with the same base name, the probability of
+at least one suffix collision is at most 0.0000434% in one million draws
+and 0.00434% in ten million. These bounds assume independent draws and a
+destination that preserves all 12 suffix characters.
+
+Check the destination's allowed characters, length and normalization rules.
+If names must be unique, reserve each name atomically in its destination
+namespace and retry after a conflict.
+
+### Build the current CLI
+
+In a fresh clone of the repository's current default branch, use Blood
+0.0.26 and Clang to run `make cli`. Run the resulting `./build/botnames`
+directly. See the [source build requirements][current-source].
+
 ## Troubleshoot the CLI
 
 - **Command not found.** Run `"$HOME/.local/bin/botnames" lint` or
@@ -200,6 +237,7 @@ Robotics names. Press Ctrl+C to stop. If port 8000 is busy, run
 `./botnames-preview site 8001` and open [127.0.0.1:8001](http://127.0.0.1:8001/).
 
 [release]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/tag/v0.3.0
+[current-source]: https://github.com/madflojo/bloody-brilliant-bot-names#build-from-source
 [release-source]: https://github.com/madflojo/bloody-brilliant-bot-names/tree/v0.3.0#build-from-source
 [blood]: https://github.com/anomalyco/blood/releases/tag/v0.0.26
 [linux-installer]: https://raw.githubusercontent.com/madflojo/bloody-brilliant-bot-names/50048c3beaee91fed20d7211b4e15b82b6f6640f/scripts/install-cli.sh

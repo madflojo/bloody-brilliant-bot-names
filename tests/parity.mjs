@@ -387,7 +387,6 @@ test("CLI prints five lines and mixes known curated and generated names", () => 
       assert.ok(names[4].includes("Cache"));
     }
   }
-  assert.equal(cli().status, 2);
   assert.equal(cli("two", "words").status, 2);
   assert.match(cli("--help").stdout, /botnames <job-word>/);
 });
@@ -860,7 +859,7 @@ test("Resource Wasm reaches every eligible pair without repeats", async () => {
   assert.deepEqual(WebAssembly.Module.imports(module), []);
   assert.deepEqual(Object.fromEntries(Object.entries(runtime)
     .filter(([name]) => name.startsWith("bot_")).map(([name, fn]) => [name, fn.length])), {
-    bot_cue_catalog_revision: 0, bot_surprise_job: 3,
+    bot_cue_catalog_revision: 0, bot_surprise_job: 3, bot_format_suffixes: 4,
     bot_generate: 6, bot_generate_cryptids: 6, bot_generate_food: 6, bot_generate_food_style: 5,
     bot_generate_resource: 4,
     bot_generate_robotics: 6, bot_input_limit: 0, bot_normalize_job: 4, bot_output_limit: 0,
@@ -995,4 +994,54 @@ test("a Git SDK consumer and the built Wasm produce identical seeded Surprise re
     cryptids: { cue: "", names: generator.cryptids(surpriseSeed) },
     resource: { cue: "", names: generator.resource(surpriseSeed) },
   });
+});
+
+test("CLI bare rolls and --suffix compose with ordinary and Surprise paths for all themes", () => {
+  const suffix = /-[0-9a-hjkmnp-tv-z]{12}$/;
+  for (const args of [
+    [], ["lint"], ["--theme", "robotics", "sleepy"], ["--theme", "food", "--style", "simple"],
+    ["--theme", "cryptids", "triage"], ["--theme", "resource"],
+    ...["techbro", "robotics", "food", "cryptids", "resource"].map(theme => ["--theme", theme, "--surprise"]),
+  ]) {
+    const normal = cli(...args);
+    assert.equal(normal.status, 0, normal.stderr);
+    const bases = normal.stdout.trimEnd().split("\n");
+    nameSet(bases);
+    assert.ok(bases.every(name => !suffix.test(name)));
+    const decorated = cli(...args, "--suffix");
+    assert.equal(decorated.status, 0, decorated.stderr);
+    const names = decorated.stdout.trimEnd().split("\n");
+    nameSet(names);
+    assert.ok(names.every(name => suffix.test(name)));
+    if (!args.length) for (const name of names) {
+      const [trait, surname] = name.slice(0, -13).split(" ");
+      assert.ok(roboticsTraits.includes(trait) && roboticsSurnames.includes(surname), name);
+    }
+  }
+  for (const args of [["--list-jobs"], ["--help"], ["two words"], ["--suffix"], ["--theme", "food", "--job", "lint"]]) {
+    const result = cli(...args, "--suffix");
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, "");
+  }
+});
+
+test("Wasm suffix bytes preserve Unicode bases and match the fixed per-name vectors", () => {
+  const names = ["Déjà Bug", "Étage9", "Ivy", "Plain", "Søren"];
+  const bytes = Uint8Array.from({ length: 40 }, (_, index) => index < 8 ? 0 : index < 16 ? 255 : index);
+  assert.deepEqual(generator.withSuffixes(names, bytes), [
+    "Déjà Bug-000000000000", "Étage9-zzzzzzzzzzzz", "Ivy-208h44rm2mb1", "Plain-30chm6rw3mf1", "Søren-40gj48s44mk2",
+  ]);
+  assert.throws(() => generator.withSuffixes(names, bytes.slice(1)));
+});
+
+test("the suffix Wasm export accepts an exact buffer and leaves short buffers untouched", async () => {
+  const fixture = await wasmWordFixture("bot_format_suffixes", 64);
+  const bytes = new Uint8Array(40).fill(255);
+  fixture.bytesOut().fill(123);
+  assert.equal(fixture.draw(bytes, 63), -2);
+  assert.ok(fixture.bytesOut().every(byte => byte === 123));
+  assert.equal(fixture.draw(bytes.slice(1)), -1);
+  assert.ok(fixture.bytesOut().every(byte => byte === 123));
+  assert.equal(fixture.draw(bytes), 64);
+  assert.equal(new TextDecoder().decode(fixture.bytesOut()), Array(5).fill("zzzzzzzzzzzz").join("\n"));
 });

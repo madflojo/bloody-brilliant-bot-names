@@ -92,6 +92,22 @@ returns `botnames.InvalidTheme` before requesting randomness. Use
 `botnames.generate_surprise(theme, seed, roll)` for repeatable draws without
 a randomness provider.
 
+## Add random suffixes
+
+This option is available in the current source after v0.3.0. Use a dependency
+revision that includes `botnames.NameOptions` and `botnames.with_name_options`.
+
+Pass the names from any successful roll to `botnames.with_name_options(names,
+botnames.NameOptions { suffix: true })?` inside a `std.sys.Random` provider.
+This also works with the `names` field of a Surprise result. The option
+appends a hyphen and 12 lowercase Crockford base32 characters drawn
+independently for each name. With `suffix: false`, the function returns the
+original names without requesting additional entropy. A randomness error
+returns `std.os.Errno` before returning any decorated names.
+
+Check the destination's length and normalization rules. When uniqueness
+is required, use atomic reservation and retry on a conflict.
+
 ## Roll TechBro names and recover from an invalid job
 
 Pass one job word with Unicode letters and optional ASCII digits. The SDK

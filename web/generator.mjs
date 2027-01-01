@@ -1,5 +1,6 @@
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
+const suffixEntropyLength = 40;
 
 export async function loadGenerator(source) {
   const { instance } = await WebAssembly.instantiate(source);
@@ -11,6 +12,7 @@ export async function loadGenerator(source) {
     bot_generate_cryptids: generateCryptids, bot_normalize_job: normalizeJob,
     bot_generate_resource: generateResource,
     bot_cue_catalog_revision: cueCatalogRevision, bot_surprise_job: surpriseJob,
+    bot_format_suffixes: formatSuffixes,
   } = instance.exports;
 
   initialize?.();
@@ -52,8 +54,19 @@ export async function loadGenerator(source) {
     return splitNames(readOutput(generateFoodStyle(style, output, outputCapacity, seed, roll)));
   }
 
+  function withSuffixes(names, entropy = crypto.getRandomValues(new Uint8Array(suffixEntropyLength))) {
+    if (entropy.length !== suffixEntropyLength || names.length !== 5) {
+      throw new Error("Invalid suffix input");
+    }
+    new Uint8Array(memory.buffer, input, entropy.length).set(entropy);
+    const suffixes = splitNames(readOutput(formatSuffixes(input, entropy.length, output, outputCapacity)));
+    if (!suffixes) throw new Error("Invalid suffix output");
+    return names.map((name, index) => `${name}-${suffixes[index]}`);
+  }
+
   return {
     limit,
+    withSuffixes: formatSuffixes && withSuffixes,
     catalogRevision: cueCatalogRevision && (cueCatalogRevision() >>> 0),
     surpriseJob: surpriseJob && (seed => readOutput(surpriseJob(output, outputCapacity, seed))),
     normalizeJob: word => readWith(normalizeJob, word),

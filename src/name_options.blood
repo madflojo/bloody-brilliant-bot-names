@@ -1,0 +1,36 @@
+namespace botnames
+
+const SUFFIX_ALPHABET: str = "0123456789abcdefghjkmnpqrstvwxyz"
+pub const SUFFIX_ENTROPY_BYTES: u64 = 8
+
+@derive(Copy)
+pub struct NameOptions {
+    pub suffix: bool,
+}
+
+/// Encode the first 60 of eight uniform bytes as lowercase Crockford base32.
+pub fn suffix_from_bytes(bytes: [u8]) -> str {
+    if bytes.len() != SUFFIX_ENTROPY_BYTES { return "" }
+    let bits: u64 = 0
+    for byte in bytes { bits = (bits << 8) | byte.to_u64() }
+    let suffix = std.bytes.Bytes.with_capacity(12)
+    for i in 0..12 {
+        let shift = 59 - i * 5
+        suffix.push_byte(SUFFIX_ALPHABET.byte((bits >> shift) & 31))
+    }
+    suffix.to_str() ?? ""
+}
+
+/// Apply output options to a successful roll from any theme.
+pub fn with_name_options(move names: Vec<str>, options: NameOptions) -> Vec<str>
+    needs { std.sys.Random } fails { std.os.Errno } {
+    if !options.suffix || names.is_empty() { return names }
+    let entropy = std.sys.Random.bytes(names.len() * SUFFIX_ENTROPY_BYTES)?
+    let decorated: Vec<str> = []
+    for i in 0..names.len() {
+        let offset = i * SUFFIX_ENTROPY_BYTES
+        let suffix = suffix_from_bytes(entropy[offset..offset + SUFFIX_ENTROPY_BYTES])
+        decorated.push("${names[i]}-$suffix")
+    }
+    decorated
+}

@@ -59,3 +59,15 @@ pub fn cue_catalog_revision() -> u32 { botnames.CUE_CATALOG_REVISION }
 pub fn surprise_job_wasm(mut output: [u8], seed: u32) -> i32 {
     write_text(botnames.surprise_job(seed), mut output)
 }
+
+@export("bot_format_suffixes")
+pub fn format_suffixes_wasm(entropy: [u8], mut output: [u8]) -> i32 {
+    let width = botnames.SUFFIX_ENTROPY_BYTES
+    if entropy.len() != 5 * width { return -1 }
+    let suffixes: Vec<str> = []
+    for i in 0..5 {
+        let start = i * width
+        suffixes.push(botnames.suffix_from_bytes(entropy[start..start + width]))
+    }
+    write_text(std.text.join(suffixes, "\n"), mut output)
+}

@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { canonicalCatalogWords, catalogWords, namePools } from "./catalog.mjs";
 import { roboticsTraits, roboticsSurnames } from "./robotics-fixtures.mjs";
 import { loadGenerator } from "../build/site/generator.mjs";
+import { blood, readSdkSurprise, surpriseSeed, withLibraryConsumer } from "./library-fixture.mjs";
 
 const cliPath = process.env.BOTNAMES_CLI || "build/botnames";
 const wasm = await readFile(process.env.BOTNAMES_WASM || "build/site/botnames.wasm");
@@ -852,13 +853,14 @@ test("Resource CLI prints five reviewed identifiers and rejects all positional i
   }
 });
 
-test("Resource Wasm adds one export and reaches every eligible pair without repeats", async () => {
+test("Resource Wasm reaches every eligible pair without repeats", async () => {
   const { module, instance: { exports: runtime } } = await WebAssembly.instantiate(wasm);
   runtime.__wasm_call_ctors?.();
   assert.equal(typeof runtime.bot_generate_resource, "function");
   assert.deepEqual(WebAssembly.Module.imports(module), []);
   assert.deepEqual(Object.fromEntries(Object.entries(runtime)
     .filter(([name]) => name.startsWith("bot_")).map(([name, fn]) => [name, fn.length])), {
+    bot_cue_catalog_revision: 0, bot_surprise_job: 3,
     bot_generate: 6, bot_generate_cryptids: 6, bot_generate_food: 6, bot_generate_food_style: 5,
     bot_generate_resource: 4,
     bot_generate_robotics: 6, bot_input_limit: 0, bot_normalize_job: 4, bot_output_limit: 0,
@@ -905,4 +907,92 @@ test("Resource Wasm adds one export and reaches every eligible pair without repe
   assert.equal(run(0xffff_ffff, 0xffff_ffff, length), length);
   assert.equal(decoder.decode(bytes().subarray(0, length)), expected);
   assert.ok(bytes().subarray(length).every(byte => byte === 0x2a));
+});
+
+test("shared catalog is identical in the offline asset and CLI and names explicit theme support", async () => {
+  const result = cli("--list-jobs");
+  assert.equal(result.status, 0, result.stderr);
+  const catalog = JSON.parse(result.stdout);
+  assert.deepEqual(catalog, JSON.parse(await readFile("build/site/job-cues.json", "utf8")));
+  assert.deepEqual(Object.keys(catalog.themes), ["techbro", "robotics", "food", "cryptids", "resource"]);
+  for (const [theme, file] of [
+    ["techbro", "techbro"], ["food", "food"], ["cryptids", "cryptid"],
+  ]) {
+    const { cues } = JSON.parse(await readFile(`data/${file}-names.json`, "utf8"));
+    assert.deepEqual(catalog.themes[theme], Object.keys(cues).sort());
+  }
+  assert.deepEqual(catalog.themes.robotics, []);
+  assert.deepEqual(catalog.themes.resource, []);
+  assert.equal(new Set(catalog.jobs.map(job => job.cue)).size, catalog.jobs.length);
+  assert.ok(catalog.themes.food.includes("triage") && catalog.themes.techbro.includes("triage"));
+  const log = catalog.jobs.find(job => job.aliases.some(alias => alias.cue === "log"));
+  assert.ok(catalog.themes.techbro.includes(log.cue));
+  assert.deepEqual(log.aliases, [{ cue: "log", themes: ["techbro"] }]);
+  assert.deepEqual(catalog.jobs.find(job => job.cue === "diagnose").hints, ["CI doctor"]);
+});
+
+test("CLI Surprise preserves five-name stdout and discloses only the effective TechBro cue", async () => {
+  for (const theme of ["techbro", "robotics", "food", "cryptids", "resource"]) {
+    const result = cli("--theme", theme, "--surprise");
+    assert.equal(result.status, 0, result.stderr);
+    const names = result.stdout.trim().split("\n");
+    nameSet(names);
+    if (theme === "techbro") {
+      const match = result.stderr.match(/^Job: ([a-z0-9]+)\n$/);
+      assert.ok(match);
+      assert.ok(canonicalCatalogWords.includes(match[1]));
+      assertCatalogRoles(match[1], names, namePools(match[1]));
+    } else {
+      assert.equal(result.stderr, "");
+    }
+  }
+  assert.equal(cli("surprise").status, 0);
+  assert.equal(cli("--theme", "robotics", "surprise").status, 0);
+  for (const args of [
+    ["--theme", "robotics", "--surprise", "sleepy"],
+    ["--theme", "food", "--style", "simple", "--surprise"],
+    ["--theme", "resource", "--job", "lint"],
+    ["--theme", "food", "--job", "lint"],
+    ["--theme", "techbro", "--job", "CI doctor"],
+  ]) {
+    const result = cli(...args);
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, "");
+  }
+  const aliased = cli("--theme", "techbro", "--job", "log");
+  assert.equal(aliased.status, 0, aliased.stderr);
+  assertCatalogRoles("logs", aliased.stdout.trim().split("\n"), namePools("logs"));
+  assert.equal(cli("--theme", "food", "lint").status, 0, "legacy fallback still rolls");
+});
+
+test("seeded Wasm Surprise chooses the sorted canonical TechBro cue and uses existing draws", async () => {
+  const catalog = JSON.parse(await readFile("build/site/job-cues.json", "utf8"));
+  assert.equal(generator.catalogRevision, catalog.revision);
+  for (const seed of [0, 1, 0x39a820e2, 0xffffffff]) {
+    const cue = catalog.themes.techbro[seed % catalog.themes.techbro.length];
+    assert.equal(generator.surpriseJob(seed), cue);
+    for (const roll of [0, 1, 0xffffffff]) {
+      assert.deepEqual(generator.names(generator.surpriseJob(seed), seed, roll), generator.names(cue, seed, roll));
+    }
+  }
+});
+
+
+test("a Git SDK consumer and the built Wasm produce identical seeded Surprise results", async () => {
+  const { catalog, rolls } = withLibraryConsumer(fixture => {
+    const { run, manifest, consumer } = fixture;
+    manifest(".Random, .Stdio");
+    run(blood, ["pkg", "lock"], consumer, { fetch: true });
+    run(blood, ["pkg", "lock", "--offline"], consumer);
+    return readSdkSurprise(fixture);
+  });
+  assert.deepEqual(catalog, JSON.parse(await readFile("build/site/job-cues.json", "utf8")));
+  const cue = generator.surpriseJob(surpriseSeed);
+  assert.deepEqual(rolls, {
+    techbro: { cue, names: generator.names(cue, surpriseSeed) },
+    robotics: { cue: "", names: generator.robotics("surprise", surpriseSeed) },
+    food: { cue: "", names: generator.food("", surpriseSeed) },
+    cryptids: { cue: "", names: generator.cryptids(surpriseSeed) },
+    resource: { cue: "", names: generator.resource(surpriseSeed) },
+  });
 });

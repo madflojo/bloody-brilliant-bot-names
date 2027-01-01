@@ -97,6 +97,22 @@ strings of at most 204 UTF-8
 bytes. The builds compile the projection into the binary and Wasm. The
 [reviewed shortlist](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/techbro-name-shortlist.json) records an earlier review.
 
+## Shared job catalog and Surprise
+
+The reviewed theme data projects to one versioned job catalog. Its canonical
+job lists declare theme support, including empty lists for Robotics and Resource.
+Aliases declare which themes accept them. Search hints help users find a
+canonical job. The browser loads the catalog independently of the first roll. The CLI and
+SDK embed the same data and can read it offline.
+
+The WebAssembly module and catalog carry a shared revision so the browser
+can check that separately cached assets agree. A mismatch leaves the first
+roll and legacy paths available and withholds the catalog-backed TechBro
+Surprise. Existing browser indexes remain available during cache transitions.
+Surprise chooses a canonical TechBro job from the seed once and preserves it
+on reroll. Robotics, Food, Cryptids and Resource use their cue-free draws.
+The browser keeps the seed and effective input with the accepted results.
+
 ## Robotics theme
 
 [Robotics](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/ROBOTICS.md)

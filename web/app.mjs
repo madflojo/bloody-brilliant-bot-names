@@ -14,6 +14,9 @@ const styleLabels = ["Mixed", "Simple", "Puns"];
 const browse = document.querySelector("#browse-cues");
 const available = document.querySelector("#available-cues");
 const useCue = document.querySelector("#use-cue");
+const cueFilter = document.querySelector("#cue-filter");
+const cueFilterControls = document.querySelector("#cue-filter-controls");
+const surprise = document.querySelector("#surprise");
 const picker = document.querySelector("#cue-picker");
 const choices = document.querySelector("#cue-choices");
 const cueLabel = document.querySelector("#cue-label");
@@ -31,6 +34,7 @@ let lastRoll;
 let techbroCues;
 let foodCues;
 let cryptidCues;
+let catalogIndexes;
 let pendingFallback;
 let pendingCopy;
 
@@ -41,24 +45,46 @@ function clearPicker() {
   choices.replaceChildren();
 }
 
-function indexFor(selectedTheme) {
-  if (selectedTheme === "cryptids") return cryptidCues;
-  return selectedTheme === "food" ? foodCues : techbroCues;
+function legacyJobs(selectedTheme) {
+  switch (selectedTheme) {
+    case "cryptids": return cryptidCues;
+    case "food": return foodCues;
+    case "techbro": return techbroCues;
+    default: return {};
+  }
 }
 
-function showAvailableCues() {
-  const index = indexFor(theme.value);
-  available.replaceChildren(...Object.keys(index).map(cue => new Option(cue, cue)));
+function supportsJob(selectedTheme, cue) {
+  const exact = catalogIndexes?.[selectedTheme]?.exact;
+  return exact ? exact.has(cue) : Object.hasOwn(legacyJobs(selectedTheme), cue);
 }
 
-function suggestions(query) {
-  const cueIndex = indexFor(theme.value);
-  const text = query.slice(0, generator.limit).trim().toLowerCase();
-  const tokens = text.split(/\s+/u);
-  const matches = Object.entries(cueIndex).filter(([cue, terms]) => {
+function searchableJobs() {
+  if (catalogIndexes) return catalogIndexes[theme.value]?.search ?? {};
+  // New engines only expose explicit choices when the matching catalog is present.
+  return generator.surpriseJob ? {} : legacyJobs(theme.value);
+}
+
+function matchingJobs(index, query) {
+  const tokens = query.toLowerCase().trim().split(/\s+/u);
+  return Object.entries(index).filter(([cue, terms]) => {
     const searchable = [cue, ...terms].join(" ").toLowerCase();
     return tokens.every(token => searchable.includes(token));
   });
+}
+
+function showAvailableCues() {
+  const matches = matchingJobs(searchableJobs(), cueFilter?.value ?? "");
+  available.replaceChildren(...matches.map(([cue]) => new Option(cue, cue)));
+  if (!matches.length) available.add(new Option("No matching jobs", ""));
+  available.disabled = !matches.length;
+  useCue.disabled = !matches.length;
+}
+
+function suggestions(query) {
+  const cueIndex = searchableJobs();
+  const text = query.slice(0, generator.limit).trim().toLowerCase();
+  const matches = matchingJobs(cueIndex, text);
   matches.sort(([left], [right]) => Number(right.startsWith(text)) - Number(left.startsWith(text)));
   if (matches.length) {
     return { cues: matches.slice(0, 5).map(([cue]) => cue), label: "Suggested jobs" };
@@ -77,6 +103,10 @@ function updateFoodStyle() {
 }
 
 function chooseCue(cue) {
+  if (!Object.hasOwn(searchableJobs(), cue)) {
+    status.textContent = "Choose a supported job for this theme.";
+    return;
+  }
   input.value = cue;
   updateFoodStyle();
   input.focus();
@@ -85,7 +115,7 @@ function chooseCue(cue) {
 }
 
 function renderPicker(query, fallback) {
-  clearPicker();
+  choices.replaceChildren();
   const { cues, label } = suggestions(query);
   if (cueLabel) cueLabel.textContent = label;
   for (const cue of cues) {
@@ -191,7 +221,7 @@ function describeRoll({ theme: selectedTheme, word, style, unmatchedJob }) {
       const pool = food ? "food" : "Cryptids";
       const title = food ? "Food & Beverage names" : "Polite Monsters & Cryptids names";
       const cue = generator.normalizeJob(word);
-      if (cue && Object.hasOwn(indexFor(selectedTheme), cue)) {
+      if (cue && supportsJob(selectedTheme, cue)) {
         return { title: `${title} for ${cue}`, notice: ready };
       }
       return {
@@ -266,7 +296,7 @@ form.addEventListener("submit", event => {
   }
 
   const cue = generator.normalizeJob(word);
-  if (cue && Object.hasOwn(techbroCues, cue)) {
+  if (cue && supportsJob("techbro", cue)) {
     showRoll({ theme: "techbro", word });
   } else if (cue) {
     clearResults();
@@ -290,7 +320,7 @@ input.addEventListener("input", () => {
   const word = input.value;
   const cue = generator.normalizeJob(word);
   input.removeAttribute("aria-invalid");
-  if (word.trim() && !(cue && Object.hasOwn(indexFor(theme.value), cue))) {
+  if (word.trim() && !(cue && supportsJob(theme.value, cue))) {
     status.textContent = renderPicker(word);
   } else {
     clearPicker();
@@ -299,6 +329,19 @@ input.addEventListener("input", () => {
 });
 
 useCue.addEventListener("click", () => chooseCue(available.value));
+cueFilter?.addEventListener("input", showAvailableCues);
+
+surprise?.addEventListener("click", () => {
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+  const selectedTheme = theme.value;
+  const word = selectedTheme === "robotics" ? "surprise" :
+    selectedTheme === "techbro" ? generator.surpriseJob(seed) : "";
+  if (selectedTheme === "techbro" && !Object.hasOwn(searchableJobs(), word)) {
+    status.textContent = "Surprise could not find a supported job. Reload the page to try again.";
+    return;
+  }
+  showRoll({ theme: selectedTheme, word, seed });
+});
 
 rollAnyway.addEventListener("click", () => {
   if (!pendingFallback) return;
@@ -312,14 +355,20 @@ reroll.addEventListener("click", () => {
   showRoll({ ...lastRoll, roll: (lastRoll.roll + 1) >>> 0 });
 });
 
+function updateCatalogControls() {
+  browse.hidden = jobs.hidden || Object.keys(searchableJobs()).length === 0;
+  if (!browse.hidden) showAvailableCues();
+  if (surprise) surprise.hidden = theme.value === "techbro" && !catalogIndexes;
+}
+
 function updateTheme() {
   clearPicker();
   clearResults();
   const robotics = theme.value === "robotics";
   const optionalJob = theme.value === "food" || theme.value === "cryptids";
   jobs.hidden = robotics || theme.value === "resource";
-  browse.hidden = jobs.hidden;
   browse.open = false;
+  if (cueFilter) cueFilter.value = "";
   traits.hidden = !robotics;
   input.removeAttribute("aria-invalid");
   trait.removeAttribute("aria-invalid");
@@ -327,11 +376,50 @@ function updateTheme() {
   example.textContent = optionalJob ? "Try triage or leave it blank for a mixed roll." :
     "Try CI doctor, then choose diagnose to generate names for that job.";
   updateFoodStyle();
-  if (!jobs.hidden) showAvailableCues();
+  updateCatalogControls();
   status.textContent = "";
 }
 
 theme.addEventListener("change", updateTheme);
+
+async function sharedJobIndexes() {
+  try {
+    const response = await fetch("./job-cues.json");
+    if (!response.ok) return undefined;
+    const catalog = await response.json();
+    if (catalog.version !== 1 || catalog.revision !== generator.catalogRevision) return undefined;
+    const jobsByCue = new Map(catalog.jobs.map(job => [job.cue, job]));
+    return Object.fromEntries([...theme.options].map(({ value: themeName }) => {
+      const exact = new Set();
+      const search = Object.fromEntries(catalog.themes[themeName].map(cue => {
+        const { aliases, hints } = jobsByCue.get(cue);
+        const themeAliases = aliases.filter(alias => alias.themes.includes(themeName)).map(alias => alias.cue);
+        exact.add(cue);
+        for (const alias of themeAliases) exact.add(alias);
+        return [cue, [...themeAliases, ...hints]];
+      }));
+      return [themeName, { exact, search }];
+    }));
+  } catch {
+    // A missing or separately cached catalog must leave the existing generator usable.
+    return undefined;
+  }
+}
+
+async function enableSharedCatalog() {
+  if (!generator.surpriseJob) return;
+  catalogIndexes = await sharedJobIndexes();
+  if (!catalogIndexes) return;
+  if (cueFilterControls) cueFilterControls.hidden = false;
+  updateCatalogControls();
+
+  const word = input.value;
+  if (jobs.hidden || !word.trim()) return;
+  const cue = generator.normalizeJob(word);
+  if (!pendingFallback && cue && supportsJob(theme.value, cue)) return;
+  const feedback = renderPicker(word, pendingFallback);
+  if (feedback) status.append(status.textContent ? ` ${feedback}` : feedback);
+}
 
 startupHint?.remove();
 status.textContent = "Loading the name generator…";
@@ -352,6 +440,7 @@ try {
   updateTheme();
   controls.disabled = false;
   showRoll({ theme: "robotics", word: "surprise" }, { scroll: false });
+  void enableSharedCatalog();
 } catch {
   loadError();
 }

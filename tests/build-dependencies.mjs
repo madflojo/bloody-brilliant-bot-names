@@ -12,6 +12,8 @@ for (const [target, entry] of [
   ["cli", "app/src/main.blood"],
   ["preview", "preview/src/main.blood"],
   ["web", "app/src/wasm.blood"],
+  ["cli", "src/job_catalog.blood"],
+  ["web", "web/job-cues.json"],
   ["web", "docs/SDK.md"],
   ["web", "docs/ARCHITECTURE.md"],
   ["web", "web/style.css"],

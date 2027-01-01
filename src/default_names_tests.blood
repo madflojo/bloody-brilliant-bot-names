@@ -83,3 +83,30 @@ test "TechBro SDK propagates the original entropy provider error for a valid job
         assert code == 5
     }
 }
+
+test "SDK Surprise uses the shared seeded draws for all five themes" {
+    provide { Random.One } {
+        let techbro = surprise_names("techbro")?
+        assert techbro.cue == surprise_job(1)
+        assert techbro.names == generate(techbro.cue, 1, 0).lines()
+        assert surprise_names("robotics")?.names == generate_robotics("surprise", 1, 0).lines()
+        assert surprise_names("food")?.names == generate_food("", 1, 0).names.lines()
+        assert surprise_names("cryptids")?.names == generate_cryptids("", 1, 0).names.lines()
+        assert surprise_names("resource")?.names == generate_resource(1, 0).lines()
+    }
+}
+
+test "SDK catalog discovery is pure and aliases resolve only for a supported theme" {
+    assert cue_catalog().contains("CI doctor")
+    assert catalog_job("techbro", " LOG ") == "logs"
+    assert catalog_job("food", "lint").is_empty()
+    assert catalog_job("robotics", "sleepy").is_empty()
+    assert catalog_job("techbro", "CI doctor").is_empty()
+    provide { Random.Unavailable } {
+        let rejected = try { let _ = surprise_names("unknown")?; false } catch {
+            InvalidTheme {} => true
+            _ => ?
+        }
+        assert rejected
+    }
+}

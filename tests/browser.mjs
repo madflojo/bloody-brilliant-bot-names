@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { chromium, test } from "@playwright/test";
 import { roboticsSurnames, roboticsTraits } from "./robotics-fixtures.mjs";
 import { namePools } from "./catalog.mjs";
+import { loadGenerator } from "../build/site/generator.mjs";
 
 const site = resolve(process.env.BOTNAMES_WEB_DIR || "build/site");
 const basePath = "/bloody-brilliant-bot-names/";
@@ -17,6 +18,7 @@ const files = {
   "techbro-cues.json": ["techbro-cues.json", "application/json"],
   "food-cues.json": ["food-cues.json", "application/json"],
   "cryptid-cues.json": ["cryptid-cues.json", "application/json"],
+  "job-cues.json": ["job-cues.json", "application/json"],
   "style.css": ["style.css", "text/css"],
   "mascot.webp": ["mascot.webp", "image/webp"],
   "social-card.png": ["social-card.png", "image/png"],
@@ -309,6 +311,8 @@ for (const width of [1280, 320, 390]) {
     await page.locator("#theme").selectOption("techbro");
     await generate.focus();
     await page.keyboard.press("Tab");
+    assert(await page.locator("#surprise").evaluate(element => element === document.activeElement));
+    await page.keyboard.press("Tab");
     assert(await page.locator("#browse-cues summary").evaluate(element => element === document.activeElement));
     for (const label of ["Install the CLI", "SDK quickstart", "Run it locally", "Find job cues", "Architecture guide", "Markdown for agents"]) {
       await page.keyboard.press("Tab");
@@ -343,6 +347,7 @@ test("agents can find and fetch the Markdown quickstarts without JavaScript", ()
   assert.match(sdkMarkdown, /\nblood pkg lock\n[\s\S]*\nBLOOD_OFFLINE=1 blood build/);
   assert(sdkMarkdown.includes("https://madflojo.github.io/bloody-brilliant-bot-names/index.md#find-job-cues"));
   assert(sdkMarkdown.includes("https://madflojo.github.io/bloody-brilliant-bot-names/index.md#recipes-by-job"));
+  assert.match(sdkMarkdown, /v0\.2\.0 predate these SDK functions[\s\S]+?rev[^\n]+[a-f0-9]{40}[\s\S]+?botnames\.cue_catalog\(\)/);
   const index = await fetch(new URL("llms.txt", url));
   assert.equal(index.status, 200);
   assert.match(await index.text(), /bloody-brilliant-bot-names\/index\.md[\s\S]*bloody-brilliant-bot-names\/docs\/SDK\.md/);
@@ -518,6 +523,10 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   assert.match(guide, /set -eu\s+installer=\$\(mktemp\)\s+trap 'rm -f "\$installer"' EXIT/);
   assert(guide.includes(`'${installer}'\n  sh "$installer"`));
   assert(!guide.includes("tar -xzf \"$archive\""));
+  assert.match(guide, /The v0\.2\.0 installer and tagged source build above do not include[\s\S]+?\.\/build\/botnames --list-jobs/);
+  assert.match(guide, /The CLI example requires the feature build\.[\s\S]+?\.\/build\/botnames --theme techbro --surprise/);
+  assert.equal(await page.locator("#build-the-feature-cli").count(), 1);
+  assert.match(guide, /git fetch --depth 1 origin [a-f0-9]{40} &&\s+git checkout --detach FETCH_HEAD &&\s+make cli &&\s+\.\/build\/botnames --list-jobs/);
   assert.match(guide, /install -m 755 build\/botnames "\$HOME\/\.local\/bin\/"/);
   assert.match(guide, /export PATH="\$HOME\/\.local\/bin:\$PATH"/);
   for (const [label, file] of [
@@ -914,9 +923,17 @@ async function verifySupportedJobs(page, width) {
   const browse = page.getByText("Browse supported jobs", { exact: true });
   await browse.press("Enter");
   const catalog = page.getByRole("combobox", { name: "Supported job" });
-  const expected = JSON.parse(await readFile(resolve(site, "techbro-cues.json"), "utf8"));
-  assert.deepEqual(await catalog.locator("option").evaluateAll(nodes => nodes.map(node => node.value)),
-    Object.keys(expected));
+  const { themes } = JSON.parse(await readFile(resolve(site, "job-cues.json"), "utf8"));
+  assert.deepEqual(await catalog.locator("option").evaluateAll(nodes => nodes.map(node => node.value)), themes.techbro);
+  await page.keyboard.press("Tab");
+  const filter = page.getByRole("searchbox", { name: "Filter supported jobs" });
+  assert(await filter.evaluate(input => document.activeElement === input));
+  await filter.fill("CI doctor");
+  assert.equal(await catalog.inputValue(), "diagnose");
+  await filter.fill("no such job");
+  assert(await catalog.isDisabled());
+  assert(await page.getByRole("button", { name: "Generate for this job" }).isDisabled());
+  await filter.fill("handoff");
   await page.keyboard.press("Tab");
   assert(await catalog.evaluate(select => document.activeElement === select));
   await catalog.selectOption("handoff");
@@ -1463,3 +1480,148 @@ test("Resource names work offline by keyboard and theme switches reset reroll", 
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.equal(requests.length, initialRequests);
 }));
+
+test("Surprise rolls each theme offline and TechBro Reroll keeps its selected cue", () => withPage(async page => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.addInitScript(() => {
+    let seed = 0;
+    Object.defineProperty(crypto, "getRandomValues", { value: values => {
+      values[0] = seed++;
+      return values;
+    } });
+  });
+  await page.goto(url);
+  await ready(page);
+  await page.context().setOffline(true);
+  const theme = page.getByRole("combobox", { name: "Theme" });
+  const surprise = page.getByRole("button", { name: "Surprise me", exact: true });
+  const generator = await loadGenerator(await readFile(resolve(site, "botnames.wasm")));
+  const expected = {
+    robotics: generator.robotics("surprise", 1),
+    food: generator.food("", 2),
+    cryptids: generator.cryptids(3),
+    resource: generator.resource(4),
+    techbro: generator.names(generator.surpriseJob(5), 5),
+  };
+  for (const [value, names] of Object.entries(expected)) {
+    await theme.selectOption(value);
+    assert(await surprise.evaluate(element => element.getBoundingClientRect().right <= innerWidth));
+    await surprise.press("Enter");
+    assert.deepEqual(await page.locator(".result-name").allTextContents(), names);
+    assert.equal(new Set(names).size, 5);
+  }
+  const heading = page.locator("#result-word");
+  const first = await heading.textContent();
+  assert.match(first, /^Names for [a-z0-9]+$/);
+  await page.getByRole("textbox", { name: "Job word", exact: true }).fill("orbit");
+  await page.getByRole("button", { name: "Reroll names" }).press("Enter");
+  assert.equal(await heading.textContent(), first);
+  assert.deepEqual(await page.locator(".result-name").allTextContents(), generator.names(generator.surpriseJob(5), 5, 1));
+  await surprise.press("Enter");
+  assert.notEqual(await heading.textContent(), first);
+  assert.deepEqual(await page.locator(".result-name").allTextContents(), generator.names(generator.surpriseJob(6), 6));
+}));
+
+for (const confirmFallback of [false, true]) {
+  const pending = confirmFallback ? "pending fallback" : "unsubmitted draft";
+  test(`a stalled shared catalog leaves generation available and refreshes the ${pending}`, () => withPage(async page => {
+    const request = Promise.withResolvers();
+    const release = Promise.withResolvers();
+    await page.route("**/job-cues.json", async route => {
+      request.resolve();
+      await release.promise;
+      await route.fulfill({ json: JSON.parse(await readFile(resolve(site, "job-cues.json"), "utf8")) });
+    });
+    try {
+      await page.goto(url, { waitUntil: "commit" });
+      await request.promise;
+      const generate = await ready(page);
+      assert.equal(await page.locator(".result-name").count(), 5);
+      await page.locator("#theme").selectOption("techbro");
+      assert.equal(await page.getByRole("button", { name: "Surprise me" }).count(), 0);
+      const input = page.getByRole("textbox", { name: "Job word", exact: true });
+      const fallback = page.getByRole("button", { name: "Generate from my word" });
+      await input.fill("lint");
+      await generate.press("Enter");
+      const names = await page.locator(".result-name").allTextContents();
+      assert.equal(names.length, 5);
+      await input.fill(confirmFallback ? "diagnos" : "CI doctor");
+      if (confirmFallback) {
+        await generate.press("Enter");
+        assert(await fallback.isVisible());
+        await fallback.focus();
+      }
+      const suggestion = page.getByRole("button", { name: "diagnose", exact: true });
+      assert.equal(await suggestion.count(), 0);
+
+      release.resolve();
+      await page.getByRole("button", { name: "Surprise me" }).waitFor();
+      assert(await suggestion.isVisible());
+      assert(await page.locator("#browse-cues").isVisible());
+      if (confirmFallback) {
+        assert(await fallback.evaluate(button => document.activeElement === button));
+        await page.keyboard.press("Enter");
+        assert.equal(await page.locator("#result-word").textContent(), "Generated names for diagnos");
+      } else {
+        assert.deepEqual(await page.locator(".result-name").allTextContents(), names);
+        assert.equal(await page.locator("#result-word").textContent(), "Names for lint");
+      }
+    } finally {
+      release.resolve();
+    }
+  }));
+}
+
+for (const replacement of ["missing", "stale"]) {
+  test(`a ${replacement} shared catalog keeps the existing first roll and avoids unsupported Surprise`, () => withPage(async page => {
+    await page.route("**/job-cues.json", async route => {
+      if (replacement === "missing") return route.fulfill({ status: 404, body: "" });
+      const catalog = JSON.parse(await readFile(resolve(site, "job-cues.json"), "utf8"));
+      catalog.revision = (catalog.revision + 1) >>> 0;
+      catalog.themes.techbro = ["fakejob"];
+      return route.fulfill({ json: catalog });
+    });
+    await page.goto(url);
+    const generate = await ready(page);
+    assert.equal(await page.locator(".result-name").count(), 5);
+    await page.locator("#theme").selectOption("techbro");
+    assert.equal(await page.getByRole("button", { name: "Surprise me", exact: true }).count(), 0);
+    assert.equal(await page.getByRole("searchbox", { name: "Filter supported jobs" }).count(), 0);
+    assert.equal(await page.locator("#browse-cues").isVisible(), false);
+    await page.getByRole("textbox", { name: "Job word", exact: true }).fill("lint");
+    await generate.press("Enter");
+    assert.equal(await page.getByRole("heading", { name: "Names for lint" }).count(), 1);
+  }));
+}
+
+test("an injected job outside the selected catalog cannot generate from the general pool", () => withPage(async page => {
+  await page.goto(url);
+  await ready(page);
+  await page.locator("#theme").selectOption("food");
+  await page.getByText("Browse supported jobs", { exact: true }).press("Enter");
+  await page.locator("#available-cues").evaluate(select => select.add(new Option("lint", "lint", true, true)));
+  await page.getByRole("button", { name: "Generate for this job" }).press("Enter");
+  assert.match(await page.getByRole("status").textContent(), /Choose a supported job/);
+  assert.equal(await page.locator(".result-name").count(), 0);
+}));
+
+const previousSite = process.env.BOTNAMES_PREVIOUS_WEB_DIR;
+if (previousSite) {
+  for (const cached of [["", "style.css"], ["app.mjs", "style.css"], ["generator.mjs", "botnames.wasm"], ["botnames.wasm"]]) {
+    test(`the actual previous ${cached.map(asset => asset || "homepage").join(" and ")} can be mixed with new site assets`, () => withPage(async page => {
+      for (const asset of cached) {
+        const body = await readFile(resolve(previousSite, files[asset][0]));
+        await page.route(path => path.href === `${url}${asset}`, route => route.fulfill({ contentType: files[asset][1], body }));
+      }
+      await page.goto(url);
+      const generate = await ready(page);
+      assert.equal(await page.locator(".result-name").count(), 5);
+      assert.equal(await page.locator("#startup-recovery").count(), 0);
+      await page.locator("#theme").selectOption("techbro");
+      assert.equal(await page.getByRole("button", { name: "Surprise me", exact: true }).count(), 0);
+      await page.getByRole("textbox", { name: "Job word", exact: true }).fill("lint");
+      await generate.press("Enter");
+      assert.equal(await page.getByRole("heading", { name: "Names for lint" }).count(), 1);
+    }));
+  }
+}

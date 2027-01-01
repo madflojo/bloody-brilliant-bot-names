@@ -1,0 +1,48 @@
+namespace botnames
+
+/// The requested name theme does not exist.
+@derive(Copy)
+pub struct InvalidTheme {}
+
+pub struct SurpriseRoll {
+    /// The effective TechBro cue, or an empty string for a cue-free draw.
+    pub cue: str,
+    pub names: Vec<str>,
+}
+
+/// Resolve an explicitly selected job, returning an empty string if unsupported.
+pub fn catalog_job(theme: str, input: [u8]) -> str {
+    let job = resolve_job_alias(theme, normalized_job(input))
+    if theme_jobs(theme).contains(job) { job } else { "" }
+}
+
+/// Pick one canonical TechBro cue for this seed, independent of the reroll count.
+pub fn surprise_job(seed: u32) -> str {
+    let cues = theme_jobs("techbro")
+    cues[seed.to_u64() % cues.len()].clone()
+}
+
+pub fn known_theme(theme: str) -> bool {
+    theme == "techbro" || theme == "robotics" || theme == "food" ||
+        theme == "cryptids" || theme == "resource"
+}
+
+/// Replay an explicit Surprise using the same seed and roll across interfaces.
+pub fn generate_surprise(theme: str, seed: u32, roll: u32) -> SurpriseRoll fails { InvalidTheme } {
+    if !known_theme(theme) { fail InvalidTheme {} }
+    let cue = if theme == "techbro" { surprise_job(seed) } else { "" }
+    let names = match theme {
+        "food" => generate_food("", seed, roll).names
+        "cryptids" => generate_cryptids("", seed, roll).names
+        "robotics" => generate_robotics("surprise", seed, roll)
+        "resource" => generate_resource(seed, roll)
+        _ => generate(cue, seed, roll)
+    }
+    SurpriseRoll { cue: cue, names: names.lines() }
+}
+
+/// Generate five names for an explicit Surprise in the requested theme.
+pub fn surprise_names(theme: str) -> SurpriseRoll needs { std.sys.Random } fails { InvalidTheme, std.os.Errno } {
+    if !known_theme(theme) { fail InvalidTheme {} }
+    generate_surprise(theme, sdk_seed()?, 0)?
+}

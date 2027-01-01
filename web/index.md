@@ -126,16 +126,36 @@ general Food & Beverage roll.
 
 ## Run the web bundle locally
 
-Download the [Linux and web artifact](#linux-cli-and-local-web-bundle) from
-a successful main build. Use the web archive and preview executable from
-the same build. The page generates names on your device after loading.
+### Build and run with Docker
+
+With Docker running, start the published Linux amd64 preview. On Apple
+Silicon, Docker Desktop runs the image through amd64 emulation.
+
+```sh
+docker run --pull always \
+  --rm --init --read-only \
+  --platform linux/amd64 \
+  -p 127.0.0.1:8000:8000 \
+  ghcr.io/madflojo/bloody-brilliant-bot-names-preview:main
+```
+
+Open [127.0.0.1:8000](http://127.0.0.1:8000/) to see five Robotics names.
+Press Ctrl+C to stop. The image runs as a non-root user and the port is
+bound to localhost.
+
+The public [GHCR package][container] needs no registry sign-in. Its `:main`
+tag points to the latest checked preview successfully published from `main`. To run the same image later, use the full image reference
+with its digest from the summary of the [successful publishing run][builds]
+in place of the tagged reference above.
 
 ### Run the Blood preview
 
-Unzip the build for your machine and verify its native archive before
-extracting `botnames-preview`. On Apple Silicon, use the macOS artifact
-from the same run as the web archive. Put that executable and
-`botnames-web.tar.gz` in a fresh folder.
+For a native preview, download `botnames-web.tar.gz` from the
+[Linux and web artifact](#linux-cli-and-local-web-bundle). Use
+`botnames-preview` from the same build's verified native archive. On
+Apple Silicon, use that run's macOS artifact for the executable.
+
+Put the executable and web archive in a fresh folder, then run:
 
 ```sh
 mkdir site
@@ -147,38 +167,7 @@ Open [127.0.0.1:8000](http://127.0.0.1:8000/) and confirm you see five
 Robotics names. Press Ctrl+C to stop. If port 8000 is busy, run
 `./botnames-preview site 8001` and open [127.0.0.1:8001](http://127.0.0.1:8001/).
 
-### Build and run with Docker
-
-Use Docker with Linux x86-64 container support. On Apple Silicon, Docker
-Desktop needs amd64 emulation. Unzip the Linux and web artifact in a fresh
-folder containing its Dockerfile. Verify the archive before extracting
-the preview and website. On macOS, use `shasum -a 256 -c` in place of
-`sha256sum -c`.
-
-```sh
-archive=botnames-linux-x86_64.tar.gz
-sha256sum -c "$archive.sha256" &&
-  tar -xzf "$archive" botnames-preview &&
-  mkdir site &&
-  tar -xzf botnames-web.tar.gz -C site
-```
-
-Build the local preview image.
-
-```sh
-docker build --platform linux/amd64 -t botnames-preview .
-```
-
-Start it on the loopback interface.
-
-```sh
-docker run --rm --init --read-only --platform linux/amd64 \
-  -p 127.0.0.1:8000:8000 botnames-preview
-```
-
-Open [127.0.0.1:8000](http://127.0.0.1:8000/) and confirm the generator
-loads. Press Ctrl+C to stop.
-
+[container]: https://github.com/madflojo/bloody-brilliant-bot-names/pkgs/container/bloody-brilliant-bot-names-preview
 [builds]: https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain
 [types]: https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/bot-types.json
 [techbro]: https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/data/techbro-names.json

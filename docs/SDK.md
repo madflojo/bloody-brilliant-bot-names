@@ -18,7 +18,7 @@ Package {
         name: "botnames"
         source: .Git {
             url: "https://github.com/madflojo/bloody-brilliant-bot-names.git"
-            rev: "91c8a20227af7a9df9d3cafefdd6034c2e8ebd34"
+            rev: "a9dd2381e238523daa4122eac53bfb9153d6c2ff"
         }
         caps: [.Random]
     }]
@@ -74,7 +74,7 @@ the machine-readable catalogs.
 
 ## Discover jobs and roll a Surprise
 
-The v0.3.0 revision in the quickstart includes these SDK functions.
+The v0.4.0 revision in the quickstart includes these SDK functions.
 If you update an existing app's pin, run `blood pkg lock` again.
 
 `botnames.cue_catalog()` returns the versioned catalog as JSON text and
@@ -94,8 +94,8 @@ a randomness provider.
 
 ## Add random suffixes
 
-This option is available in the current source after v0.3.0. Use a dependency
-revision that includes `botnames.NameOptions` and `botnames.with_name_options`.
+The v0.4.0 revision in this guide includes `botnames.NameOptions` and
+`botnames.with_name_options`.
 
 Pass the names from any successful roll to `botnames.with_name_options(names,
 botnames.NameOptions { suffix: true })?` inside a `std.sys.Random` provider.

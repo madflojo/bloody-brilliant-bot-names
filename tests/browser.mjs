@@ -307,7 +307,9 @@ for (const width of [320, 390, 880, 920, 1042, 1280]) {
     const panel = quickstart(page);
     assert(await panel.isVisible());
     assert(await panel.getByRole("heading", { name: "CLI quickstart" }).isVisible());
-    assert.equal(await panel.locator("code").innerText(), "botnames lint");
+    assert.deepEqual(await panel.locator(".cli-quickstart code").allTextContents(), [
+      "botnames", "botnames lint", "botnames --list-jobs",
+    ]);
     assert.equal(await panel.locator("pre").count(), 0);
     assert.equal(await page.locator("#results").isVisible(), true);
     await verifyGeneratorLayout(page, width);
@@ -355,7 +357,7 @@ test("agents can find and fetch the Markdown quickstarts without JavaScript", ()
   assert.match(sdkMarkdown, /\nblood pkg lock\n[\s\S]*\nBLOOD_OFFLINE=1 blood build/);
   assert(sdkMarkdown.includes("https://madflojo.github.io/bloody-brilliant-bot-names/index.md#find-job-cues"));
   assert(sdkMarkdown.includes("https://madflojo.github.io/bloody-brilliant-bot-names/index.md#recipes-by-job"));
-  assert.match(sdkMarkdown, /rev: "[a-f0-9]{40}"[\s\S]+?v0\.3\.0 revision in the quickstart[\s\S]+?botnames\.cue_catalog\(\)/);
+  assert.match(sdkMarkdown, /rev: "[a-f0-9]{40}"[\s\S]+?v0\.4\.0 revision in the quickstart[\s\S]+?botnames\.cue_catalog\(\)/);
   const index = await fetch(new URL("llms.txt", url));
   assert.equal(index.status, 200);
   assert.match(await index.text(), /bloody-brilliant-bot-names\/index\.md[\s\S]*bloody-brilliant-bot-names\/docs\/SDK\.md/);
@@ -525,8 +527,8 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
     assert(guide.includes(recipe), recipe);
   }
   assert.match(guide, /Gatekeeper because it is unnotarized/);
-  assert.match(guide, /git clone --depth 1 --branch v0\.3\.0[\s\S]+?\.git &&\s+cd bloody-brilliant-bot-names &&\s+make cli &&\s+\.\/build\/botnames lint/);
-  const installer = await page.getByRole("link", { name: "v0.3.0 installer", exact: true }).getAttribute("href");
+  assert.match(guide, /git clone --depth 1 --branch v0\.4\.0[\s\S]+?\.git &&\s+cd bloody-brilliant-bot-names &&\s+make cli &&\s+\.\/build\/botnames lint/);
+  const installer = await page.getByRole("link", { name: "v0.4.0 installer", exact: true }).getAttribute("href");
   assert.match(installer, /^https:\/\/raw\.githubusercontent\.com\/madflojo\/bloody-brilliant-bot-names\/[a-f0-9]{40}\/scripts\/install-cli\.sh$/);
   assert.match(guide, /set -eu\s+installer=\$\(mktemp\)\s+trap 'rm -f "\$installer"' EXIT/);
   assert(guide.includes(`'${installer}'\n  sh "$installer"`));

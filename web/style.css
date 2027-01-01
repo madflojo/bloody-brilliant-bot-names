@@ -186,7 +186,13 @@ button:disabled { color: var(--muted); box-shadow: none; cursor: default; }
 .quickstart p { margin-block: 0.65rem; }
 .quickstart a { color: inherit; font-weight: 750; text-underline-offset: 0.15em; }
 .cli-quickstart { margin-block: 1rem 0.75rem; }
-.cli-quickstart p { margin-block: 0.35rem 0; }
+.cli-quickstart dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem 1rem;
+  margin-block: 0.65rem 0;
+}
+.cli-quickstart dd { margin: 0.3rem 0 0; }
 .cli-quickstart code {
   white-space: nowrap;
   padding: 0.15em 0.4em;

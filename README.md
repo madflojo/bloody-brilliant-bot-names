@@ -8,20 +8,21 @@ Generate five names for bots and tools on your device, in the browser, at the te
 
 [Try the generator](https://madflojo.github.io/bloody-brilliant-bot-names/) · [Install the CLI](#cli) · [Use the Blood SDK](#blood-sdk)
 
-After installing, try a roll:
+After installing, choose how to start.
 
 ```sh
+botnames
 botnames lint
+botnames --list-jobs
 ```
 
-The CLI prints five names, one per line. Run `botnames --list-jobs` to
-see supported job cues. The v0.3.0 installer requires a job word or theme
-and does not include `--suffix`. [Build the current source][suffix-guide]
-to run `botnames` for a Robotics Surprise or add random suffixes.
+`botnames` rolls five random Robotics names. Pass a cue such as `lint`
+for a particular job or use `--list-jobs` to list supported cues.
+Add `--suffix` at the end of a naming command to use [random suffixes][suffix-guide].
 
 ## CLI
 
-Use the [CLI install guide][cli-guide] for v0.3.0 on Linux or Apple Silicon.
+Use the [CLI install guide][cli-guide] for v0.4.0 on Linux or Apple Silicon.
 
 ### macOS CLI
 

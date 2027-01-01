@@ -10,12 +10,12 @@ The files are public on [GitHub Releases][release].
 
 ### macOS CLI
 
-On Apple Silicon with macOS 15 or later, build the CLI from the v0.3.0 tag.
+On Apple Silicon with macOS 15 or later, build the CLI from the v0.4.0 tag.
 Install [Blood 0.0.26][blood] and Clang first. The release download is
 ad hoc signed and may be blocked by Gatekeeper because it is unnotarized.
 
 ```sh
-git clone --depth 1 --branch v0.3.0 \
+git clone --depth 1 --branch v0.4.0 \
   https://github.com/madflojo/bloody-brilliant-bot-names.git &&
   cd bloody-brilliant-bot-names &&
   make cli &&
@@ -24,7 +24,7 @@ git clone --depth 1 --branch v0.3.0 \
 
 ### Linux CLI and local web bundle
 
-On Linux x86-64, download and run the [v0.3.0 installer][linux-installer].
+On Linux x86-64, download and run the [v0.4.0 installer][linux-installer].
 It verifies the release and installs into `~/.local/bin`. Tested on Ubuntu
 24.04. No root access is needed.
 
@@ -34,7 +34,7 @@ It verifies the release and installs into `~/.local/bin`. Tested on Ubuntu
   installer=$(mktemp)
   trap 'rm -f "$installer"' EXIT
   curl -fL -o "$installer" \
-    'https://raw.githubusercontent.com/madflojo/bloody-brilliant-bot-names/50048c3beaee91fed20d7211b4e15b82b6f6640f/scripts/install-cli.sh'
+    'https://raw.githubusercontent.com/madflojo/bloody-brilliant-bot-names/fe374f4a8bc946ee9997e3a2651b3d5650886037/scripts/install-cli.sh'
   sh "$installer"
 )
 ```
@@ -44,19 +44,17 @@ For other platforms, see the [source build requirements][release-source].
 
 ## Run your first command
 
-After installing on your PATH, run:
+After installing on your PATH, try any of these commands.
 
 ```sh
+botnames
 botnames lint
+botnames --list-jobs
 ```
 
-Expect five distinct names, one per line. Another roll can reuse names.
-Warnings and errors go to stderr.
-
-Run `botnames --list-jobs` to list job cues. The v0.3.0 installer requires
-a job word or theme. [Build the current source](#build-the-current-cli)
-to run `botnames` for five Robotics Surprise names, just like the
-browser's first roll.
+`botnames` rolls five random Robotics names. `botnames lint` rolls five
+names for a linting bot. `botnames --list-jobs` lists supported cues as JSON.
+Naming commands print one name per line. Warnings and errors go to stderr.
 
 ### Install on your PATH
 
@@ -147,13 +145,12 @@ In the browser, select **Add a random suffix** before **Generate names**
 or **Surprise me**. Reroll keeps the previous roll's setting and draws
 fresh suffixes.
 
-For the CLI, [build the current source](#build-the-current-cli)
-before using `--suffix`. The v0.3.0 installer does not include this option.
+In v0.4.0 and later, add `--suffix` at the end of a naming command.
 
 ```sh
-./build/botnames --suffix
-./build/botnames lint --suffix
-./build/botnames --theme food --surprise --suffix
+botnames --suffix
+botnames lint --suffix
+botnames --theme food --surprise --suffix
 ```
 
 Each base name keeps its original spelling and gains a hyphen followed
@@ -236,11 +233,11 @@ Open [127.0.0.1:8000](http://127.0.0.1:8000/) and confirm you see five
 Robotics names. Press Ctrl+C to stop. If port 8000 is busy, run
 `./botnames-preview site 8001` and open [127.0.0.1:8001](http://127.0.0.1:8001/).
 
-[release]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/tag/v0.3.0
+[release]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/tag/v0.4.0
 [current-source]: https://github.com/madflojo/bloody-brilliant-bot-names#build-from-source
-[release-source]: https://github.com/madflojo/bloody-brilliant-bot-names/tree/v0.3.0#build-from-source
+[release-source]: https://github.com/madflojo/bloody-brilliant-bot-names/tree/v0.4.0#build-from-source
 [blood]: https://github.com/anomalyco/blood/releases/tag/v0.0.26
-[linux-installer]: https://raw.githubusercontent.com/madflojo/bloody-brilliant-bot-names/50048c3beaee91fed20d7211b4e15b82b6f6640f/scripts/install-cli.sh
+[linux-installer]: https://raw.githubusercontent.com/madflojo/bloody-brilliant-bot-names/fe374f4a8bc946ee9997e3a2651b3d5650886037/scripts/install-cli.sh
 [container]: https://github.com/madflojo/bloody-brilliant-bot-names/pkgs/container/bloody-brilliant-bot-names-preview
 [builds]: https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain
 [types]: https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/bot-types.json

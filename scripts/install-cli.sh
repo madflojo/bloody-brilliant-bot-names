@@ -2,11 +2,11 @@
 set -eu
 umask 077
 
-version=v0.3.0
+version=v0.4.0
 archive_name=botnames-linux-x86_64.tar.gz
-archive_sha256=7ff1d4e58b084a3a14949dff3fc5b751ca1aa13f67951ba8b481b35708578c8c
+archive_sha256=339a0f6de04873409b75a49261abbdeb6b41c4181c7fe37de74c53729829ed9e
 release_url=https://github.com/madflojo/bloody-brilliant-bot-names/releases/download
-source_url=https://github.com/madflojo/bloody-brilliant-bot-names/blob/v0.3.0/README.md#build-from-source
+source_url=https://github.com/madflojo/bloody-brilliant-bot-names/blob/v0.4.0/README.md#build-from-source
 
 fail() {
     printf '%s\n' "$*" >&2

@@ -134,47 +134,25 @@
           </fieldset>
         </form>
         <p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>
-        <p class="privacy-note">Names are generated on this device. <a href="https://policies.google.com/technologies/partner-sites">Privacy</a></p>
+        <p class="privacy-note">Names are generated on this device.</p>
         <noscript>Enable JavaScript to run the offline generator.</noscript>
       </div>
     </div>
     <section class="quickstart" aria-labelledby="quickstart-title">
-      <div class="docs-header">
-        <h2 id="quickstart-title">Documentation</h2>
-        <nav aria-label="Documentation sections">
-          <a href="#cli-title">CLI</a>
-          <a href="#sdk-title">SDK</a>
-          <a href="#self-host-title">Run it yourself</a>
-          <a href="guide.html">Quickstart</a>
-          <a href="index.md">Markdown for agents</a>
-        </nav>
-      </div>
-      <section class="doc-section" aria-labelledby="cli-title">
-        <h3 id="cli-title">Command line</h3>
-        <p>Generate five code review bot names, one per line.</p>
-        <pre><code>botnames diff</code></pre>
-        <p>Follow the guide for your platform to download, verify, and install a current GitHub Actions build.</p>
-        <div class="quickstart-links">
-          <div><a href="guide.html#macos-cli">macOS CLI</a><span>Apple Silicon, macOS 15+</span></div>
-          <div><a href="guide.html#linux-cli-and-local-web-bundle">Linux CLI</a><span>Linux x86-64</span></div>
-        </div>
-        <p><a href="guide.html#recipes-by-job">CLI recipes by job</a> · <a href="guide.html#troubleshoot-the-cli">Troubleshoot the CLI</a></p>
-      </section>
-      <section class="doc-section" aria-labelledby="sdk-title">
-        <h3 id="sdk-title">Blood SDK</h3>
-        <p>Add <code>botnames</code> to the dependencies in your <code>package.blood</code>. Then call the SDK to roll five distinct Food &amp; Beverage names.</p>
-        <pre><code>let names = botnames.default_names()?</code></pre>
-        <p><a href="docs/SDK.html">SDK quickstart</a> · <a href="docs/ARCHITECTURE.html">Architecture guide</a></p>
-      </section>
-      <section class="doc-section" aria-labelledby="self-host-title">
-        <h3 id="self-host-title">Run it yourself</h3>
-        <p>Run your own copy on localhost with Docker.</p>
-        <p><a href="guide.html#build-and-run-with-docker">Run with Docker</a></p>
-      </section>
+      <h2 id="quickstart-title">Documentation</h2>
+      <nav class="docs-links" aria-label="Documentation sections">
+        <a id="cli-title" href="guide.html#get-the-cli">Install the CLI</a>
+        <a id="sdk-title" href="docs/SDK.html">SDK quickstart</a>
+        <a id="self-host-title" href="guide.html#run-the-web-bundle-locally">Run it locally</a>
+        <a href="guide.html#find-job-cues">Find job cues</a>
+        <a href="docs/ARCHITECTURE.html">Architecture guide</a>
+        <a href="index.md">Markdown for agents</a>
+      </nav>
     </section>
   </div>
 </main>
 <footer class="site-footer">
+  <div class="site-credits">
   <a class="icon-link github-link" href="https://github.com/madflojo/bloody-brilliant-bot-names" aria-label="Project on GitHub" title="Project on GitHub"><span aria-hidden="true">
     <!-- Invertocat from the GitHub Brand Toolkit -->
     <svg width="98" height="96" viewBox="0 0 98 96" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -188,11 +166,12 @@
     </defs>
     </svg>
   </span></a>
-  <p><small>Made by <a href="https://github.com/madflojo">Benjamin Cane</a>
-    <span aria-hidden="true">·</span> Made in <a class="icon-link blood-link" href="https://blood-lang.org/" aria-label="Blood" title="Blood"><span aria-hidden="true">🩸</span></a>
+  <p><small><span>Made by <a href="https://github.com/madflojo">Benjamin Cane</a></span>
+    <span class="credit-language">Made in <a class="icon-link blood-link" href="https://blood-lang.org/" aria-label="Blood" title="Blood"><span aria-hidden="true">🩸</span></a></span>
   </small></p>
-  <p><small><a href="https://policies.google.com/technologies/partner-sites">Google Analytics</a>
-    uses cookies to count visits on the hosted homepage.
-  </small></p>
+  </div>
+  <p class="footer-privacy"><a href="https://policies.google.com/technologies/partner-sites">Privacy</a>
+    <small>Google Analytics uses cookies to count visits on the hosted homepage.</small>
+  </p>
 </footer>
 </html>

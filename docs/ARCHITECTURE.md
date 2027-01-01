@@ -65,10 +65,10 @@ Food & Beverage, Polite Monsters & Cryptids, and Resource names.
   unsuccessfully. `--help` prints usage and exits 0.
 - The browser labels its job input and names the word in its results.
   It checks exact matches with the same Blood normalizer used for generation.
-  Prefixes and keywords help find active cues, and **Browse cues** lists them
-  all. Selecting a suggestion rolls
-  the exact cue. An unmatched valid word requires **Roll anyway** before it
-  uses the existing fallback. Reroll retains the word that produced results
+  Prefixes and keywords help find active jobs. **Browse supported jobs**
+  lists them, and selecting a suggestion rolls that exact cue. For an
+  unmatched valid TechBro word, **Generate from my word** explicitly
+  accepts generated names based on that word. Reroll retains the word that produced results
   while the field can contain an unsubmitted edit.
   Invalid input clears the list and previous roll and returns focus to the
   input. Asset or runtime errors leave the form disabled with reload

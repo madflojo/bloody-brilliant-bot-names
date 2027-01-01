@@ -88,7 +88,7 @@
             <div id="job-controls" hidden>
               <label for="job-word" id="job-label">Job word</label>
               <input id="job-word" type="text" aria-describedby="example status" autocomplete="off" spellcheck="false">
-              <p id="example">Try diff or cache, or search for a cue such as CI doctor.</p>
+              <p id="example">Try CI doctor, then choose diagnose to generate names for that job.</p>
               <div id="food-style-controls" hidden>
                 <label for="food-style">General name style</label>
                 <select id="food-style" aria-describedby="food-style-hint">
@@ -98,9 +98,10 @@
                 </select>
                 <p id="food-style-hint">Mixed for variety, Simple for one-word food names, Puns for food wordplay.</p>
               </div>
-              <div id="cue-picker" role="group" aria-label="Suggested job cues" hidden>
+              <div id="cue-picker" role="group" aria-labelledby="cue-label" hidden>
+                <p id="cue-label"></p>
                 <div id="cue-choices"></div>
-                <button id="roll-anyway" type="button" hidden>Roll anyway</button>
+                <button id="roll-anyway" type="button" hidden>Generate from my word</button>
               </div>
             </div>
             <div id="trait-controls">
@@ -126,14 +127,15 @@
               <button type="submit">Generate names</button>
             </div>
             <details id="browse-cues" hidden>
-              <summary>Browse cues</summary>
-              <label for="available-cues">Available job cues</label>
+              <summary>Browse supported jobs</summary>
+              <label for="available-cues">Supported job</label>
               <select id="available-cues"></select>
-              <button id="use-cue" type="button">Use cue</button>
+              <button id="use-cue" type="button">Generate for this job</button>
             </details>
           </fieldset>
         </form>
-        <p id="status" role="status">If the generator is unavailable, reload the page to try again.</p>
+        <p id="status" role="status"></p>
+        <p id="startup-recovery"><span id="startup-hint">Trouble loading names? </span><a href="./">Reload the page</a> or <a href="guide.html#get-the-cli">install the CLI</a>.</p>
         <p class="privacy-note">Names are generated on this device.</p>
         <noscript>Enable JavaScript to run the offline generator.</noscript>
       </div>

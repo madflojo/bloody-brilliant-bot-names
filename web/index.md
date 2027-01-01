@@ -92,10 +92,12 @@ Run `botnames --help` for options and preset Robotics traits.
 
 ### Find job cues
 
-In the [browser generator][generator], choose TechBro Rap, Food & Beverage, or
-Cryptids and open **Browse cues**. For TechBro Rap you can also type a task
-such as `CI doctor` and select a suggested cue such as `diagnose`.
-Pass the resulting one-word cue to the CLI or TechBro SDK.
+In the [browser generator][generator], choose TechBro Rap, Food & Beverage,
+or Cryptids and open **Browse supported jobs**. In TechBro Rap, type
+`CI doctor` and select `diagnose` to generate names for that supported job.
+If your TechBro word has no reviewed match, **Generate from my word**
+builds names from the word you typed. Pass a supported one-word job cue
+to the CLI or TechBro SDK to use a reviewed pool.
 
 For tools and agents, the [bot type catalog][types] is JSON with TechBro job
 descriptions and examples. The reviewed [TechBro][techbro], [Food][food],

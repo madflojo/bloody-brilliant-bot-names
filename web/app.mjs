@@ -16,9 +16,12 @@ const available = document.querySelector("#available-cues");
 const useCue = document.querySelector("#use-cue");
 const picker = document.querySelector("#cue-picker");
 const choices = document.querySelector("#cue-choices");
+const cueLabel = document.querySelector("#cue-label");
 const rollAnyway = document.querySelector("#roll-anyway");
 const reroll = document.querySelector("#reroll");
 const status = document.querySelector("#status");
+const recovery = document.querySelector("#startup-recovery");
+const startupHint = document.querySelector("#startup-hint");
 const copyStatus = document.querySelector("#copy-status");
 const results = document.querySelector("#results");
 const heading = document.querySelector("#result-word");
@@ -57,9 +60,13 @@ function suggestions(query) {
     return tokens.every(token => searchable.includes(token));
   });
   matches.sort(([left], [right]) => Number(right.startsWith(text)) - Number(left.startsWith(text)));
-  if (matches.length) return matches.slice(0, 5).map(([cue]) => cue);
-  if (theme.value !== "techbro") return [];
-  return ["diagnose", "cache", "deploy"].filter(cue => Object.hasOwn(cueIndex, cue));
+  if (matches.length) {
+    return { cues: matches.slice(0, 5).map(([cue]) => cue), label: "Suggested jobs" };
+  }
+  const cues = theme.value === "techbro"
+    ? ["diagnose", "cache", "deploy"].filter(cue => Object.hasOwn(cueIndex, cue))
+    : [];
+  return { cues, label: "Example jobs" };
 }
 
 function updateFoodStyle() {
@@ -79,8 +86,9 @@ function chooseCue(cue) {
 
 function renderPicker(query, fallback) {
   clearPicker();
-  const matches = suggestions(query);
-  for (const cue of matches) {
+  const { cues, label } = suggestions(query);
+  cueLabel.textContent = label;
+  for (const cue of cues) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = cue;
@@ -89,8 +97,8 @@ function renderPicker(query, fallback) {
   }
   pendingFallback = fallback;
   rollAnyway.hidden = !fallback;
-  picker.hidden = !matches.length && !fallback;
-  return matches;
+  picker.hidden = !cues.length && !fallback;
+  return cues.length ? `${label}: ${cues.join(", ")}.` : "";
 }
 
 function clearResults() {
@@ -101,12 +109,13 @@ function clearResults() {
   list.replaceChildren();
 }
 
-function loadError() {
+function loadError(message = "The name generator could not start.") {
   clearPicker();
   clearResults();
   generator = undefined;
   controls.disabled = true;
-  status.textContent = "The name generator could not start. Reload the page to try again.";
+  status.textContent = message;
+  recovery.hidden = false;
 }
 
 function clearCopyStatus() {
@@ -124,14 +133,18 @@ async function copyName(label, button) {
     if (pendingCopy === request) copyStatus.textContent = `Copied ${name}.`;
   } catch {
     if (pendingCopy !== request) return;
-    copyStatus.textContent = "Couldn’t copy. Select the name to copy it.";
+    copyStatus.textContent = "Couldn’t copy. Select the name and copy it manually.";
     if (document.activeElement !== button) return;
+    const selection = window.getSelection();
+    if (!selection) return;
     label.focus();
     const range = document.createRange();
     range.selectNodeContents(label);
-    const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
+    if (selection.toString() === name) {
+      copyStatus.textContent = "Name selected. Use your copy shortcut or Copy menu.";
+    }
   }
 }
 
@@ -160,7 +173,7 @@ function drawNames({ theme: selectedTheme, word, seed, roll, style }) {
   }
 }
 
-function describeRoll({ theme: selectedTheme, word, style }) {
+function describeRoll({ theme: selectedTheme, word, style, unmatchedJob }) {
   const ready = "Five names ready.";
   switch (selectedTheme) {
     case "resource":
@@ -184,14 +197,16 @@ function describeRoll({ theme: selectedTheme, word, style }) {
       };
     }
     default:
-      return { title: `Names for ${word.trim()}`, notice: ready };
+      return unmatchedJob
+        ? { title: `Generated names for ${word.trim()}`, notice: `${ready} Generated from your word without a reviewed match.` }
+        : { title: `Names for ${word.trim()}`, notice: ready };
   }
 }
 
-function showRoll({ theme: selectedTheme, word = "", seed, roll = 0, style = 0 }, { scroll = true } = {}) {
+function showRoll({ theme: selectedTheme, word = "", seed, roll = 0, style = 0, unmatchedJob = false }, { scroll = true } = {}) {
   clearPicker();
   try {
-    const request = { theme: selectedTheme, word, seed: seed ?? crypto.getRandomValues(new Uint32Array(1))[0], roll, style };
+    const request = { theme: selectedTheme, word, seed: seed ?? crypto.getRandomValues(new Uint32Array(1))[0], roll, style, unmatchedJob };
     const names = drawNames(request);
     const robotics = selectedTheme === "robotics";
     const resource = selectedTheme === "resource";
@@ -224,7 +239,7 @@ function showRoll({ theme: selectedTheme, word = "", seed, roll = 0, style = 0 }
       firstName.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   } catch {
-    loadError();
+    loadError("The name generator could not finish this roll.");
   }
 }
 
@@ -252,16 +267,15 @@ form.addEventListener("submit", event => {
     showRoll({ theme: "techbro", word });
   } else if (cue) {
     clearResults();
-    const matches = renderPicker(word, word);
+    const suggestions = renderPicker(word, word);
     input.removeAttribute("aria-invalid");
-    const guidance = "No exact cue. Choose a suggestion or roll anyway.";
-    status.textContent = matches.length ? `${guidance} Suggestions: ${matches.join(", ")}.` : guidance;
+    status.textContent = `No reviewed match. Choose a job or generate names from your word. ${suggestions}`.trim();
     input.focus();
   } else {
     showRoll({ theme: "techbro", word });
     if (word.trim()) {
-      const matches = renderPicker(word);
-      if (matches.length) status.textContent += ` Suggestions: ${matches.join(", ")}.`;
+      const suggestions = renderPicker(word);
+      if (suggestions) status.textContent += ` ${suggestions}`;
     }
   }
 });
@@ -274,8 +288,7 @@ input.addEventListener("input", () => {
   const cue = generator.normalizeJob(word);
   input.removeAttribute("aria-invalid");
   if (word.trim() && !(cue && Object.hasOwn(indexFor(theme.value), cue))) {
-    const matches = renderPicker(word);
-    status.textContent = matches.length ? `Suggested job cues: ${matches.join(", ")}.` : "";
+    status.textContent = renderPicker(word);
   } else {
     clearPicker();
     if (hadPicker) status.textContent = "";
@@ -288,7 +301,7 @@ rollAnyway.addEventListener("click", () => {
   if (!pendingFallback) return;
   const word = pendingFallback;
   input.focus();
-  showRoll({ theme: "techbro", word });
+  showRoll({ theme: "techbro", word, unmatchedJob: true });
 });
 
 reroll.addEventListener("click", () => {
@@ -309,7 +322,7 @@ function updateTheme() {
   trait.removeAttribute("aria-invalid");
   jobLabel.textContent = optionalJob ? "Job word (optional)" : "Job word";
   example.textContent = optionalJob ? "Try triage or leave it blank for a mixed roll." :
-    "Try diff or cache, or search for a cue such as CI doctor.";
+    "Try CI doctor, then choose diagnose to generate names for that job.";
   updateFoodStyle();
   if (!jobs.hidden) showAvailableCues();
   status.textContent = "";
@@ -317,6 +330,8 @@ function updateTheme() {
 
 theme.addEventListener("change", updateTheme);
 
+startupHint.hidden = true;
+recovery.hidden = true;
 status.textContent = "Loading the name generator…";
 try {
   const { loadGenerator } = await import("./generator.mjs");

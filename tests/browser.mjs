@@ -526,6 +526,7 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   assert.match(guide, /The v0\.2\.0 installer and tagged source build above do not include[\s\S]+?\.\/build\/botnames --list-jobs/);
   assert.match(guide, /The CLI example requires the feature build\.[\s\S]+?\.\/build\/botnames --theme techbro --surprise/);
   assert.equal(await page.locator("#build-the-feature-cli").count(), 1);
+  assert.match(guide, /git fetch --depth 1 origin [a-f0-9]{40} &&\s+git checkout --detach FETCH_HEAD &&\s+make cli &&\s+\.\/build\/botnames --list-jobs/);
   assert.match(guide, /install -m 755 build\/botnames "\$HOME\/\.local\/bin\/"/);
   assert.match(guide, /export PATH="\$HOME\/\.local\/bin:\$PATH"/);
   for (const [label, file] of [
@@ -1521,35 +1522,55 @@ test("Surprise rolls each theme offline and TechBro Reroll keeps its selected cu
   assert.deepEqual(await page.locator(".result-name").allTextContents(), generator.names(generator.surpriseJob(6), 6));
 }));
 
-test("a stalled shared catalog never delays the first roll or resets an accepted roll", () => withPage(async page => {
-  const request = Promise.withResolvers();
-  const release = Promise.withResolvers();
-  await page.route("**/job-cues.json", async route => {
-    request.resolve();
-    await release.promise;
-    await route.fulfill({ json: JSON.parse(await readFile(resolve(site, "job-cues.json"), "utf8")) });
-  });
-  try {
-    await page.goto(url, { waitUntil: "commit" });
-    await request.promise;
-    const generate = await ready(page);
-    assert.equal(await page.locator(".result-name").count(), 5);
-    await page.locator("#theme").selectOption("techbro");
-    assert.equal(await page.getByRole("button", { name: "Surprise me" }).count(), 0);
-    await page.getByRole("textbox", { name: "Job word", exact: true }).fill("lint");
-    await generate.press("Enter");
-    const names = await page.locator(".result-name").allTextContents();
-    assert.equal(names.length, 5);
+for (const confirmFallback of [false, true]) {
+  const pending = confirmFallback ? "pending fallback" : "unsubmitted draft";
+  test(`a stalled shared catalog leaves generation available and refreshes the ${pending}`, () => withPage(async page => {
+    const request = Promise.withResolvers();
+    const release = Promise.withResolvers();
+    await page.route("**/job-cues.json", async route => {
+      request.resolve();
+      await release.promise;
+      await route.fulfill({ json: JSON.parse(await readFile(resolve(site, "job-cues.json"), "utf8")) });
+    });
+    try {
+      await page.goto(url, { waitUntil: "commit" });
+      await request.promise;
+      const generate = await ready(page);
+      assert.equal(await page.locator(".result-name").count(), 5);
+      await page.locator("#theme").selectOption("techbro");
+      assert.equal(await page.getByRole("button", { name: "Surprise me" }).count(), 0);
+      const input = page.getByRole("textbox", { name: "Job word", exact: true });
+      const fallback = page.getByRole("button", { name: "Generate from my word" });
+      await input.fill("lint");
+      await generate.press("Enter");
+      const names = await page.locator(".result-name").allTextContents();
+      assert.equal(names.length, 5);
+      await input.fill(confirmFallback ? "diagnos" : "CI doctor");
+      if (confirmFallback) {
+        await generate.press("Enter");
+        assert(await fallback.isVisible());
+        await fallback.focus();
+      }
+      const suggestion = page.getByRole("button", { name: "diagnose", exact: true });
+      assert.equal(await suggestion.count(), 0);
 
-    release.resolve();
-    await page.getByRole("button", { name: "Surprise me" }).waitFor();
-    assert.deepEqual(await page.locator(".result-name").allTextContents(), names);
-    assert.equal(await page.locator("#result-word").textContent(), "Names for lint");
-    assert(await page.locator("#browse-cues").isVisible());
-  } finally {
-    release.resolve();
-  }
-}));
+      release.resolve();
+      await page.getByRole("button", { name: "Surprise me" }).waitFor();
+      assert(await suggestion.isVisible());
+      assert(await page.locator("#browse-cues").isVisible());
+      if (confirmFallback) {
+        assert(await fallback.evaluate(button => document.activeElement === button));
+        await page.keyboard.press("Enter");
+        assert.equal(await page.locator("#result-word").textContent(), "Generated names for diagnos");
+      } else {
+        assert.deepEqual(await page.locator(".result-name").allTextContents(), names);
+        assert.equal(await page.locator("#result-word").textContent(), "Names for lint");
+      }
+    } finally {
+      release.resolve();
+    }
+  }));
+}
 
 for (const replacement of ["missing", "stale"]) {
   test(`a ${replacement} shared catalog keeps the existing first roll and avoids unsupported Surprise`, () => withPage(async page => {

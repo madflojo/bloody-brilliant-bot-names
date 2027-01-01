@@ -115,7 +115,7 @@ function chooseCue(cue) {
 }
 
 function renderPicker(query, fallback) {
-  clearPicker();
+  choices.replaceChildren();
   const { cues, label } = suggestions(query);
   if (cueLabel) cueLabel.textContent = label;
   for (const cue of cues) {
@@ -412,6 +412,13 @@ async function enableSharedCatalog() {
   if (!catalogIndexes) return;
   if (cueFilterControls) cueFilterControls.hidden = false;
   updateCatalogControls();
+
+  const word = input.value;
+  if (jobs.hidden || !word.trim()) return;
+  const cue = generator.normalizeJob(word);
+  if (!pendingFallback && cue && supportsJob(theme.value, cue)) return;
+  const feedback = renderPicker(word, pendingFallback);
+  if (feedback) status.append(status.textContent ? ` ${feedback}` : feedback);
 }
 
 startupHint?.remove();

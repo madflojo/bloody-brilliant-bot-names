@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { canonicalCatalogWords, catalogWords, namePools } from "./catalog.mjs";
 import { roboticsTraits, roboticsSurnames } from "./robotics-fixtures.mjs";
 import { loadGenerator } from "../build/site/generator.mjs";
+import { blood, readSdkSurprise, surpriseSeed, withLibraryConsumer } from "./library-fixture.mjs";
 
 const cliPath = process.env.BOTNAMES_CLI || "build/botnames";
 const wasm = await readFile(process.env.BOTNAMES_WASM || "build/site/botnames.wasm");
@@ -974,4 +975,24 @@ test("seeded Wasm Surprise chooses the sorted canonical TechBro cue and uses exi
       assert.deepEqual(generator.names(generator.surpriseJob(seed), seed, roll), generator.names(cue, seed, roll));
     }
   }
+});
+
+
+test("a Git SDK consumer and the built Wasm produce identical seeded Surprise results", async () => {
+  const { catalog, rolls } = withLibraryConsumer(fixture => {
+    const { run, manifest, consumer } = fixture;
+    manifest(".Random, .Stdio");
+    run(blood, ["pkg", "lock"], consumer, { fetch: true });
+    run(blood, ["pkg", "lock", "--offline"], consumer);
+    return readSdkSurprise(fixture);
+  });
+  assert.deepEqual(catalog, JSON.parse(await readFile("build/site/job-cues.json", "utf8")));
+  const cue = generator.surpriseJob(surpriseSeed);
+  assert.deepEqual(rolls, {
+    techbro: { cue, names: generator.names(cue, surpriseSeed) },
+    robotics: { cue: "", names: generator.robotics("surprise", surpriseSeed) },
+    food: { cue: "", names: generator.food("", surpriseSeed) },
+    cryptids: { cue: "", names: generator.cryptids(surpriseSeed) },
+    resource: { cue: "", names: generator.resource(surpriseSeed) },
+  });
 });

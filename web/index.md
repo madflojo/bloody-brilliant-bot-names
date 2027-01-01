@@ -151,7 +151,8 @@ Install [Blood 0.0.26][blood] and Clang. From a checkout of this repository,
 build the tested feature revision:
 
 ```sh
-git checkout --detach fb36501371bda1fb5c6fc28ae6b93af88122e654 &&
+git fetch --depth 1 origin fb36501371bda1fb5c6fc28ae6b93af88122e654 &&
+git checkout --detach FETCH_HEAD &&
 make cli &&
 ./build/botnames --list-jobs
 ```

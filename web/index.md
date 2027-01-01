@@ -106,9 +106,8 @@ and [Cryptids][cryptids] JSON catalogs are the source data for the active
 name pools. TechBro includes canonical cues, aliases and search keywords.
 Food and Cryptids list supported cues alongside their general pools.
 
-Save the [shared job catalog](job-cues.json) for offline use, or read the
-catalog bundled with your build using `botnames --list-jobs` or the Blood
-SDK's `botnames.cue_catalog()`. Use `themes` to find canonical job cues
+Save the [shared job catalog](job-cues.json) for offline use. Use `themes`
+to find canonical job cues
 supported by each theme. Each `jobs` entry has a canonical `cue`, any
 `aliases` with their supported themes, and `hints` for search. Robotics and
 Resource have empty job lists. `CI doctor` is a search hint for `diagnose`.
@@ -116,11 +115,18 @@ The older browser indexes for [TechBro](techbro-cues.json),
 [Food](food-cues.json), and [Cryptids](cryptid-cues.json) remain internal
 formats.
 
+The v0.2.0 installer and tagged source build above do not include
+`--list-jobs`, `--job`, or `--surprise`. [Build the feature CLI](#build-the-feature-cli)
+to use these commands. For Blood apps, see the [SDK revision for these features][sdk-cues].
+
+Run `./build/botnames --list-jobs` to read the catalog bundled with that
+executable.
+
 Use `--job` for a choice from the catalog. An unsupported choice reports
 an error before generating names.
 
 ```sh
-botnames --theme food --job triage
+./build/botnames --theme food --job triage
 ```
 
 ### Let the generator choose
@@ -129,14 +135,26 @@ Choose any theme and press **Surprise me**. TechBro Rap shows the reviewed
 job it picked. Reroll keeps the effective job, even if you edit the draft.
 Press **Surprise me** again to draw a fresh set.
 
+The CLI example requires the [feature build](#build-the-feature-cli).
+
 ```sh
-botnames --theme techbro --surprise
+./build/botnames --theme techbro --surprise
 ```
 
 The CLI writes the five names to stdout and the TechBro job to stderr.
 Use `robotics`, `food`, `cryptids`, or `resource` in the same command to
-roll from that theme's default pool. These CLI options and the SDK functions
-below require a build that includes the shared catalog and Surprise.
+roll from that theme's default pool.
+
+### Build the feature CLI
+
+Install [Blood 0.0.26][blood] and Clang. From a checkout of this repository,
+build the tested feature revision:
+
+```sh
+git checkout --detach fb36501371bda1fb5c6fc28ae6b93af88122e654 &&
+make cli &&
+./build/botnames --list-jobs
+```
 
 ## Troubleshoot the CLI
 
@@ -212,4 +230,5 @@ Robotics names. Press Ctrl+C to stop. If port 8000 is busy, run
 [food]: https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/data/food-names.json
 [cryptids]: https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/data/cryptid-names.json
 [generator]: https://madflojo.github.io/bloody-brilliant-bot-names/
+[sdk-cues]: https://madflojo.github.io/bloody-brilliant-bot-names/docs/SDK.html#discover-jobs-and-roll-a-surprise
 [sdk]: https://madflojo.github.io/bloody-brilliant-bot-names/docs/SDK.md

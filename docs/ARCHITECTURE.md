@@ -102,7 +102,7 @@ bytes. The builds compile the projection into the binary and Wasm. The
 The reviewed theme data projects to one versioned job catalog. Its canonical
 job lists declare theme support, including empty lists for Robotics and Resource.
 Aliases declare which themes accept them. Search hints help users find a
-canonical job. The browser loads the catalog with the generator. The CLI and
+canonical job. The browser loads the catalog independently of the first roll. The CLI and
 SDK embed the same data and can read it offline.
 
 The WebAssembly module and catalog carry a shared revision so the browser

@@ -355,16 +355,20 @@ reroll.addEventListener("click", () => {
   showRoll({ ...lastRoll, roll: (lastRoll.roll + 1) >>> 0 });
 });
 
+function updateCatalogControls() {
+  browse.hidden = jobs.hidden || Object.keys(searchableJobs()).length === 0;
+  if (!browse.hidden) showAvailableCues();
+  if (surprise) surprise.hidden = theme.value === "techbro" && !catalogIndexes;
+}
+
 function updateTheme() {
   clearPicker();
   clearResults();
   const robotics = theme.value === "robotics";
   const optionalJob = theme.value === "food" || theme.value === "cryptids";
   jobs.hidden = robotics || theme.value === "resource";
-  browse.hidden = jobs.hidden || Object.keys(searchableJobs()).length === 0;
   browse.open = false;
   if (cueFilter) cueFilter.value = "";
-  if (surprise) surprise.hidden = theme.value === "techbro" && !catalogIndexes;
   traits.hidden = !robotics;
   input.removeAttribute("aria-invalid");
   trait.removeAttribute("aria-invalid");
@@ -372,15 +376,16 @@ function updateTheme() {
   example.textContent = optionalJob ? "Try triage or leave it blank for a mixed roll." :
     "Try CI doctor, then choose diagnose to generate names for that job.";
   updateFoodStyle();
-  if (!browse.hidden) showAvailableCues();
+  updateCatalogControls();
   status.textContent = "";
 }
 
 theme.addEventListener("change", updateTheme);
 
-async function sharedJobIndexes(response) {
+async function sharedJobIndexes() {
   try {
-    if (!response?.ok || !generator.surpriseJob) return undefined;
+    const response = await fetch("./job-cues.json");
+    if (!response.ok) return undefined;
     const catalog = await response.json();
     if (catalog.version !== 1 || catalog.revision !== generator.catalogRevision) return undefined;
     const jobsByCue = new Map(catalog.jobs.map(job => [job.cue, job]));
@@ -401,13 +406,20 @@ async function sharedJobIndexes(response) {
   }
 }
 
+async function enableSharedCatalog() {
+  if (!generator.surpriseJob) return;
+  catalogIndexes = await sharedJobIndexes();
+  if (!catalogIndexes) return;
+  if (cueFilterControls) cueFilterControls.hidden = false;
+  updateCatalogControls();
+}
+
 startupHint?.remove();
 status.textContent = "Loading the name generator…";
 try {
   const { loadGenerator } = await import("./generator.mjs");
-  const [response, techbroIndex, foodIndex, cryptidIndex, sharedIndex] = await Promise.all([
+  const [response, techbroIndex, foodIndex, cryptidIndex] = await Promise.all([
     fetch("./botnames.wasm"), fetch("./techbro-cues.json"), fetch("./food-cues.json"), fetch("./cryptid-cues.json"),
-    fetch("./job-cues.json").catch(() => null),
   ]);
   if ([response, techbroIndex, foodIndex, cryptidIndex].some(asset => !asset.ok)) {
     throw new Error("Generator asset is unavailable");
@@ -416,13 +428,12 @@ try {
   foodCues = Object.fromEntries((await foodIndex.json()).map(cue => [cue, []]));
   cryptidCues = Object.fromEntries((await cryptidIndex.json()).map(cue => [cue, []]));
   generator = await loadGenerator(await response.arrayBuffer());
-  catalogIndexes = await sharedJobIndexes(sharedIndex);
-  if (cueFilterControls) cueFilterControls.hidden = !catalogIndexes;
   theme.value = "robotics";
   trait.value = "surprise";
   updateTheme();
   controls.disabled = false;
   showRoll({ theme: "robotics", word: "surprise" }, { scroll: false });
+  void enableSharedCatalog();
 } catch {
   loadError();
 }

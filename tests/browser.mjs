@@ -347,6 +347,7 @@ test("agents can find and fetch the Markdown quickstarts without JavaScript", ()
   assert.match(sdkMarkdown, /\nblood pkg lock\n[\s\S]*\nBLOOD_OFFLINE=1 blood build/);
   assert(sdkMarkdown.includes("https://madflojo.github.io/bloody-brilliant-bot-names/index.md#find-job-cues"));
   assert(sdkMarkdown.includes("https://madflojo.github.io/bloody-brilliant-bot-names/index.md#recipes-by-job"));
+  assert.match(sdkMarkdown, /v0\.2\.0 predate these SDK functions[\s\S]+?rev[^\n]+[a-f0-9]{40}[\s\S]+?botnames\.cue_catalog\(\)/);
   const index = await fetch(new URL("llms.txt", url));
   assert.equal(index.status, 200);
   assert.match(await index.text(), /bloody-brilliant-bot-names\/index\.md[\s\S]*bloody-brilliant-bot-names\/docs\/SDK\.md/);
@@ -522,6 +523,9 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   assert.match(guide, /set -eu\s+installer=\$\(mktemp\)\s+trap 'rm -f "\$installer"' EXIT/);
   assert(guide.includes(`'${installer}'\n  sh "$installer"`));
   assert(!guide.includes("tar -xzf \"$archive\""));
+  assert.match(guide, /The v0\.2\.0 installer and tagged source build above do not include[\s\S]+?\.\/build\/botnames --list-jobs/);
+  assert.match(guide, /The CLI example requires the feature build\.[\s\S]+?\.\/build\/botnames --theme techbro --surprise/);
+  assert.equal(await page.locator("#build-the-feature-cli").count(), 1);
   assert.match(guide, /install -m 755 build\/botnames "\$HOME\/\.local\/bin\/"/);
   assert.match(guide, /export PATH="\$HOME\/\.local\/bin:\$PATH"/);
   for (const [label, file] of [
@@ -1515,6 +1519,36 @@ test("Surprise rolls each theme offline and TechBro Reroll keeps its selected cu
   await surprise.press("Enter");
   assert.notEqual(await heading.textContent(), first);
   assert.deepEqual(await page.locator(".result-name").allTextContents(), generator.names(generator.surpriseJob(6), 6));
+}));
+
+test("a stalled shared catalog never delays the first roll or resets an accepted roll", () => withPage(async page => {
+  const request = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  await page.route("**/job-cues.json", async route => {
+    request.resolve();
+    await release.promise;
+    await route.fulfill({ json: JSON.parse(await readFile(resolve(site, "job-cues.json"), "utf8")) });
+  });
+  try {
+    await page.goto(url, { waitUntil: "commit" });
+    await request.promise;
+    const generate = await ready(page);
+    assert.equal(await page.locator(".result-name").count(), 5);
+    await page.locator("#theme").selectOption("techbro");
+    assert.equal(await page.getByRole("button", { name: "Surprise me" }).count(), 0);
+    await page.getByRole("textbox", { name: "Job word", exact: true }).fill("lint");
+    await generate.press("Enter");
+    const names = await page.locator(".result-name").allTextContents();
+    assert.equal(names.length, 5);
+
+    release.resolve();
+    await page.getByRole("button", { name: "Surprise me" }).waitFor();
+    assert.deepEqual(await page.locator(".result-name").allTextContents(), names);
+    assert.equal(await page.locator("#result-word").textContent(), "Names for lint");
+    assert(await page.locator("#browse-cues").isVisible());
+  } finally {
+    release.resolve();
+  }
 }));
 
 for (const replacement of ["missing", "stale"]) {

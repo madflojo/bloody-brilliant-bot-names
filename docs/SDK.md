@@ -74,8 +74,13 @@ the machine-readable catalogs.
 
 ## Discover jobs and roll a Surprise
 
-On revisions with the shared job catalog, `botnames.cue_catalog()` returns
-the versioned catalog as JSON text and needs no capability. Its `themes`
+The quickstart pin above and v0.2.0 predate these SDK functions. To use
+them, build with [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26),
+set the dependency's `rev` to `fb36501371bda1fb5c6fc28ae6b93af88122e654`,
+and run `blood pkg lock` again.
+
+`botnames.cue_catalog()` returns the versioned catalog as JSON text and
+needs no capability. Its `themes`
 object lists the canonical jobs each theme supports. The `jobs` entries
 include aliases with their supported themes and search hints. Robotics
 traits have a separate vocabulary. Use `botnames.catalog_job(theme, input)`

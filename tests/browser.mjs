@@ -286,16 +286,20 @@ async function verifyGeneratorLayout(page, width) {
     const nameBox = nameCard.getBoundingClientRect();
     const docsBox = docs.getBoundingClientRect();
     const same = (first, second) => Math.abs(first - second) <= 1;
+    const wide = matchMedia("(min-width: 56rem)").matches;
+    const panelsFit = wide
+      ? same(nameBox.top, formBox.top) && nameBox.right < formBox.left
+      : nameBox.bottom < formBox.top && same(nameBox.left, formBox.left)
+        && same(nameBox.right, formBox.right);
     return Boolean(nameCard.compareDocumentPosition(controls) & Node.DOCUMENT_POSITION_FOLLOWING)
       && Boolean(controls.compareDocumentPosition(docs) & Node.DOCUMENT_POSITION_FOLLOWING)
-      && nameBox.bottom < formBox.top && formBox.bottom < docsBox.top
-      && same(nameBox.left, formBox.left) && same(nameBox.right, formBox.right)
-      && same(docsBox.left, formBox.left) && same(docsBox.right, formBox.right)
+      && panelsFit && Math.max(nameBox.bottom, formBox.bottom) < docsBox.top
+      && same(docsBox.left, nameBox.left) && same(docsBox.right, formBox.right)
       && document.documentElement.scrollWidth === viewportWidth;
   }, width), "generator, name card, and full-width quickstart follow the viewport layout without overflow");
 }
 
-for (const width of [1280, 320, 390]) {
+for (const width of [320, 390, 880, 920, 1042, 1280]) {
   test(`the local quickstart stays accessible before and after an offline roll at ${width}px`, () => withPage(async page => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(url);
@@ -308,7 +312,11 @@ for (const width of [1280, 320, 390]) {
     assert.equal(await page.locator("#results").isVisible(), true);
     await verifyGeneratorLayout(page, width);
 
+    const form = page.locator(".control-panel");
+    const formPosition = await form.boundingBox();
     await page.locator("#theme").selectOption("techbro");
+    assert.equal(await page.locator("#results").isVisible(), false);
+    assert.equal((await form.boundingBox()).x, formPosition.x);
     await generate.focus();
     await page.keyboard.press("Tab");
     assert(await page.locator("#surprise").evaluate(element => element === document.activeElement));

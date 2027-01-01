@@ -1,0 +1,46 @@
+namespace botnames_app
+
+priv layer Random.SuffixDraw: std.sys.Random {
+    fn bytes(n: u64) -> Vec<u8> {
+        if n == 4 { return [1u8, 0u8, 0u8, 0u8] }
+        assert n == 40
+        let bytes: Vec<u8> = []
+        for i in 0..n { bytes.push(i.to_u8()) }
+        bytes
+    }
+}
+
+priv layer Random.SeedOnly: std.sys.Random {
+    fn bytes(n: u64) -> Vec<u8> fails { std.os.Errno } {
+        if n == 4 { return [1u8, 0u8, 0u8, 0u8] }
+        assert n == 40
+        fail std.os.Errno { code: 5 }
+    }
+}
+
+priv fn cli_arg(text: str) -> std.bytes.Bytes {
+    let arg = std.bytes.Bytes.new()
+    arg.push_str(text)
+    arg
+}
+
+test "CLI suffixes use fresh bytes and preserve the fixed-seed base names" {
+    provide { Random.SuffixDraw, std.sys.Stdio.Capture } {
+        assert run([cli_arg("lint"), cli_arg("--suffix")])? == 0
+        let bases = botnames.generate("lint", 1, 0).lines()
+        let results = std.sys.Stdio.Capture.stdout_text()?.lines()
+        let expected = ["000g40r40m30", "104gm2rc1m70", "208h44rm2mb1", "30chm6rw3mf1", "40gj48s44mk2"]
+        assert results.len() == 5
+        for i in 0..5 { assert results[i] == "${bases[i]}-${expected[i]}" }
+    }
+}
+
+test "suffix entropy failure returns no names and opt-out uses only base entropy" {
+    provide { Random.SeedOnly, std.sys.Stdio.Capture } {
+        assert run([cli_arg("--suffix")])? == 1
+        assert std.sys.Stdio.Capture.stdout_bytes().is_empty()
+        assert std.sys.Stdio.Capture.stderr_text()?.contains("name suffixes")
+        assert run([cli_arg("lint")])? == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "${botnames.generate("lint", 1, 0)}\n"
+    }
+}

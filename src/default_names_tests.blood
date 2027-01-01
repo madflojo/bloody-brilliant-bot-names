@@ -110,3 +110,42 @@ test "SDK catalog discovery is pure and aliases resolve only for a supported the
         assert rejected
     }
 }
+
+priv layer Random.SuffixOnes: std.sys.Random {
+    fn bytes(n: u64) -> Vec<u8> {
+        assert n == 16
+        Vec.filled(n, 255u8)
+    }
+}
+
+test "SDK options preserve names and skip entropy when off" {
+    provide { Random.Unavailable } {
+        assert with_name_options(["Déjà Bug", "Søren"], NameOptions { suffix: false })? ==
+            ["Déjà Bug", "Søren"]
+        let code = try {
+            let _ = with_name_options(["Déjà Bug", "Søren"], NameOptions { suffix: true })?
+            0
+        } catch { std.os.Errno { code } => code }
+        assert code == 5
+    }
+    provide { Random.SuffixOnes } {
+        assert with_name_options(["Déjà Bug", "Søren"], NameOptions { suffix: true })? ==
+            ["Déjà Bug-zzzzzzzzzzzz", "Søren-zzzzzzzzzzzz"]
+    }
+}
+
+priv layer Random.SuffixSequence: std.sys.Random {
+    fn bytes(n: u64) -> Vec<u8> {
+        assert n == 40
+        let values: Vec<u8> = []
+        for i in 0..n { values.push(i.to_u8()) }
+        values
+    }
+}
+
+test "SDK formats independent 60-bit values with the same vectors as CLI and Wasm" {
+    provide { Random.SuffixSequence } {
+        let results = with_name_options(["Déjà Bug", "Étage9", "Ivy", "Plain", "Søren"], NameOptions { suffix: true })?
+        assert results == ["Déjà Bug-000g40r40m30", "Étage9-104gm2rc1m70", "Ivy-208h44rm2mb1", "Plain-30chm6rw3mf1", "Søren-40gj48s44mk2"]
+    }
+}

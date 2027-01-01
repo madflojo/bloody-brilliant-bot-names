@@ -113,6 +113,16 @@ Surprise chooses a canonical TechBro job from the seed once and preserves it
 on reroll. Robotics, Food, Cryptids and Resource use their cue-free draws.
 The browser keeps the seed and effective input with the accepted results.
 
+## Optional random suffixes
+
+Each opted-in roll decorates its completed base names with fresh entropy.
+The CLI and SDK use the Blood Random provider. The browser draws separate
+bytes using Web Crypto and passes them to a Wasm formatter. The formatter
+returns only five suffixes in a 64-byte result. The browser appends them
+after reading the base names, so the existing Wasm name buffer and selectors
+continue to serve both formats. The browser enables the checkbox only when
+its HTML, adapter, and Wasm module support suffixes.
+
 ## Robotics theme
 
 [Robotics](https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/ROBOTICS.md)

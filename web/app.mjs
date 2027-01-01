@@ -17,6 +17,8 @@ const useCue = document.querySelector("#use-cue");
 const cueFilter = document.querySelector("#cue-filter");
 const cueFilterControls = document.querySelector("#cue-filter-controls");
 const surprise = document.querySelector("#surprise");
+const suffixControls = document.querySelector("#suffix-controls");
+const suffixOption = document.querySelector("#random-suffix");
 const picker = document.querySelector("#cue-picker");
 const choices = document.querySelector("#cue-choices");
 const cueLabel = document.querySelector("#cue-label");
@@ -236,11 +238,22 @@ function describeRoll({ theme: selectedTheme, word, style, unmatchedJob }) {
   }
 }
 
-function showRoll({ theme: selectedTheme, word = "", seed, roll = 0, style = 0, unmatchedJob = false }, { scroll = true } = {}) {
+function showRoll({ theme: selectedTheme, word = "", seed, roll = 0, style = 0, unmatchedJob = false,
+  suffix = Boolean(suffixOption?.checked && generator?.withSuffixes), surpriseRoll = false
+}, { scroll = true } = {}) {
   clearPicker();
   try {
-    const request = { theme: selectedTheme, word, seed: seed ?? crypto.getRandomValues(new Uint32Array(1))[0], roll, style, unmatchedJob };
-    const names = drawNames(request);
+    const rollSeed = seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
+    let effectiveWord = word;
+    if (surpriseRoll && selectedTheme === "techbro") {
+      effectiveWord = generator.surpriseJob(rollSeed);
+      if (!Object.hasOwn(searchableJobs(), effectiveWord)) {
+        status.textContent = "Surprise could not find a supported job. Reload the page to try again.";
+        return;
+      }
+    }
+    const request = { theme: selectedTheme, word: effectiveWord, seed: rollSeed, roll, style, unmatchedJob, suffix };
+    let names = drawNames(request);
     const robotics = selectedTheme === "robotics";
     const resource = selectedTheme === "resource";
     const field = robotics ? trait : input;
@@ -254,6 +267,15 @@ function showRoll({ theme: selectedTheme, word = "", seed, roll = 0, style = 0, 
       return;
     }
 
+    if (suffix) {
+      try {
+        names = generator.withSuffixes(names);
+      } catch {
+        clearResults();
+        status.textContent = "Could not add random suffixes. Try generating again.";
+        return;
+      }
+    }
     lastRoll = request;
     reroll.disabled = false;
     if (!resource) field.removeAttribute("aria-invalid");
@@ -332,15 +354,8 @@ useCue.addEventListener("click", () => chooseCue(available.value));
 cueFilter?.addEventListener("input", showAvailableCues);
 
 surprise?.addEventListener("click", () => {
-  const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-  const selectedTheme = theme.value;
-  const word = selectedTheme === "robotics" ? "surprise" :
-    selectedTheme === "techbro" ? generator.surpriseJob(seed) : "";
-  if (selectedTheme === "techbro" && !Object.hasOwn(searchableJobs(), word)) {
-    status.textContent = "Surprise could not find a supported job. Reload the page to try again.";
-    return;
-  }
-  showRoll({ theme: selectedTheme, word, seed });
+  const word = theme.value === "robotics" ? "surprise" : "";
+  showRoll({ theme: theme.value, word, surpriseRoll: true });
 });
 
 rollAnyway.addEventListener("click", () => {
@@ -435,6 +450,11 @@ try {
   foodCues = Object.fromEntries((await foodIndex.json()).map(cue => [cue, []]));
   cryptidCues = Object.fromEntries((await cryptidIndex.json()).map(cue => [cue, []]));
   generator = await loadGenerator(await response.arrayBuffer());
+  if (suffixControls && suffixOption && generator.withSuffixes) {
+    suffixOption.checked = false;
+    suffixOption.disabled = false;
+    suffixControls.hidden = false;
+  }
   theme.value = "robotics";
   trait.value = "surprise";
   updateTheme();

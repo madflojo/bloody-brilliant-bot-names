@@ -14,7 +14,10 @@ After installing, try a roll:
 botnames lint
 ```
 
-The CLI prints five names, one per line.
+The CLI prints five names, one per line. Run `botnames --list-jobs` to
+see supported job cues. The v0.3.0 installer requires a job word or theme
+and does not include `--suffix`. [Build the current source][suffix-guide]
+to run `botnames` for a Robotics Surprise or add random suffixes.
 
 ## CLI
 
@@ -55,6 +58,7 @@ how to use the default Food & Beverage pool and handle invalid jobs.
 [preview-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#run-the-web-bundle-locally
 [path-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#install-on-your-path
 [recipes-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#recipes-by-job
+[suffix-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/guide.html#add-a-random-suffix
 [sdk-guide]: https://madflojo.github.io/bloody-brilliant-bot-names/docs/SDK.html
 
 ## Browser

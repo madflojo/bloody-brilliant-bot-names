@@ -68,7 +68,7 @@ fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 label { display: block; margin-block-end: 0.35rem; font-weight: 780; }
 #job-controls, #trait-controls { margin-block-start: 0.85rem; }
 
-input, select {
+input:where(:not([type="checkbox"])), select {
   display: block;
   inline-size: 100%;
   min-block-size: 2.75rem;
@@ -78,6 +78,25 @@ input, select {
   color: inherit;
   background: #fffaf0;
   font: inherit;
+}
+
+#suffix-controls { margin-block: 0.35rem; }
+#suffix-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 44px;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+#random-suffix {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  accent-color: var(--ink);
 }
 
 [aria-invalid="true"] { border-color: #a02142; }

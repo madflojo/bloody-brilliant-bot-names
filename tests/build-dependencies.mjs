@@ -14,6 +14,7 @@ for (const [target, entry] of [
   ["web", "app/src/wasm.blood"],
   ["web", "docs/SDK.md"],
   ["web", "docs/ARCHITECTURE.md"],
+  ["web", "web/style.css"],
   ["web", "scripts/render-doc.mjs"],
   ["web", "web/index.md"],
 ]) {

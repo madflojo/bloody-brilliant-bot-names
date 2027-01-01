@@ -313,6 +313,34 @@ test("agents can find and fetch the Markdown quickstarts without JavaScript", ()
   assert.match(await index.text(), /bloody-brilliant-bot-names\/index\.md[\s\S]*bloody-brilliant-bot-names\/docs\/SDK\.md/);
 }, { javaScriptEnabled: false }));
 
+test("the architecture guide renders both request paths without JavaScript", () => withPage(async page => {
+  const source = await fetch(new URL("docs/ARCHITECTURE.md", url));
+  assert.equal(source.status, 200);
+  const markdown = await source.text();
+  for (const label of ["Native CLI", "WebAssembly adapter", "Blood generator"]) assert(markdown.includes(label));
+
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(new URL("docs/ARCHITECTURE.html", url).href);
+    assert.equal(await page.locator("pre code.language-mermaid").count(), 0, "readers should see a diagram instead of Mermaid source");
+    const flows = page.locator(".request-paths");
+    assert(await flows.isVisible());
+    assert.deepEqual(await flows.locator(":scope > li > strong").allTextContents(),
+      ["Browser", "Native", "Shared"]);
+    const paths = await flows.locator(":scope > li > ol").evaluateAll(lists =>
+      lists.map(list => [...list.children].map(item => item.textContent.trim())));
+    assert.deepEqual(paths, [
+      ["Static HTML form", "JavaScript adapter", "WebAssembly adapter"],
+      ["Native CLI"],
+      ["Blood generator", "Bundled theme catalogs"],
+    ]);
+    assert.match(await page.locator(".request-paths + p").innerText(),
+      /WebAssembly adapter and the native CLI both call the Blood generator/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    assert.equal(await page.getByRole("link", { name: "Raw Markdown", exact: true }).getAttribute("href"), "ARCHITECTURE.md");
+  }
+}, { javaScriptEnabled: false }));
+
 test("first-party docs have HTML and paired Markdown without JavaScript", () => withPage(async page => {
   await page.setViewportSize({ width: 320, height: 800 });
   const publicSite = "https://madflojo.github.io/bloody-brilliant-bot-names/";

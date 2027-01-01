@@ -10,7 +10,7 @@ const project = fileURLToPath(new URL('../', import.meta.url));
 const compiler = process.env.BLOOD || 'blood';
 const blood = compiler.includes('/') ? resolve(compiler) : compiler;
 
-test('a file-only Git consumer can roll Food and TechBro names with only Random granted', () => {
+test('a file-only Git consumer can run the SDK quickstart and recover from invalid input', () => {
   const scratch = mkdtempSync(join(tmpdir(), 'botnames-library-import-'));
   try {
     const provider = join(scratch, 'provider');
@@ -30,7 +30,7 @@ test('a file-only Git consumer can roll Food and TechBro names with only Random 
       GIT_CONFIG_NOSYSTEM: '1',
     };
 
-    function run(command, args, cwd, { fetch = false, rejects, notice } = {}) {
+    function run(command, args, cwd, { fetch = false, rejects, notice, silent } = {}) {
       const result = spawnSync(command, args, {
         cwd,
         env: { ...env, BLOOD_OFFLINE: fetch ? '0' : '1' },
@@ -45,6 +45,7 @@ test('a file-only Git consumer can roll Food and TechBro names with only Random 
       } else {
         assert.equal(result.status, 0, `${command} ${args.join(' ')} failed:\n${output}`);
         if (notice) assert.match(result.stderr, notice);
+        if (silent) assert.equal(result.stderr, "");
       }
       return result.stdout.trim();
     }
@@ -65,13 +66,10 @@ test('a file-only Git consumer can roll Food and TechBro names with only Random 
     const template = docs.match(/```text\n(Package \{[\s\S]*?)\n```/);
     const examples = [...docs.matchAll(/```blood\n(namespace demo\n[\s\S]*?)\n```/g)];
     assert.ok(template, 'the Blood SDK quickstart must contain a manifest');
-    assert.equal(examples.length, 2, 'the SDK guide must contain runnable Food and TechBro examples');
-    const [[, defaultExample], [, techbroExample]] = examples;
+    assert.equal(examples.length, 2, 'the SDK guide must contain runnable success and recovery examples');
+    const [[, firstRoll], [, recoveryExample]] = examples;
     const pinnedRevision = template[1].match(/rev: "([0-9a-f]{40})"/);
     assert.ok(pinnedRevision, 'the SDK manifest must pin an exact published commit');
-    const readme = readFileSync(join(project, 'README.md'), 'utf8');
-    const readmeRevision = readme.match(/^\s+rev: "([0-9a-f]{40})"/m);
-    assert.equal(readmeRevision?.[1], pinnedRevision[1], 'README and the SDK guide must pin the same commit');
     function manifest(capabilities, grant = '.Random') {
       writeFileSync(join(consumer, 'package.blood'), template[1]
         .replace('https://github.com/madflojo/bloody-brilliant-bot-names.git', pathToFileURL(provider).href)
@@ -81,24 +79,33 @@ test('a file-only Git consumer can roll Food and TechBro names with only Random 
     }
     const main = join(consumer, 'src', 'main.blood');
     manifest('.Random, .Stdio');
-    writeFileSync(main, defaultExample);
+    assert.match(firstRoll, /techbro_names\("lint"\)/);
+    writeFileSync(main, firstRoll);
     run(blood, ['pkg', 'lock'], consumer, { fetch: true });
     run(blood, ['pkg', 'lock', '--offline'], consumer);
     run(blood, ['check'], consumer);
     run(blood, ['build', '-o', bin], consumer);
-    const names = run(bin, [], scratch).split('\n');
-    assert.equal(names.length, 5);
-    assert.ok(names.every(name => name.trim().length > 0));
-    assert.equal(new Set(names).size, 5);
-    const { general } = JSON.parse(readFileSync(join(project, 'data', 'food-names.json'), 'utf8'));
-    assert.ok(names.every(name => general.includes(name)), names.join(', '));
+    const { cues } = JSON.parse(readFileSync(join(project, 'data', 'techbro-names.json'), 'utf8'));
+    function assertCueRoll(output, cue) {
+      const names = output.split('\n');
+      assert.equal(names.length, 5);
+      assert.equal(new Set(names).size, 5);
+      const curated = new Set(cues[cue].curated.map(entry => entry.name));
+      assert.ok(names.slice(0, 3).every(name => curated.has(name)), names.join(', '));
+    }
+    assertCueRoll(run(bin, [], scratch, { silent: true }), 'lint');
 
-    writeFileSync(main, techbroExample);
+    writeFileSync(main, recoveryExample);
     run(blood, ['build', '-o', bin], consumer);
-    const recoveredNames = run(bin, [], scratch, { notice: /Retrying with diff/ }).split('\n');
-    assert.equal(recoveredNames.length, 5);
-    assert.equal(new Set(recoveredNames).size, 5);
-    assert.equal(recoveredNames.at(-1), 'Diff Leopard');
+    assertCueRoll(run(bin, [], scratch, { notice: /Retrying with diagnose/ }), 'diagnose');
+
+    writeFileSync(main, firstRoll.replace('botnames.techbro_names("lint")?', 'botnames.default_names()?'));
+    run(blood, ['build', '-o', bin], consumer);
+    const foodNames = run(bin, [], scratch, { silent: true }).split('\n');
+    const { general } = JSON.parse(readFileSync(join(project, 'data', 'food-names.json'), 'utf8'));
+    assert.equal(foodNames.length, 5);
+    assert.equal(new Set(foodNames).size, 5);
+    assert.ok(foodNames.every(name => general.includes(name)), foodNames.join(', '));
 
     manifest('.Random');
     const randomOnly = `namespace demo

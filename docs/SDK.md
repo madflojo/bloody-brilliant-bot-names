@@ -1,15 +1,13 @@
 # Blood SDK
 
-Use `botnames.default_names()?` for a general Food & Beverage roll, or
-`botnames.techbro_names("diff")?` for TechBro Rap names for a job. Both
-calls return five distinct names in roll order as a `Vec<str>`. Each roll
-uses local randomness, so names may repeat across calls.
+Roll five TechBro Rap names for a linting bot from a Blood app. The SDK
+returns a `Vec<str>` in roll order and uses local randomness.
 
 ## Add the dependency
 
 Build your app with [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25).
 Save this manifest as `package.blood` in a new directory. It pins the SDK
-revision used by both examples.
+revision used by this guide.
 
 ```text
 Package {
@@ -29,23 +27,50 @@ Package {
 
 For an existing app, add the `Dep { … }` entry to `deps` and include
 `.Random` in the app's capabilities. The SDK receives only `.Random`.
-The examples also declare `.Stdio` in the app to print their results.
+Declare `.Stdio` in the app to print the result.
 Blood makes the `botnames` namespace available through the manifest.
 
-## Roll general Food names
+## Roll five names
 
-Create `src/main.blood` for the demo.
+Create `src/main.blood`. The `lint` cue has a reviewed TechBro name pool.
 
 ```blood
 namespace demo
 
-pub fn main() -> u8 needs { std.sys.Random, std.sys.Stdio } fails { std.os.Errno, std.sys.IoError } {
-    for name in botnames.default_names()? {
+pub fn main() -> u8 needs { std.sys.Random, std.sys.Stdio }
+    fails { botnames.InvalidJob, std.os.Errno, std.sys.IoError } {
+    for name in botnames.techbro_names("lint")? {
         std.sys.Stdio.write_out("$name\n")?
     }
     0
 }
 ```
+
+## Fetch once and run offline
+
+From the folder containing `package.blood`, fetch the pinned dependency
+while online.
+
+```sh
+blood pkg lock
+```
+
+Build from the local cache and run the demo.
+
+```sh
+BLOOD_OFFLINE=1 blood build -o ./demo
+./demo
+```
+
+Expect five distinct names, one per line. To verify that the dependency
+can be resolved from your cache, run `blood pkg lock --offline`.
+
+## Roll general Food names
+
+To roll from the general Food & Beverage pool, replace the call to
+`botnames.techbro_names("lint")?` with `botnames.default_names()?`.
+See [Find job cues](https://madflojo.github.io/bloody-brilliant-bot-names/index.md#find-job-cues) for browser discovery and
+the machine-readable catalogs.
 
 ## Roll TechBro names and recover from an invalid job
 
@@ -57,7 +82,7 @@ numeric-only, multiword, punctuated, and overlong input returns
 `std.os.Errno` if the Random provider fails.
 
 To try the recovery example, replace `src/main.blood` with this entry point.
-It catches the invalid job, retries with `diff`, and propagates other failures.
+It catches the invalid job, retries with `diagnose`, and propagates other failures.
 
 ```blood
 namespace demo
@@ -65,8 +90,8 @@ namespace demo
 pub fn main() -> u8 needs { std.sys.Random, std.sys.Stdio } fails { botnames.InvalidJob, std.os.Errno, std.sys.IoError } {
     let names = try { botnames.techbro_names("code review")? } catch {
         botnames.InvalidJob {} => {
-            std.sys.Stdio.eprintln("Use one job word. Retrying with diff.")
-            botnames.techbro_names("diff")?
+            std.sys.Stdio.eprintln("Use one job word. Retrying with diagnose.")
+            botnames.techbro_names("diagnose")?
         }
         _ => ?
     }
@@ -77,34 +102,5 @@ pub fn main() -> u8 needs { std.sys.Random, std.sys.Stdio } fails { botnames.Inv
 }
 ```
 
-## Fetch once and run offline
-
-On a fresh checkout, fetch and lock the pinned dependency while online.
-
-```sh
-blood pkg lock
-```
-
-Once the dependency is cached, verify the lock offline.
-
-```sh
-blood pkg lock --offline
-```
-
-Build and run either example from the local cache.
-
-```sh
-BLOOD_OFFLINE=1 blood build -o ./demo && ./demo
-```
-
-Use the [browser generator](https://madflojo.github.io/bloody-brilliant-bot-names/)
-or the [installed CLI](https://madflojo.github.io/bloody-brilliant-bot-names/index.md#pick-a-theme)
-to roll other themes or choose a Food style.
-
-| To generate | Run |
-| --- | --- |
-| TechBro Rap names for code review | `botnames diff` |
-| Food puns | `botnames --theme food --style puns` |
-| Sleepy Robotics names | `botnames --theme robotics sleepy` |
-| Cryptids for triage | `botnames --theme cryptids triage` |
-| Resource names | `botnames --theme resource` |
+Use the [browser generator](https://madflojo.github.io/bloody-brilliant-bot-names/) or the [CLI theme recipes](https://madflojo.github.io/bloody-brilliant-bot-names/index.md#recipes-by-job)
+to try other themes or choose a Food style.

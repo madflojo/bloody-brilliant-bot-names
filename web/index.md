@@ -16,10 +16,10 @@ ad hoc signed and may be blocked by Gatekeeper because it is unnotarized.
 
 ```sh
 git clone --depth 1 --branch v0.2.0 \
-  https://github.com/madflojo/bloody-brilliant-bot-names.git
-cd bloody-brilliant-bot-names
-make cli
-./build/botnames lint
+  https://github.com/madflojo/bloody-brilliant-bot-names.git &&
+  cd bloody-brilliant-bot-names &&
+  make cli &&
+  ./build/botnames lint
 ```
 
 ### Linux CLI and local web bundle
@@ -29,9 +29,14 @@ It verifies the release and installs into `~/.local/bin`. Tested on Ubuntu
 24.04. No root access is needed.
 
 ```sh
-curl -fL -o install-cli.sh \
-  'https://raw.githubusercontent.com/madflojo/bloody-brilliant-bot-names/3a34fb2b1cc0220723a2b9fb9bc16d434f95c5b7/scripts/install-cli.sh' &&
-  sh ./install-cli.sh
+(
+  set -eu
+  installer=$(mktemp)
+  trap 'rm -f "$installer"' EXIT
+  curl -fL -o "$installer" \
+    'https://raw.githubusercontent.com/madflojo/bloody-brilliant-bot-names/3a34fb2b1cc0220723a2b9fb9bc16d434f95c5b7/scripts/install-cli.sh'
+  sh "$installer"
+)
 ```
 
 For the static web bundle, see [Run the Blood preview](#run-the-blood-preview).

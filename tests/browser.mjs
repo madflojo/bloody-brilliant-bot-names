@@ -334,7 +334,7 @@ test("agents can find and fetch the Markdown quickstarts without JavaScript", ()
   assert.equal(quickstart.status, 200);
   const markdown = await quickstart.text();
   assert.match(markdown, /\nbotnames lint\n/);
-  assert.match(markdown, /sh \.\/install-cli\.sh/);
+  assert.match(markdown, /sh "\$installer"/);
   assert.match(markdown, /install -m 755 build\/botnames "\$HOME\/\.local\/bin\/"/);
 
   const sdk = await fetch(new URL("docs/SDK.md", url));
@@ -512,10 +512,11 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
     assert(guide.includes(recipe), recipe);
   }
   assert.match(guide, /Gatekeeper because it is unnotarized/);
-  assert.match(guide, /git clone --depth 1 --branch v0\.2\.0[\s\S]+?make cli\s+\.\/build\/botnames lint/);
+  assert.match(guide, /git clone --depth 1 --branch v0\.2\.0[\s\S]+?\.git &&\s+cd bloody-brilliant-bot-names &&\s+make cli &&\s+\.\/build\/botnames lint/);
   const installer = await page.getByRole("link", { name: "v0.2.0 installer", exact: true }).getAttribute("href");
   assert.match(installer, /^https:\/\/raw\.githubusercontent\.com\/madflojo\/bloody-brilliant-bot-names\/[a-f0-9]{40}\/scripts\/install-cli\.sh$/);
-  assert(guide.includes(`'${installer}' &&\n  sh ./install-cli.sh`));
+  assert.match(guide, /set -eu\s+installer=\$\(mktemp\)\s+trap 'rm -f "\$installer"' EXIT/);
+  assert(guide.includes(`'${installer}'\n  sh "$installer"`));
   assert(!guide.includes("tar -xzf \"$archive\""));
   assert.match(guide, /install -m 755 build\/botnames "\$HOME\/\.local\/bin\/"/);
   assert.match(guide, /export PATH="\$HOME\/\.local\/bin:\$PATH"/);

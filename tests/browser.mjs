@@ -347,7 +347,7 @@ test("agents can find and fetch the Markdown quickstarts without JavaScript", ()
   assert.match(sdkMarkdown, /\nblood pkg lock\n[\s\S]*\nBLOOD_OFFLINE=1 blood build/);
   assert(sdkMarkdown.includes("https://madflojo.github.io/bloody-brilliant-bot-names/index.md#find-job-cues"));
   assert(sdkMarkdown.includes("https://madflojo.github.io/bloody-brilliant-bot-names/index.md#recipes-by-job"));
-  assert.match(sdkMarkdown, /v0\.2\.0 predate these SDK functions[\s\S]+?rev[^\n]+[a-f0-9]{40}[\s\S]+?botnames\.cue_catalog\(\)/);
+  assert.match(sdkMarkdown, /rev: "[a-f0-9]{40}"[\s\S]+?v0\.3\.0 revision in the quickstart[\s\S]+?botnames\.cue_catalog\(\)/);
   const index = await fetch(new URL("llms.txt", url));
   assert.equal(index.status, 200);
   assert.match(await index.text(), /bloody-brilliant-bot-names\/index\.md[\s\S]*bloody-brilliant-bot-names\/docs\/SDK\.md/);
@@ -517,25 +517,19 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
     assert(guide.includes(recipe), recipe);
   }
   assert.match(guide, /Gatekeeper because it is unnotarized/);
-  assert.match(guide, /git clone --depth 1 --branch v0\.2\.0[\s\S]+?\.git &&\s+cd bloody-brilliant-bot-names &&\s+make cli &&\s+\.\/build\/botnames lint/);
-  const installer = await page.getByRole("link", { name: "v0.2.0 installer", exact: true }).getAttribute("href");
+  assert.match(guide, /git clone --depth 1 --branch v0\.3\.0[\s\S]+?\.git &&\s+cd bloody-brilliant-bot-names &&\s+make cli &&\s+\.\/build\/botnames lint/);
+  const installer = await page.getByRole("link", { name: "v0.3.0 installer", exact: true }).getAttribute("href");
   assert.match(installer, /^https:\/\/raw\.githubusercontent\.com\/madflojo\/bloody-brilliant-bot-names\/[a-f0-9]{40}\/scripts\/install-cli\.sh$/);
   assert.match(guide, /set -eu\s+installer=\$\(mktemp\)\s+trap 'rm -f "\$installer"' EXIT/);
   assert(guide.includes(`'${installer}'\n  sh "$installer"`));
   assert(!guide.includes("tar -xzf \"$archive\""));
-  assert.match(guide, /The v0\.2\.0 installer and tagged source build above do not include[\s\S]+?\.\/build\/botnames --list-jobs/);
-  assert.match(guide, /The CLI example requires the feature build\.[\s\S]+?\.\/build\/botnames --theme techbro --surprise/);
-  assert.equal(await page.locator("#build-the-feature-cli").count(), 1);
-  assert.match(guide, /git fetch --depth 1 origin [a-f0-9]{40} &&\s+git checkout --detach FETCH_HEAD &&\s+make cli &&\s+\.\/build\/botnames --list-jobs/);
+  assert.match(guide, /Install v0\.3\.0 or later for --list-jobs, --job, and --surprise/);
+  assert(guide.includes("botnames --theme techbro --surprise"));
   assert.match(guide, /install -m 755 build\/botnames "\$HOME\/\.local\/bin\/"/);
   assert.match(guide, /export PATH="\$HOME\/\.local\/bin:\$PATH"/);
-  for (const [label, file] of [
-    ["TechBro", "techbro-cues.json"], ["Food", "food-cues.json"], ["Cryptids", "cryptid-cues.json"],
-  ]) {
-    const index = page.locator(`a[href="${file}"]`).filter({ hasText: label });
-    assert.equal(await index.count(), 1);
-    assert.equal((await fetch(new URL(await index.getAttribute("href"), page.url()))).status, 200);
-  }
+  const catalog = page.getByRole("link", { name: "shared job catalog", exact: true });
+  assert.equal(await catalog.getAttribute("href"), "job-cues.json");
+  assert.equal((await fetch(new URL("job-cues.json", page.url()))).status, 200);
 }, { javaScriptEnabled: false }));
 
 test("the current module starts with the previous homepage markup and stylesheet", () => withPage(async page => {

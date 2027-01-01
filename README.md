@@ -18,7 +18,7 @@ The CLI prints five names, one per line.
 
 ## CLI
 
-Use the [CLI install guide][cli-guide] for v0.2.0 on Linux or Apple Silicon.
+Use the [CLI install guide][cli-guide] for v0.3.0 on Linux or Apple Silicon.
 
 ### macOS CLI
 

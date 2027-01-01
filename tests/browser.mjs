@@ -333,8 +333,9 @@ test("agents can find and fetch the Markdown quickstarts without JavaScript", ()
   const quickstart = await fetch(new URL(link, url));
   assert.equal(quickstart.status, 200);
   const markdown = await quickstart.text();
-  assert.match(markdown, /\n\.\/botnames lint\n/);
-  assert.match(markdown, /install -m 755 botnames "\$HOME\/\.local\/bin\/"/);
+  assert.match(markdown, /\nbotnames lint\n/);
+  assert.match(markdown, /sh \.\/install-cli\.sh/);
+  assert.match(markdown, /install -m 755 build\/botnames "\$HOME\/\.local\/bin\/"/);
 
   const sdk = await fetch(new URL("docs/SDK.md", url));
   assert.equal(sdk.status, 200);
@@ -501,7 +502,7 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   assert.deepEqual(majorSections.slice(-2), ["Use the Blood SDK", "Run the web bundle locally"]);
   assert(!majorSections.includes("Roll in a browser"));
   for (const recipe of [
-    "./botnames lint",
+    "./build/botnames lint",
     "botnames diagnose",
     "botnames --theme food --style puns",
     "botnames --theme robotics sleepy",
@@ -510,9 +511,14 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   ]) {
     assert(guide.includes(recipe), recipe);
   }
-  assert.match(guide, /archive=botnames-macos-arm64\.tar\.gz\s+shasum -a 256 -c "\$archive\.sha256" &&\s+tar -xzf "\$archive"/);
-  assert.match(guide, /archive=botnames-linux-x86_64\.tar\.gz\s+sha256sum -c "\$archive\.sha256" &&\s+tar -xzf "\$archive"/);
-  assert.match(guide, /install -m 755 botnames "\$HOME\/\.local\/bin\/"\s+export PATH="\$HOME\/\.local\/bin:\$PATH"/);
+  assert.match(guide, /Gatekeeper because it is unnotarized/);
+  assert.match(guide, /git clone --depth 1 --branch v0\.2\.0[\s\S]+?make cli\s+\.\/build\/botnames lint/);
+  const installer = await page.getByRole("link", { name: "v0.2.0 installer", exact: true }).getAttribute("href");
+  assert.match(installer, /^https:\/\/raw\.githubusercontent\.com\/madflojo\/bloody-brilliant-bot-names\/[a-f0-9]{40}\/scripts\/install-cli\.sh$/);
+  assert(guide.includes(`'${installer}' &&\n  sh ./install-cli.sh`));
+  assert(!guide.includes("tar -xzf \"$archive\""));
+  assert.match(guide, /install -m 755 build\/botnames "\$HOME\/\.local\/bin\/"/);
+  assert.match(guide, /export PATH="\$HOME\/\.local\/bin:\$PATH"/);
   for (const [label, file] of [
     ["TechBro", "techbro-cues.json"], ["Food", "food-cues.json"], ["Cryptids", "cryptid-cues.json"],
   ]) {

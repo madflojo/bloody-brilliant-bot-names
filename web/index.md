@@ -5,43 +5,33 @@ The generator returns five names per roll.
 
 ## Get the CLI
 
-Download the archive and its matching checksum from
-[GitHub Releases v0.2.0][release]. You can download both while signed out.
+Use the Linux installer on x86-64 or build from source on Apple Silicon.
+The files are public on [GitHub Releases][release].
 
 ### macOS CLI
 
-Use these downloads on Apple Silicon with macOS 15 or later.
-
-- [macOS archive][mac-archive]
-- [macOS SHA-256 checksum][mac-checksum]
-
-The binary uses an ad hoc signature and ships without Apple notarization.
-If Gatekeeper blocks it, **[build from the v0.2.0 source][release-source]**
-using a checkout of that tag.
-
-Keep both downloads in the same folder. From that folder, verify and extract
-the archive:
+On Apple Silicon with macOS 15 or later, build the CLI from the v0.2.0 tag.
+Install [Blood 0.0.26][blood] and Clang first. The release download is
+ad hoc signed and may be blocked by Gatekeeper because it is unnotarized.
 
 ```sh
-archive=botnames-macos-arm64.tar.gz
-shasum -a 256 -c "$archive.sha256" &&
-  tar -xzf "$archive"
+git clone --depth 1 --branch v0.2.0 \
+  https://github.com/madflojo/bloody-brilliant-bot-names.git
+cd bloody-brilliant-bot-names
+make cli
+./build/botnames lint
 ```
 
 ### Linux CLI and local web bundle
 
-Use these downloads on Linux x86-64. The CLI was tested on Ubuntu 24.04.
-
-- [Linux archive][linux-archive]
-- [Linux SHA-256 checksum][linux-checksum]
-
-Keep both downloads in the same folder. From that folder, verify and extract
-the archive:
+On Linux x86-64, download and run the [v0.2.0 installer][linux-installer].
+It verifies the release and installs into `~/.local/bin`. Tested on Ubuntu
+24.04. No root access is needed.
 
 ```sh
-archive=botnames-linux-x86_64.tar.gz
-sha256sum -c "$archive.sha256" &&
-  tar -xzf "$archive"
+curl -fL -o install-cli.sh \
+  'https://raw.githubusercontent.com/madflojo/bloody-brilliant-bot-names/3a34fb2b1cc0220723a2b9fb9bc16d434f95c5b7/scripts/install-cli.sh' &&
+  sh ./install-cli.sh
 ```
 
 For the static web bundle, see [Run the Blood preview](#run-the-blood-preview).
@@ -49,10 +39,10 @@ For other platforms, see the [source build requirements][release-source].
 
 ## Run your first command
 
-From the extracted folder, run:
+After installing on your PATH, run:
 
 ```sh
-./botnames lint
+botnames lint
 ```
 
 Expect five distinct names, one per line. Another roll can reuse names.
@@ -60,12 +50,17 @@ Warnings and errors go to stderr.
 
 ### Install on your PATH
 
-To run `botnames lint` from any folder, optionally install it from the
-extracted folder:
+For a macOS source build, copy the executable from the checkout:
 
 ```sh
 mkdir -p "$HOME/.local/bin"
-install -m 755 botnames "$HOME/.local/bin/"
+install -m 755 build/botnames "$HOME/.local/bin/"
+```
+
+If your current shell cannot find `botnames`, add the install folder to
+`PATH`:
+
+```sh
 export PATH="$HOME/.local/bin:$PATH"
 command -v botnames
 ```
@@ -113,8 +108,8 @@ source catalogs at that revision.
 
 ## Troubleshoot the CLI
 
-- **Command not found.** From the extracted folder, use `./botnames lint`.
-  For other folders, [check the PATH setup](#install-on-your-path).
+- **Command not found.** Run `"$HOME/.local/bin/botnames" lint` or
+  [add the install folder to your PATH](#install-on-your-path).
 - **Enter one job word.** Use letters and optional ASCII digits, including
   at least one letter, within 64 UTF-8 bytes. Enter `lint` for a linter bot.
   Invalid input exits with status 2.
@@ -176,10 +171,8 @@ Robotics names. Press Ctrl+C to stop. If port 8000 is busy, run
 
 [release]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/tag/v0.2.0
 [release-source]: https://github.com/madflojo/bloody-brilliant-bot-names/tree/v0.2.0#build-from-source
-[mac-archive]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/download/v0.2.0/botnames-macos-arm64.tar.gz
-[mac-checksum]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/download/v0.2.0/botnames-macos-arm64.tar.gz.sha256
-[linux-archive]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/download/v0.2.0/botnames-linux-x86_64.tar.gz
-[linux-checksum]: https://github.com/madflojo/bloody-brilliant-bot-names/releases/download/v0.2.0/botnames-linux-x86_64.tar.gz.sha256
+[blood]: https://github.com/anomalyco/blood/releases/tag/v0.0.26
+[linux-installer]: https://raw.githubusercontent.com/madflojo/bloody-brilliant-bot-names/3a34fb2b1cc0220723a2b9fb9bc16d434f95c5b7/scripts/install-cli.sh
 [container]: https://github.com/madflojo/bloody-brilliant-bot-names/pkgs/container/bloody-brilliant-bot-names-preview
 [builds]: https://github.com/madflojo/bloody-brilliant-bot-names/actions/workflows/build.yml?query=branch%3Amain
 [types]: https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/docs/bot-types.json

@@ -300,6 +300,8 @@ for (const width of [1280, 320, 390]) {
     const generate = await ready(page);
     const panel = quickstart(page);
     assert(await panel.isVisible());
+    assert(await panel.getByRole("heading", { name: "CLI quickstart" }).isVisible());
+    assert.equal(await panel.locator("code").innerText(), "botnames lint");
     assert.equal(await panel.locator("pre").count(), 0);
     assert.equal(await page.locator("#results").isVisible(), true);
     await verifyGeneratorLayout(page, width);

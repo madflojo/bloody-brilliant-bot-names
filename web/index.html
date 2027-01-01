@@ -67,9 +67,11 @@
   <div class="console">
     <div class="generator-column">
       <section id="results" class="name-card" hidden aria-labelledby="result-word">
-        <h2 id="result-word"></h2>
+        <div class="results-header">
+          <h2 id="result-word"></h2>
+          <button id="reroll" type="button" disabled>Reroll names</button>
+        </div>
         <ul id="result-names" role="list"></ul>
-        <button id="reroll" type="button" disabled>Reroll names</button>
         <p id="copy-status" aria-live="polite"></p>
       </section>
       <div class="control-panel">

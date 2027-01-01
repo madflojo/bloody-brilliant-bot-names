@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 
-# Pass the verified v0.2.0 Linux release archive. Tests use it without networking.
-archive=${1:?Pass botnames-linux-x86_64.tar.gz from the v0.2.0 release}
+# Pass the verified v0.3.0 Linux release archive. Tests use it without networking.
+archive=${1:?Pass botnames-linux-x86_64.tar.gz from the v0.3.0 release}
 archive=$(cd "$(dirname "$archive")" && pwd)/$(basename "$archive")
 test -f "$archive"
 installer=$(cd "$(dirname "$0")/.." && pwd)/scripts/install-cli.sh
@@ -26,7 +26,7 @@ while [ "$#" -gt 1 ]; do
     fi
     shift
 done
-test "$1" = https://github.com/madflojo/bloody-brilliant-bot-names/releases/download/v0.2.0/botnames-linux-x86_64.tar.gz
+test "$1" = https://github.com/madflojo/bloody-brilliant-bot-names/releases/download/v0.3.0/botnames-linux-x86_64.tar.gz
 printf 'download\n' >> "$CLI_TEST_CURL_LOG"
 case "${CLI_TEST_DOWNLOAD:-ok}" in
     ok) cp -- "$CLI_TEST_ARCHIVE" "$output" ;;
@@ -53,7 +53,7 @@ chmod +x "$scratch/stubs/curl" "$scratch/stubs/uname"
 assert_clean() {
     test -z "$(find "$TMPDIR" -mindepth 1 -print -quit)"
     test -z "$(find "$HOME/.local/bin" -mindepth 1 -maxdepth 1 ! -name botnames -print -quit)"
-    test -z "$(find "$notice_dir" -mindepth 1 -maxdepth 1 ! -name v0.2.0-NOTICES -print -quit)"
+    test -z "$(find "$notice_dir" -mindepth 1 -maxdepth 1 ! -name v0.3.0-NOTICES -print -quit)"
 }
 
 expect_failure() {
@@ -62,7 +62,7 @@ expect_failure() {
         exit 1
     fi
     cmp "$scratch/installed" "$HOME/.local/bin/botnames"
-    cmp "$scratch/notices" "$notice_dir/v0.2.0-NOTICES"
+    cmp "$scratch/notices" "$notice_dir/v0.3.0-NOTICES"
     assert_clean
 }
 
@@ -75,7 +75,7 @@ for member in LICENSE licenses/blood/LICENSE licenses/blood/THIRD-PARTY-NOTICES.
     printf '\n--- %s ---\n\n' "$member"
     tar -xOzf "$archive" -- "$member"
 done > "$scratch/notices"
-cmp "$scratch/notices" "$notice_dir/v0.2.0-NOTICES"
+cmp "$scratch/notices" "$notice_dir/v0.3.0-NOTICES"
 "$HOME/.local/bin/botnames" lint > "$scratch/names"
 LC_ALL=C awk '/[^[:space:]]/ && !seen[tolower($0)]++ { count++ } END { exit !(NR == 5 && count == 5) }' "$scratch/names"
 assert_clean

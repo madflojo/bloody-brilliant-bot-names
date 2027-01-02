@@ -48,9 +48,16 @@ For other platforms, see the [source build requirements][release-source].
 Run one of these after installation. From a source checkout, replace
 `botnames` with `./build/botnames`.
 
+Run without arguments for five random Robotics names.
+
 ```sh
-botnames       # Five Robotics names without any input
-botnames lint  # Five TechBro Rap names for a linting bot
+botnames
+```
+
+Give it a job word for five TechBro Rap names.
+
+```sh
+botnames lint
 ```
 
 Example output from `botnames lint`. Run the command again for another set.

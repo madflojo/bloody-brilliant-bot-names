@@ -30,6 +30,10 @@ pub fn known_theme(theme: str) -> bool {
 /// Replay an explicit Surprise using the same seed and roll across interfaces.
 pub fn generate_surprise(theme: str, seed: u32, roll: u32) -> SurpriseRoll fails { InvalidTheme } {
     if !known_theme(theme) { fail InvalidTheme {} }
+    generate_known_surprise(theme, seed, roll)
+}
+
+priv fn generate_known_surprise(theme: str, seed: u32, roll: u32) -> SurpriseRoll {
     let cue = if theme == "techbro" { surprise_job(seed) } else { "" }
     let names = match theme {
         "food" => generate_food("", seed, roll).names

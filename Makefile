@@ -37,7 +37,11 @@ macos-archive: cli preview
 	COPYFILE_DISABLE=1 tar -czf $(BUILD)/$(MACOS_ARCHIVE) -C $(BUILD) botnames botnames-preview LICENSE licenses
 	cd $(BUILD) && shasum -a 256 $(MACOS_ARCHIVE) > $(MACOS_ARCHIVE).sha256
 
-web: $(SITE)/botnames.wasm $(WEB_ASSETS) $(SITE)/guide.html $(DOC_PAGES) $(DOC_SOURCES) $(SITE_NOTICES)
+web: $(SITE)/botnames.wasm $(WEB_ASSETS) $(SITE)/guide.html $(SITE)/install-cli.sh $(DOC_PAGES) $(DOC_SOURCES) $(SITE_NOTICES)
+
+$(SITE)/install-cli.sh: scripts/install-cli.sh
+	mkdir -p $(@D)
+	cp $< $@
 
 $(BUILD_NOTICES): $(BUILD)/%: %
 	mkdir -p $(@D)

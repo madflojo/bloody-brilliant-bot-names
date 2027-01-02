@@ -294,7 +294,7 @@ function showRoll({ theme: selectedTheme, word = "", seed, roll = 0, style = 0, 
       firstName.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   } catch {
-    loadError("The name generator could not finish this roll.");
+    loadError("Could not generate names.");
   }
 }
 
@@ -388,7 +388,7 @@ function updateTheme() {
   input.removeAttribute("aria-invalid");
   trait.removeAttribute("aria-invalid");
   jobLabel.textContent = optionalJob ? "Job word (optional)" : "Job word";
-  example.textContent = optionalJob ? "Try triage or leave it blank for a mixed roll." :
+  example.textContent = optionalJob ? "Try triage or leave it blank for a mix of names." :
     "Try CI doctor, then choose diagnose to generate names for that job.";
   updateFoodStyle();
   updateCatalogControls();

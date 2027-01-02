@@ -1,10 +1,11 @@
 namespace botnames_preview
 
-priv const ASSETS: [str; 26] = [
+priv const ASSETS: [str; 27] = [
     "/",
     "/index.html",
     "/guide.html",
     "/index.md",
+    "/install-cli.sh",
     "/app.mjs",
     "/analytics.mjs",
     "/generator.mjs",

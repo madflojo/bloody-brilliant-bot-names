@@ -80,6 +80,10 @@ test("the preview serves bundle bytes with explicit MIME, and hides unrelated pa
     }
     assert.deepEqual([...types.keys()], [], "files with required MIME types are in the bundle");
 
+    const installer = await fetch(url + "install-cli.sh");
+    assert.equal(installer.status, 200);
+    assert.deepEqual(Buffer.from(await installer.arrayBuffer()), await readFile(new URL("../scripts/install-cli.sh", import.meta.url)));
+
     const head = await fetch(url + "botnames.wasm", { method: "HEAD" });
     assert.equal(head.status, 200);
     assert.equal(head.headers.get("content-type"), "application/wasm");

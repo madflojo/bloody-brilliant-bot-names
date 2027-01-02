@@ -19,6 +19,7 @@ const files = {
   "food-cues.json": ["food-cues.json", "application/json"],
   "cryptid-cues.json": ["cryptid-cues.json", "application/json"],
   "job-cues.json": ["job-cues.json", "application/json"],
+  "install-cli.sh": ["install-cli.sh", "application/octet-stream"],
   "style.css": ["style.css", "text/css"],
   "mascot.webp": ["mascot.webp", "image/webp"],
   "social-card.png": ["social-card.png", "image/png"],
@@ -254,12 +255,12 @@ test("tablet results stay anchored when cue controls grow", () => withPage(async
 test("long guides provide touch-sized navigation and stable section links without JavaScript", () => withPage(async page => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto(url);
-  const setup = page.getByRole("link", { name: "CLI & SDK setup", exact: true });
+  const setup = page.getByRole("link", { name: "Available as a CLI & a Blood package", exact: true });
   await setup.focus();
   await setup.press("Enter");
   assert.equal(new URL(page.url()).hash, "#quickstart-title");
   await page.keyboard.press("Tab");
-  assert(await quickstart(page).getByRole("link", { name: "Install the CLI", exact: true })
+  assert(await quickstart(page).getByRole("link", { name: "CLI command reference", exact: true })
     .evaluate(link => link === document.activeElement && link.matches(":focus-visible")));
 
   await page.goto(new URL("guide.html", url).href);
@@ -307,10 +308,22 @@ for (const width of [320, 390, 880, 920, 1042, 1280]) {
     const panel = quickstart(page);
     assert(await panel.isVisible());
     assert(await panel.getByRole("heading", { name: "CLI quickstart" }).isVisible());
-    assert.deepEqual(await panel.locator(".cli-quickstart code").allTextContents(), [
+    assert.deepEqual(await panel.locator(".cli-example h4 code").allTextContents(), [
       "botnames", "botnames lint", "botnames --list-jobs",
     ]);
-    assert.equal(await panel.locator("pre").count(), 0);
+    const outputs = await panel.locator(".cli-example pre").allTextContents();
+    assert.equal(outputs.length, 3);
+    for (const output of outputs.slice(0, 2)) assert.equal(new Set(output.trim().split("\n")).size, 5);
+    const catalog = JSON.parse(await (await fetch(new URL("job-cues.json", url))).text());
+    assert.deepEqual(JSON.parse(outputs[2]), catalog.jobs.find(job => job.cue === "lint"));
+    const docsBox = await panel.locator(".quickstart").boundingBox();
+    const accessBox = await panel.locator(".cli-access").boundingBox();
+    if (width >= 896) {
+      assert(docsBox.x + docsBox.width < accessBox.x);
+      assert(Math.abs(docsBox.width / accessBox.width - 3) < 0.02);
+    } else {
+      assert(docsBox.y + docsBox.height < accessBox.y);
+    }
     assert.equal(await page.locator("#results").isVisible(), true);
     await verifyGeneratorLayout(page, width);
 
@@ -324,7 +337,7 @@ for (const width of [320, 390, 880, 920, 1042, 1280]) {
     assert(await page.locator("#surprise").evaluate(element => element === document.activeElement));
     await page.keyboard.press("Tab");
     assert(await page.locator("#browse-cues summary").evaluate(element => element === document.activeElement));
-    for (const label of ["Install the CLI", "SDK quickstart", "Run it locally", "Find job cues", "Architecture guide", "Markdown for agents"]) {
+    for (const label of ["CLI command reference", "Blood SDK reference", "Find job cues", "Run it locally", "Architecture guide", "Markdown for agents", "Install the CLI", "Download installer"]) {
       await page.keyboard.press("Tab");
       const link = panel.getByRole("link", { name: label, exact: true });
       assert(await link.evaluate(element => element === document.activeElement && element.matches(":focus-visible")), label);
@@ -396,7 +409,7 @@ test("first-party docs have HTML and paired Markdown without JavaScript", () => 
   const publicSite = "https://madflojo.github.io/bloody-brilliant-bot-names/";
   const docs = [
     ["Install the CLI", "guide.html", "index.md", "Bloody Brilliant Bot Names", "botnames lint"],
-    ["SDK quickstart", "docs/SDK.html", "docs/SDK.md", "Blood SDK", "blood pkg lock"],
+    ["Blood SDK reference", "docs/SDK.html", "docs/SDK.md", "Blood SDK", "blood pkg lock"],
     ["Architecture guide", "docs/ARCHITECTURE.html", "docs/ARCHITECTURE.md", "Offline generator architecture", "botnames"],
   ];
   const discovery = await (await fetch(new URL("llms.txt", url))).text();
@@ -498,10 +511,10 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   assert(await page.getByRole("button", { name: "Generate names" }).isDisabled());
   const panel = quickstart(page);
   assert(await panel.isVisible());
-  assert.equal(await panel.locator("pre").count(), 0);
+  assert.equal(await panel.locator(".cli-example pre").count(), 3);
   for (const [label, fragment, href] of [
     ["Install the CLI", "#cli-title", "guide.html#get-the-cli"],
-    ["SDK quickstart", "#sdk-title", "docs/SDK.html"],
+    ["Blood SDK reference", "#sdk-title", "docs/SDK.html"],
     ["Run it locally", "#self-host-title", "guide.html#run-the-web-bundle-locally"],
   ]) {
     await page.goto(new URL(fragment, url).href);
@@ -509,6 +522,13 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
     assert(await target.isVisible());
     assert.equal(await panel.getByRole("link", { name: label, exact: true }).getAttribute("href"), href);
   }
+
+  const download = panel.getByRole("link", { name: "Download installer", exact: true });
+  assert.equal(await download.getAttribute("href"), "install-cli.sh");
+  assert.equal(await download.getAttribute("download"), "");
+  const response = await fetch(new URL("install-cli.sh", url));
+  assert.equal(response.status, 200);
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(new URL("../scripts/install-cli.sh", import.meta.url)));
 
   await panel.getByRole("link", { name: "Install the CLI", exact: true }).click();
   const guide = await page.getByRole("main").innerText();
@@ -521,7 +541,7 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
     "botnames diagnose",
     "botnames --theme food --style puns",
     "botnames --theme robotics sleepy",
-    "botnames --theme cryptids triage",
+    "botnames --theme cryptids --job triage",
     "botnames --theme resource",
   ]) {
     assert(guide.includes(recipe), recipe);
@@ -533,7 +553,7 @@ test("the local quickstart works with JavaScript disabled", () => withPage(async
   assert.match(guide, /set -eu\s+installer=\$\(mktemp\)\s+trap 'rm -f "\$installer"' EXIT/);
   assert(guide.includes(`'${installer}'\n  sh "$installer"`));
   assert(!guide.includes("tar -xzf \"$archive\""));
-  assert.match(guide, /Install v0\.3\.0 or later for --list-jobs, --job, and --surprise/);
+  assert.match(guide, /Use --job to require a reviewed match/);
   assert(guide.includes("botnames --theme techbro --surprise"));
   assert.match(guide, /install -m 755 build\/botnames "\$HOME\/\.local\/bin\/"/);
   assert.match(guide, /export PATH="\$HOME\/\.local\/bin:\$PATH"/);
@@ -625,7 +645,7 @@ for (const asset of ["app.mjs", "generator.mjs", "botnames.wasm", "techbro-cues.
       assert.equal((await fetch(new URL(await cli.getAttribute("href"), url))).status, 200);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
 
-      await page.getByRole("link", { name: "CLI & SDK setup", exact: true }).focus();
+      await page.getByRole("link", { name: "Available as a CLI & a Blood package", exact: true }).focus();
       await page.keyboard.press("Tab");
       assert(await retry.evaluate(link => document.activeElement === link && link.matches(":focus-visible")));
       await page.unroute(path);
@@ -685,7 +705,7 @@ test("keyboard-only offline use announces validation and results through the sta
   assert(await reroll.isDisabled());
 
   await page.keyboard.press("Tab");
-  assert(await page.getByRole("link", { name: "CLI & SDK setup", exact: true })
+  assert(await page.getByRole("link", { name: "Available as a CLI & a Blood package", exact: true })
     .evaluate(link => link === document.activeElement && link.matches(":focus-visible")));
   await page.keyboard.press("Tab");
   assert(await page.getByRole("combobox", { name: "Theme" }).evaluate(element => element === document.activeElement));
@@ -995,7 +1015,7 @@ const authorProfiles = ["https://github.com/madflojo", "https://www.linkedin.com
 test("the page explains the generator without JavaScript", () => withPage(async page => {
   await page.goto(url);
   assert.match(await page.title(), /Bot Name Generator/);
-  assert.match(await page.locator(".brand").innerText(), /Pick a name for your bot/);
+  assert.match(await page.locator(".brand").innerText(), /Find a name for your next bot, script, or service/);
   assert.match(await page.locator(".privacy-note").innerText(), /Names are generated on this device/);
 }, { javaScriptEnabled: false }));
 
@@ -1521,7 +1541,7 @@ test("Surprise rolls each theme offline and TechBro Reroll keeps its selected cu
   const first = await heading.textContent();
   assert.match(first, /^Names for [a-z0-9]+$/);
   await page.getByRole("textbox", { name: "Job word", exact: true }).fill("orbit");
-  await page.getByRole("button", { name: "Reroll names" }).press("Enter");
+  await page.getByRole("button", { name: "Generate again" }).press("Enter");
   assert.equal(await heading.textContent(), first);
   assert.deepEqual(await page.locator(".result-name").allTextContents(), generator.names(generator.surpriseJob(5), 5, 1));
   await surprise.press("Enter");
@@ -1677,7 +1697,7 @@ test("offline suffix opt-in follows the accepted roll and copies the entire name
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), names[0]);
 
   await suffix.uncheck();
-  await page.getByRole("button", { name: "Reroll names" }).press("Enter");
+  await page.getByRole("button", { name: "Generate again" }).press("Enter");
   assert.ok((await rows.allTextContents()).every(name => name.endsWith("-zzzzzzzzzzzz")));
   await page.locator("#theme").selectOption("resource");
   await generate.press("Enter");

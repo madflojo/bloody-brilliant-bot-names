@@ -251,7 +251,9 @@ test("cached CLI and Wasm builds reject a missing Resource catalog", async () =>
     await cp(join(source, "docs", "SDK.md"), join(fixture, "docs", "SDK.md"));
     await cp(join(source, "docs", "ARCHITECTURE.md"), join(fixture, "docs", "ARCHITECTURE.md"));
     await mkdir(join(fixture, "scripts"));
-    await cp(join(source, "scripts", "render-doc.mjs"), join(fixture, "scripts", "render-doc.mjs"));
+    for (const path of ["render-doc.mjs", "install-cli.sh"]) {
+      await cp(join(source, "scripts", path), join(fixture, "scripts", path));
+    }
     await mkdir(join(fixture, "build", "site", "docs"));
     const cached = make("-t", "cli", "web");
     assert.equal(cached.status, 0, cached.stderr);

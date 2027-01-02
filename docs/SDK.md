@@ -1,6 +1,6 @@
 # Blood SDK
 
-`botnames` generates five ordered names per roll for TechBro Rap, Robotics,
+`botnames` returns five names in order for TechBro Rap, Robotics,
 Food & Beverage, Cryptids, and Resource. Generation runs locally. The examples
 in the first section use **v0.4.0**. The [configured generator](#configured-generator-unreleased)
 has its own development pin.
@@ -36,7 +36,7 @@ For an existing app, add the `Dep { … }` entry to `deps` and include
 Declare `.Stdio` in the app to print the result.
 Blood makes the `botnames` namespace available through the manifest.
 
-## Roll five names
+## Generate five names
 
 Create `src/main.blood`. The `lint` cue has a reviewed TechBro name pool.
 
@@ -71,14 +71,14 @@ BLOOD_OFFLINE=1 blood build -o ./demo
 Expect five distinct names, one per line. To verify that the dependency
 can be resolved from your cache, run `blood pkg lock --offline`.
 
-## Roll general Food names
+## Generate general Food names
 
-To roll from the general Food & Beverage pool, replace the call to
+To generate names from the general Food & Beverage pool, replace the call to
 `botnames.techbro_names("lint")?` with `botnames.default_names()?`.
 See [Find job cues](https://madflojo.github.io/bloody-brilliant-bot-names/index.md#find-job-cues) for browser discovery and
 the machine-readable catalogs.
 
-## Discover jobs and roll a Surprise
+## Discover job cues and use Surprise
 
 The v0.4.0 revision in the quickstart includes these SDK functions.
 If you update an existing app's pin, run `blood pkg lock` again.
@@ -92,8 +92,8 @@ to resolve a normalized job or alias, with an empty string for unsupported input
 
 Inside a `std.sys.Random` provider, call `botnames.surprise_names("techbro")?`.
 The returned `SurpriseRoll` contains five names and the canonical `cue`
-used for the roll. Pass `robotics`, `food`, `cryptids`, or `resource` for
-that theme's default draw. Those rolls have an empty `cue`. An unknown theme
+used to generate them. Pass `robotics`, `food`, `cryptids`, or `resource` for
+that theme's default draw, which leaves `cue` empty. An unknown theme
 returns `botnames.InvalidTheme` before requesting randomness. Use
 `botnames.generate_surprise(theme, seed, roll)` for repeatable draws without
 a randomness provider.
@@ -103,7 +103,7 @@ a randomness provider.
 The v0.4.0 revision in this guide includes `botnames.NameOptions` and
 `botnames.with_name_options`.
 
-Pass the names from any successful roll to `botnames.with_name_options(names,
+Pass the names from any successful generation call to `botnames.with_name_options(names,
 botnames.NameOptions { suffix: true })?` inside a `std.sys.Random` provider.
 This also works with the `names` field of a Surprise result. The option
 appends a hyphen and 12 lowercase Crockford base32 characters drawn
@@ -114,7 +114,7 @@ returns `std.os.Errno` before returning any decorated names.
 Check the destination's length and normalization rules. When uniqueness
 is required, use atomic reservation and retry on a conflict.
 
-## Roll TechBro names and recover from an invalid job
+## Recover from invalid job input
 
 Pass one job word with Unicode letters and optional ASCII digits. The SDK
 checks the 64-byte UTF-8 limit before trimming surrounding whitespace and
@@ -124,7 +124,9 @@ numeric-only, multiword, punctuated, and overlong input returns
 `std.os.Errno` if the Random provider fails.
 
 To try the recovery example, replace `src/main.blood` with this entry point.
-It catches the invalid job, retries with `diagnose`, and propagates other failures.
+This example deliberately supplies an invalid job to demonstrate recovery.
+It retries with `diagnose`, a supported TechBro cue, and propagates other
+failures.
 
 ```blood
 namespace demo
@@ -170,8 +172,8 @@ functions need no provider. The SDK returns data to the caller. Request
 
 | Signature | Result and errors |
 | --- | --- |
-| [`default_names() -> Vec<str>`][names-source] | General Food roll. Requires Random and propagates `Errno`. |
-| [`techbro_names(job: str) -> Vec<str>`][names-source] | TechBro roll. A valid unfamiliar word uses generated alternatives. Requires Random and fails with `InvalidJob` or `Errno`. |
+| [`default_names() -> Vec<str>`][names-source] | Five general Food names. Requires Random and propagates `Errno`. |
+| [`techbro_names(job: str) -> Vec<str>`][names-source] | Five TechBro names. A valid unfamiliar word uses generated alternatives. Requires Random and fails with `InvalidJob` or `Errno`. |
 | [`surprise_names(theme: str) -> SurpriseRoll`][surprise-source] | Theme-specific Surprise. Requires Random and fails with `InvalidTheme` or `Errno`. |
 | [`cue_catalog() -> str`][catalog-source] | Pure. JSON catalog of canonical jobs, aliases, search hints and theme support. |
 | [`catalog_job(theme: str, input: [u8]) -> str`][surprise-source] | Pure. Canonical job for an explicit catalog selection, or an empty string for unknown or unsupported input. |
@@ -179,9 +181,9 @@ functions need no provider. The SDK returns data to the caller. Request
 
 ### Seeded functions and adapter contracts
 
-These functions take a caller-supplied `u32` seed and roll counter. They need
+These functions take a caller-supplied `u32` seed and `roll` counter. They need
 no Random provider. The string-based functions return five LF-delimited names
-on success. Keep the seed fixed to replay a roll.
+on success. Reuse both values to reproduce the same result.
 
 | Signature | Result |
 | --- | --- |
@@ -212,7 +214,7 @@ manifest's `rev` with this value and run `blood pkg lock` again. The
 development pin becomes reachable when this change is published. v0.4.0
 continues to use the functions in the package reference above.
 
-Configure a theme once, then pass only the input for each roll. To switch
+Configure a theme once, then pass only the input for each name set. To switch
 themes, `with_theme` returns a new generator with the same suffix setting.
 The original remains usable. Use `Generator.new` again to change the
 suffix setting.
@@ -232,9 +234,9 @@ suffix setting.
 | TechBro | One job word. A valid unfamiliar word produces generated names. |
 | Robotics | An existing trait such as `sleepy`, or `surprise`. |
 | Food and Cryptids | An optional job word. Omit it with `""`. A valid unfamiliar job draws from the general pool. |
-| Resource | Pass `""` for a cue-free roll. |
+| Resource | Pass `""` to generate without a cue. |
 
-The configured Food generator uses the existing mixed pool for general rolls.
+The configured Food generator uses the existing mixed pool for general names.
 Use the seeded `generate_food_style` function for Simple or Puns.
 
 Replace `src/main.blood` in the quickstart with this example. It prints

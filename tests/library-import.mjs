@@ -6,7 +6,7 @@ import { blood, project, readSdkSurprise, withLibraryConsumer } from './library-
 
 test('a file-only Git consumer can run the SDK quickstart and recover from invalid input', () =>
   withLibraryConsumer(fixture => {
-    const { run, scratch, consumer, bin, manifest, main, firstRoll, recoveryExample } = fixture;
+    const { run, scratch, consumer, bin, manifest, main, firstRoll, recoveryExample, configuredExample } = fixture;
     manifest('.Random, .Stdio');
     assert.match(firstRoll, /techbro_names\("lint"\)/);
     writeFileSync(main, firstRoll);
@@ -49,6 +49,19 @@ test('a file-only Git consumer can run the SDK quickstart and recover from inval
         assert.equal(cue, '', theme);
       }
     }
+
+    writeFileSync(main, configuredExample);
+    run(blood, ['build', '-o', bin], consumer);
+    const configured = run(bin, [], scratch, { silent: true }).split('\n');
+    assert.equal(configured.length, 5);
+    assert.ok(configured.every(name => /-[0-9a-hjkmnp-tv-z]{12}$/.test(name)));
+    assertCueRoll(configured.map(name => name.slice(0, -13)).join('\n'), 'lint');
+
+    writeFileSync(main, configuredExample.replace(
+      'let robotics = generator.with_theme(.Robotics).surprise()?',
+      'let robotics = generator.theme',
+    ));
+    run(blood, ['check'], consumer, { rejects: /private|unbound|sealed|accessible/i });
 
     manifest('.Random');
     const randomOnly = `namespace demo

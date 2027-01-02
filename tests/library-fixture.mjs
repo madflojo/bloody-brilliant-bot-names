@@ -65,8 +65,8 @@ export function withLibraryConsumer(verify) {
     const template = docs.match(/```text\n(Package \{[\s\S]*?)\n```/);
     const examples = [...docs.matchAll(/```blood\n(namespace demo\n[\s\S]*?)\n```/g)];
     assert.ok(template, 'the Blood SDK quickstart must contain a manifest');
-    assert.equal(examples.length, 2, 'the SDK guide must contain runnable success and recovery examples');
-    const [[, firstRoll], [, recoveryExample]] = examples;
+    assert.equal(examples.length, 3, 'the SDK guide must contain runnable success, recovery and configured examples');
+    const [[, firstRoll], [, recoveryExample], [, configuredExample]] = examples;
     const pinnedRevision = template[1].match(/rev: "([0-9a-f]{40})"/);
     assert.ok(pinnedRevision, 'the SDK manifest must pin an exact published commit');
     function manifest(capabilities, grant = '.Random') {
@@ -77,7 +77,7 @@ export function withLibraryConsumer(verify) {
         .replace('caps: [.Random, .Stdio]', `caps: [${capabilities}]`));
     }
     const main = join(consumer, 'src', 'main.blood');
-    return verify({ scratch, consumer, bin, run, manifest, main, firstRoll, recoveryExample });
+    return verify({ scratch, consumer, bin, run, manifest, main, firstRoll, recoveryExample, configuredExample });
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }

@@ -1,0 +1,72 @@
+namespace botnames
+
+/// One of the five supported name themes.
+@derive(Copy)
+pub enum Theme {
+    TechBro
+    Robotics
+    Food
+    Cryptids
+    Resource
+}
+
+/// The input is invalid for the selected theme.
+@derive(Copy)
+pub struct InvalidGeneratorInput {}
+
+/// A reusable theme and output configuration. Each call draws independently.
+@derive(Copy)
+pub struct Generator {
+    priv theme: Theme
+    priv options: NameOptions
+}
+
+/// Store the theme and options without drawing randomness.
+pub fn Generator.new(theme: Theme, options: NameOptions) -> Generator {
+    Generator { theme: theme, options: options }
+}
+
+/// Return a generator for another theme with the same output options.
+pub fn Generator.with_theme(generator: Generator, theme: Theme) -> Generator {
+    Generator.new(theme, generator.options)
+}
+
+/// Generate five names using the theme's job, trait, or cue-free input rules.
+pub fn Generator.generate(generator: Generator, input: str) -> Vec<str>
+    needs { std.sys.Random } fails { InvalidGeneratorInput, std.os.Errno } {
+    let valid = match generator.theme {
+        .TechBro => !normalized_job(input).is_empty()
+        .Robotics => {
+            let choice = std.text.lower(input.trim())
+            input.len() <= INPUT_LIMIT &&
+                (choice == "surprise" || robotics_trait_options("|").split("|").contains(choice))
+        }
+        .Food | .Cryptids => optional_job(input).is_some()
+        .Resource => input.is_empty()
+    }
+    if !valid { fail InvalidGeneratorInput {} }
+
+    let seed = sdk_seed()?
+    let names = match generator.theme {
+        .TechBro => generate(input, seed, 0)
+        .Robotics => generate_robotics(input, seed, 0)
+        .Food => generate_food(input, seed, 0).names
+        .Cryptids => generate_cryptids(input, seed, 0).names
+        .Resource => generate_resource(seed, 0)
+    }
+    with_name_options(names.lines(), generator.options)?
+}
+
+/// Draw the configured theme's Surprise and retain its effective TechBro cue.
+pub fn Generator.surprise(generator: Generator) -> SurpriseRoll
+    needs { std.sys.Random } fails { std.os.Errno } {
+    let theme = match generator.theme {
+        .TechBro => "techbro"
+        .Robotics => "robotics"
+        .Food => "food"
+        .Cryptids => "cryptids"
+        .Resource => "resource"
+    }
+    let result = generate_known_surprise(theme, sdk_seed()?, 0)
+    SurpriseRoll { cue: result.cue, names: with_name_options(result.names, generator.options)? }
+}

@@ -1,0 +1,93 @@
+namespace botnames
+
+priv layer Random.Configured: std.sys.Random {
+    fn bytes(n: u64) -> Vec<u8> {
+        if n == 4 { return [1u8, 0u8, 0u8, 0u8] }
+        assert n == 40
+        Vec.filled(n, 255u8)
+    }
+}
+
+priv layer Random.NoConfiguredDraw: std.sys.Random {
+    fn bytes(_n: u64) -> Vec<u8> fails { std.os.Errno } {
+        fail std.os.Errno { code: 5 }
+    }
+}
+
+test "configured generation matches existing draws across themes" {
+    provide { Random.Configured } {
+        let tech = Generator.new(.TechBro, NameOptions { suffix: false })
+        assert tech.generate("lint")? == generate("lint", 1, 0).lines()
+        assert tech.generate("custom")? == generate("custom", 1, 0).lines()
+        assert tech.with_theme(.Robotics).generate(" Sleepy ")? == generate_robotics("sleepy", 1, 0).lines()
+        assert tech.with_theme(.Food).generate("")? == generate_food("", 1, 0).names.lines()
+        assert tech.with_theme(.Food).generate("custom")? == generate_food("", 1, 0).names.lines()
+        assert tech.with_theme(.Cryptids).generate("triage")? == generate_cryptids("triage", 1, 0).names.lines()
+        assert tech.with_theme(.Resource).generate("")? == generate_resource(1, 0).lines()
+        assert tech.generate("lint")? == generate("lint", 1, 0).lines()
+    }
+}
+
+test "configured input is validated before entropy and valid calls propagate provider errors" {
+    provide { Random.NoConfiguredDraw } {
+        let tech = Generator.new(.TechBro, NameOptions { suffix: true })
+        assert rejects_configured_input(tech, "")?
+        assert rejects_configured_input(tech, "two words")?
+        assert rejects_configured_input(tech.with_theme(.Robotics), "triage")?
+        assert rejects_configured_input(tech.with_theme(.Food), "two words")?
+        assert rejects_configured_input(tech.with_theme(.Cryptids), "two words")?
+        assert rejects_configured_input(tech.with_theme(.Resource), "lint")?
+        let code = try { let _ = tech.generate("lint")?; 0 } catch {
+            std.os.Errno { code } => code
+            _ => ?
+        }
+        assert code == 5
+    }
+}
+
+priv fn rejects_configured_input(generator: Generator, input: str) -> bool needs { std.sys.Random } fails { std.os.Errno } {
+    try { let _ = generator.generate(input)?; false } catch {
+        InvalidGeneratorInput {} => true
+        _ => ?
+    }
+}
+
+test "configured Surprise preserves the effective cue and composes suffix options" {
+    provide { Random.Configured } {
+        let tech = Generator.new(.TechBro, NameOptions { suffix: true })
+        let result = tech.surprise()?
+        let original = generate_surprise("techbro", 1, 0)?
+        assert result.cue == original.cue
+        assert result.names.len() == 5
+        for i in 0..5 { assert result.names[i] == "${original.names[i]}-zzzzzzzzzzzz" }
+        let resource = tech.with_theme(.Resource).surprise()?
+        assert resource.cue.is_empty()
+        let bases = generate_resource(1, 0).lines()
+        for i in 0..5 { assert resource.names[i] == "${bases[i]}-zzzzzzzzzzzz" }
+    }
+}
+
+priv layer Random.NoConfiguredSuffix: std.sys.Random {
+    fn bytes(n: u64) -> Vec<u8> fails { std.os.Errno } {
+        if n == 4 { return [1u8, 0u8, 0u8, 0u8] }
+        assert n == 40
+        fail std.os.Errno { code: 5 }
+    }
+}
+
+test "configured rolls propagate suffix entropy failure and opt-out avoids the extra draw" {
+    provide { Random.NoConfiguredSuffix } {
+        let generator = Generator.new(.TechBro, NameOptions { suffix: true })
+        let ordinary_code = try { let _ = generator.generate("lint")?; 0 } catch {
+            std.os.Errno { code } => code
+            _ => ?
+        }
+        let surprise_code = try { let _ = generator.surprise()?; 0 } catch {
+            std.os.Errno { code } => code
+        }
+        assert ordinary_code == 5 && surprise_code == 5
+        let plain = Generator.new(.TechBro, NameOptions { suffix: false })
+        assert plain.generate("lint")? == generate("lint", 1, 0).lines()
+        assert plain.surprise()?.names == generate_surprise("techbro", 1, 0)?.names
+    }
+}

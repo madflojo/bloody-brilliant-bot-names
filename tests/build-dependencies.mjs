@@ -14,6 +14,7 @@ for (const [target, entry] of [
   ["web", "app/src/wasm.blood"],
   ["cli", "src/job_catalog.blood"],
   ["web", "web/job-cues.json"],
+  ["web", "scripts/install-cli.sh"],
   ["web", "docs/SDK.md"],
   ["web", "docs/ARCHITECTURE.md"],
   ["web", "web/style.css"],
@@ -30,7 +31,9 @@ for (const [target, entry] of [
       cpSync(join(project, "docs/SDK.md"), join(fixture, "docs/SDK.md"));
       cpSync(join(project, "docs/ARCHITECTURE.md"), join(fixture, "docs/ARCHITECTURE.md"));
       mkdirSync(join(fixture, "scripts"));
-      cpSync(join(project, "scripts/render-doc.mjs"), join(fixture, "scripts/render-doc.mjs"));
+      for (const path of ["scripts/render-doc.mjs", "scripts/install-cli.sh"]) {
+        cpSync(join(project, path), join(fixture, path));
+      }
       mkdirSync(join(fixture, "build", "licenses", "blood"), { recursive: true });
       mkdirSync(join(fixture, "build", "site", "licenses", "blood"), { recursive: true });
       mkdirSync(join(fixture, "build", "site", "docs"));

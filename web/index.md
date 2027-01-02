@@ -1,12 +1,13 @@
 # Bloody Brilliant Bot Names
 
-[Pick a name in your browser][generator], install the CLI, or call the Blood SDK.
-The generator returns five names per roll.
+Use the v0.4.0 CLI to generate five bot names at a time. It runs offline
+after installation. You can also [generate names in your browser][generator]
+or [use the Blood SDK][sdk].
 
 ## Get the CLI
 
 Use the Linux installer on x86-64 or build from source on Apple Silicon.
-The files are public on [GitHub Releases][release].
+The release files are public on [GitHub Releases][release].
 
 ### macOS CLI
 
@@ -44,17 +45,37 @@ For other platforms, see the [source build requirements][release-source].
 
 ## Run your first command
 
-After installing on your PATH, try any of these commands.
+Run one of these after installation. From a source checkout, replace
+`botnames` with `./build/botnames`.
+
+Run without arguments for five random Robotics names.
 
 ```sh
 botnames
-botnames lint
-botnames --list-jobs
 ```
 
-`botnames` rolls five random Robotics names. `botnames lint` rolls five
-names for a linting bot. `botnames --list-jobs` lists supported cues as JSON.
-Naming commands print one name per line. Warnings and errors go to stderr.
+Give it a job word for five TechBro Rap names.
+
+```sh
+botnames lint
+```
+
+Example output from `botnames lint`. Run the command again for another set.
+Names can repeat across invocations.
+
+```text
+MC Warning as Error
+Lint Trap Larry
+Lint Bizkit
+Lint With Receipts
+Lint Eastwood
+```
+
+[Pick a theme](#pick-a-theme) · [Find a supported job](#find-job-cues) ·
+[Let the generator choose](#let-the-generator-choose) ·
+[Add a random suffix](#add-a-random-suffix) ·
+[Read output and exit codes](#output-and-exit-codes) ·
+[Get help](#troubleshoot-the-cli) · [Run locally](#run-the-web-bundle-locally)
 
 ### Install on your PATH
 
@@ -78,115 +99,217 @@ line to your shell startup file if new terminals cannot find it.
 
 ## Pick a theme
 
-Run `botnames --help` for options and preset Robotics traits.
+Run `botnames --help` for usage and the current Robotics traits.
 
 ### Recipes by job
 
-- **TechBro Rap** is the default. Run `botnames diagnose` for a diagnostic bot.
-- **Robotics** pairs a trait with a robotics surname. Try
-  `botnames --theme robotics sleepy`. Omit the trait for a mix.
-- **Food & Beverage** accepts an optional job cue, as in
-  `botnames --theme food triage`. Use `botnames --theme food --style puns`
-  for a general roll of food puns.
-- **Cryptids** accepts an optional job cue. Try
-  `botnames --theme cryptids triage`, or omit the cue for a general roll.
-- **Resource names** returns lowercase `adjective_surname` identifiers.
-  Run `botnames --theme resource`.
+Square brackets mark optional arguments. Replace placeholders with your values.
+
+- **`botnames`** · Robotics names with a mix of traits.
+- **`botnames <job-word>`** · TechBro Rap names for the word you supply. Try
+  `botnames diagnose`.
+- **`botnames --theme robotics [trait]`** · A Robotics name set using one trait,
+  such as `sleepy`. Omit the trait or pass `surprise` for a mix.
+- **`botnames --theme food [job-word]`** · Food names for a job, such as `triage`.
+  Omit the word for the general Mixed pool.
+- **`botnames --theme food --style simple`** · General one-word Food names.
+- **`botnames --theme food --style puns`** · General Food wordplay names.
+- **`botnames --theme cryptids [job-word]`** · Cryptids names for a job, such as
+  `triage`. Omit the word for general names.
+- **`botnames --theme resource`** · Lowercase `adjective_surname` identifiers.
+
+Example output from `botnames --theme robotics sleepy`.
+
+```text
+Sleepy Breazeal
+Sleepy Brooks
+Sleepy Čapek
+Sleepy Devol
+Sleepy Engelberger
+```
+
+Robotics traits are `sleepy`, `nimble`, `curious`, `steady`, `zippy`,
+`bouncy`, `dramatic`, `fussy`, `goofy`, `grumpy`, `sneaky`, and `wobbly`.
+Put the theme first. For Food, choose a job word or a general style by
+using its corresponding command form.
 
 ### Find job cues
 
-In the [browser generator][generator], choose TechBro Rap, Food & Beverage,
-or Cryptids and open **Browse supported jobs**. Filter by a job, alias, or
-search hint. In TechBro Rap, type
-`CI doctor` and select `diagnose` to generate names for that supported job.
-If your TechBro word has no reviewed match, **Generate from my word**
-builds names from the word you typed. Pass a supported one-word job cue
-to the CLI or TechBro SDK to use a reviewed pool.
-
-For tools and agents, the [bot type catalog][types] is JSON with TechBro job
-descriptions and examples. The reviewed [TechBro][techbro], [Food][food],
-and [Cryptids][cryptids] JSON catalogs are the source data for the active
-name pools. TechBro includes canonical cues, aliases and search keywords.
-Food and Cryptids list supported cues alongside their general pools.
-
-Save the [shared job catalog](job-cues.json) for offline use. Use `themes`
-to find canonical job cues
-supported by each theme. Each `jobs` entry has a canonical `cue`, any
-`aliases` with their supported themes, and `hints` for search. Robotics and
-Resource have empty job lists. `CI doctor` is a search hint for `diagnose`.
-
-Install v0.3.0 or later for `--list-jobs`, `--job`, and `--surprise`.
-For Blood apps, see [Discover jobs and roll a Surprise][sdk-cues].
-
-Use `--job` for a choice from the catalog. An unsupported choice reports
-an error before generating names.
+Use `--job` to require a reviewed match.
 
 ```sh
 botnames --theme food --job triage
+botnames --theme cryptids --job triage
+botnames --theme techbro --job log
 ```
+
+The last command selects the canonical TechBro cue `logs` through its
+`log` alias. `--job` works only when the theme supports the cue or alias.
+Robotics and Resource names have no job cues.
+
+Run `botnames --list-jobs` to print the complete JSON catalog to stdout.
+The following is valid, abbreviated output. The lists omit other entries.
+
+```json
+{
+  "version": 1,
+  "revision": 2979865089,
+  "themes": {
+    "techbro": [
+      "diagnose",
+      "logs",
+      "triage"
+    ],
+    "robotics": [],
+    "food": [
+      "triage"
+    ],
+    "cryptids": [
+      "triage"
+    ],
+    "resource": []
+  },
+  "jobs": [
+    {
+      "cue": "diagnose",
+      "aliases": [],
+      "hints": [
+        "CI doctor"
+      ]
+    },
+    {
+      "cue": "logs",
+      "aliases": [
+        {
+          "cue": "log",
+          "themes": [
+            "techbro"
+          ]
+        }
+      ],
+      "hints": []
+    },
+    {
+      "cue": "triage",
+      "aliases": [],
+      "hints": []
+    }
+  ]
+}
+```
+
+- `version` and `revision` are the schema version and a value derived from the
+  catalog contents.
+  The revision changes with the vocabulary and is separate from the CLI version.
+- `themes` maps each theme to its supported canonical cues.
+- `jobs` lists canonical cues, aliases with their supported themes, and
+  search hints. Use `diagnose` as the argument for the hint `CI doctor`.
+
+The [shared job catalog](job-cues.json) is also available as a file. In the
+[browser generator][generator], use **Browse supported jobs** to find cues
+by theme. See the [bot type catalog][types] for additional TechBro job
+examples, or the reviewed [TechBro][techbro], [Food][food], and
+[Cryptids][cryptids] catalogs for source data.
 
 ### Let the generator choose
 
-Choose any theme and press **Surprise me**. TechBro Rap shows the reviewed
-job it picked. Reroll keeps the effective job, even if you edit the draft.
-Press **Surprise me** again to draw a fresh set.
+Use `botnames --theme THEME --surprise` with any of the five theme IDs.
 
-```sh
-botnames --theme techbro --surprise
+- **`techbro`** · A supported job, reported as `Job: <cue>` on stderr.
+- **`robotics`** · A mix of traits, as with the bare `botnames` command.
+- **`food`** · The general Mixed Food pool.
+- **`cryptids`** · The general Cryptids pool.
+- **`resource`** · The Resource name pool.
+
+Example stdout from `botnames --theme techbro --surprise`.
+
+```text
+Drop the Double Bass
+Doublemint Condition
+Copycat Callback
+Dedupe No Chill
+No Cap Dedupe
 ```
 
-The CLI writes the five names to stdout and the TechBro job to stderr.
-Use `robotics`, `food`, `cryptids`, or `resource` in the same command to
-roll from that theme's default pool.
+The same command reported the selected job on stderr.
+
+```text
+Job: dedupe
+```
+
+Run the command again to let it choose again. To keep that job, pass it
+explicitly, for example `botnames --theme techbro --job dedupe`.
 
 ### Add a random suffix
 
-In the browser, select **Add a random suffix** before **Generate names**
-or **Surprise me**. Reroll keeps the previous roll's setting and draws
-fresh suffixes.
-
-In v0.4.0 and later, add `--suffix` at the end of a naming command.
+Append `--suffix` as the last argument of a naming command.
 
 ```sh
 botnames --suffix
 botnames lint --suffix
-botnames --theme food --surprise --suffix
+botnames --theme food --job triage --suffix
+botnames --theme resource --suffix
 ```
 
-Each base name keeps its original spelling and gains a hyphen followed
-by 12 lowercase Crockford base32 characters. The 60 random bits per name
-reduce collisions. For draws with the same base name, the probability of
-at least one suffix collision is at most 0.0000434% in one million draws
-and 0.00434% in ten million. These bounds assume independent draws and a
-destination that preserves all 12 suffix characters.
+Example output from the Resource command.
 
-Check the destination's allowed characters, length and normalization rules.
-If names must be unique, reserve each name atomically in its destination
-namespace and retry after a conflict.
+```text
+merry_dijkstra-hm92j48ywawr
+nifty_easley-4s8tbyqx1pk4
+nimble_einstein-re4ps9dfjhwc
+patient_engelbart-v1r8eqar9xa2
+plucky_faraday-em27twk0n82f
+```
+
+Each name keeps its original spelling and gains a hyphen and 12 lowercase
+Crockford Base32 characters. The suffix adds 60 random bits per name.
+It reduces the chance of collisions but names can still repeat. Check
+your destination’s allowed characters, length, and normalization. If
+names must be unique, reserve the full name atomically in that namespace
+and generate another candidate after an explicit conflict.
 
 ### Build the current CLI
 
-In a fresh clone of the repository's current default branch, use Blood
-0.0.26 and Clang to run `make cli`. Run the resulting `./build/botnames`
-directly. See the [source build requirements][current-source].
+In a fresh clone of the repository’s default branch, follow the
+[source build requirements][current-source] and run `make cli`.
+Run the resulting `./build/botnames` directly.
+
+## Output and exit codes
+
+- **`0`** — A naming command succeeded. Five UTF-8 names, one per line, on stdout.
+  Notices go to stderr.
+- **`0`** — `--list-jobs` or `--help` succeeded. JSON or help text on stdout,
+  respectively. Use either flag on its own.
+- **`2`** — The arguments, job word, trait, or explicit job selection were invalid.
+  A correction or usage message on stderr. No names printed.
+- **`1`** — The generator could not obtain randomness. A diagnostic on stderr. No
+  names printed.
+
+Treat any nonzero exit as failure, including system I/O errors. Keep
+stderr separate when piping stdout into another tool.
 
 ## Troubleshoot the CLI
 
-- **Command not found.** Run `"$HOME/.local/bin/botnames" lint` or
-  [add the install folder to your PATH](#install-on-your-path).
-- **Enter one job word.** Use letters and optional ASCII digits, including
-  at least one letter, within 64 UTF-8 bytes. Enter `lint` for a linter bot.
-  Invalid input exits with status 2.
-- **Unexpected general names.** A valid unfamiliar TechBro job produces
-  generated names. Food and Cryptids use their general pools and print a
-  warning for an unfamiliar job. [Browse reviewed cues](#find-job-cues)
-  for job-specific choices.
+- **Command not found.** Try `"$HOME/.local/bin/botnames" lint` or
+  [add the install folder to PATH](#install-on-your-path). In a source
+  checkout, use `./build/botnames lint`.
+- **Enter one job word.** Use Unicode letters and optional ASCII digits,
+  with at least one letter. The input limit is 64 UTF-8 bytes before
+  trimming. Try `lint` for a linting bot.
+- **The theme does not support the selected job.** Run `botnames --list-jobs`
+  and pick a cue supported by that theme. For example, replace
+  `botnames --theme food --job lint` with
+  `botnames --theme food --job triage`.
+- **Unexpected general names.** With a positional job word, Food and
+  Cryptids generate from the general pool and warn on stderr when there
+  is no reviewed match. TechBro generates names using the unfamiliar word.
+  Use [`--job`](#find-job-cues) to require a reviewed match.
 
 ## Use the Blood SDK
 
-Follow the [Blood SDK quickstart][sdk] to roll five TechBro names for
-`lint` from a pinned Blood app. Use `botnames.default_names()?` for a
-general Food & Beverage roll.
+Follow the [Blood SDK quickstart][sdk] to generate five TechBro names for
+`lint` from a Blood app. Use `botnames.default_names()?` for general Food
+names.
 
 ## Run the web bundle locally
 
@@ -245,5 +368,4 @@ Robotics names. Press Ctrl+C to stop. If port 8000 is busy, run
 [food]: https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/data/food-names.json
 [cryptids]: https://github.com/madflojo/bloody-brilliant-bot-names/blob/main/data/cryptid-names.json
 [generator]: https://madflojo.github.io/bloody-brilliant-bot-names/
-[sdk-cues]: https://madflojo.github.io/bloody-brilliant-bot-names/docs/SDK.html#discover-jobs-and-roll-a-surprise
-[sdk]: https://madflojo.github.io/bloody-brilliant-bot-names/docs/SDK.md
+[sdk]: docs/SDK.md

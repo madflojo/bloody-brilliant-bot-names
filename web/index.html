@@ -5,25 +5,25 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; script-src-elem 'self' https://www.googletagmanager.com; style-src 'self'; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; img-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; form-action 'none'; base-uri 'none'">
 <title>Bot Name Generator | Bloody Brilliant Bot Names</title>
-<meta name="description" content="Generate five bot names per roll. Try TechBro Rap, Robotics, Food &amp; Beverage, Polite Monsters &amp; Cryptids, or Resource names. Runs in your browser and works offline after loading.">
+<meta name="description" content="Get five names for a bot, script, or service. Try TechBro Rap, Robotics, Food &amp; Beverage, Polite Monsters &amp; Cryptids, or Resource names. Runs in your browser and works offline after loading.">
 <link rel="canonical" href="https://madflojo.github.io/bloody-brilliant-bot-names/">
 <link rel="sitemap" type="application/xml" href="https://madflojo.github.io/bloody-brilliant-bot-names/sitemap.xml">
 <link rel="describedby" type="text/plain" href="https://madflojo.github.io/bloody-brilliant-bot-names/llms.txt">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bloody Brilliant Bot Names">
 <meta property="og:title" content="Bot Name Generator | Bloody Brilliant Bot Names">
-<meta property="og:description" content="Generate five bot names per roll. Try TechBro Rap, Robotics, Food &amp; Beverage, Polite Monsters &amp; Cryptids, or Resource names. Runs in your browser and works offline after loading.">
+<meta property="og:description" content="Get five names for a bot, script, or service. Try TechBro Rap, Robotics, Food &amp; Beverage, Polite Monsters &amp; Cryptids, or Resource names. Runs in your browser and works offline after loading.">
 <meta property="og:url" content="https://madflojo.github.io/bloody-brilliant-bot-names/">
 <meta property="og:image" content="https://madflojo.github.io/bloody-brilliant-bot-names/social-card.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Bloody Brilliant Bot Names beside a winking robot on a lime arcade sticker. Five bot names per roll.">
+<meta property="og:image:alt" content="Bloody Brilliant Bot Names beside a winking robot on a lime arcade sticker. Five bot names to choose from.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bot Name Generator | Bloody Brilliant Bot Names">
-<meta name="twitter:description" content="Generate five bot names per roll. Try TechBro Rap, Robotics, Food &amp; Beverage, Polite Monsters &amp; Cryptids, or Resource names. Runs in your browser and works offline after loading.">
+<meta name="twitter:description" content="Get five names for a bot, script, or service. Try TechBro Rap, Robotics, Food &amp; Beverage, Polite Monsters &amp; Cryptids, or Resource names. Runs in your browser and works offline after loading.">
 <meta name="twitter:image" content="https://madflojo.github.io/bloody-brilliant-bot-names/social-card.png">
-<meta name="twitter:image:alt" content="Bloody Brilliant Bot Names beside a winking robot on a lime arcade sticker. Five bot names per roll.">
+<meta name="twitter:image:alt" content="Bloody Brilliant Bot Names beside a winking robot on a lime arcade sticker. Five bot names to choose from.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -33,7 +33,7 @@
       "@id": "https://madflojo.github.io/bloody-brilliant-bot-names/#app",
       "name": "Bloody Brilliant Bot Names",
       "url": "https://madflojo.github.io/bloody-brilliant-bot-names/",
-      "description": "Generate five bot names per roll. Try TechBro Rap, Robotics, Food & Beverage, Polite Monsters & Cryptids, or Resource names. Runs in your browser and works offline after loading.",
+      "description": "Get five names for a bot, script, or service. Try TechBro Rap, Robotics, Food & Beverage, Polite Monsters & Cryptids, or Resource names. Runs in your browser and works offline after loading.",
       "image": "https://madflojo.github.io/bloody-brilliant-bot-names/social-card.png",
       "inLanguage": "en",
       "browserRequirements": "Requires JavaScript and WebAssembly.",
@@ -59,8 +59,8 @@
   <header class="brand">
     <div class="brand-copy">
       <h1><span>Bloody Brilliant</span> <span>Bot Names</span></h1>
-      <p>Pick a name for your bot.</p>
-      <a class="brand-docs" href="#quickstart-title">CLI &amp; SDK setup</a>
+      <p>Find a name for your next bot, script, or service.</p>
+      <a class="brand-docs" href="#quickstart-title">Available as a CLI &amp; a Blood package</a>
     </div>
     <img class="brand-mark" src="mascot.webp" width="512" height="512" alt="">
   </header>
@@ -69,7 +69,7 @@
       <section id="results" class="name-card" hidden aria-labelledby="result-word">
         <div class="results-header">
           <h2 id="result-word"></h2>
-          <button id="reroll" type="button" disabled>Reroll names</button>
+          <button id="reroll" type="button" disabled>Generate again</button>
         </div>
         <ul id="result-names" role="list"></ul>
         <p id="copy-status" aria-live="polite"></p>
@@ -148,32 +148,70 @@
         <noscript>Enable JavaScript to run the offline generator.</noscript>
       </div>
     </div>
-    <section class="quickstart" aria-labelledby="quickstart-title">
-      <h2 id="quickstart-title">Documentation</h2>
-      <div class="cli-quickstart">
-        <h3>CLI quickstart</h3>
-        <dl>
+    <section class="docs-deck" aria-labelledby="quickstart-title">
+      <div class="quickstart">
+        <h2 id="quickstart-title">Documentation</h2>
+        <div class="cli-quickstart">
+          <h3>CLI quickstart</h3>
+          <p>Get five names with one command. Copy a name into your project or use the cue catalog in a script.</p>
+          <div class="cli-examples">
+            <section class="cli-example">
+              <h4><code>botnames</code></h4>
+              <p>Five random Robotics names</p>
+              <pre>Grumpy Breazeal
+Sneaky Brooks
+Wobbly Čapek
+Sleepy Devol
+Nimble Engelberger</pre>
+            </section>
+            <section class="cli-example">
+              <h4><code>botnames lint</code></h4>
+              <p>Five names for a linting bot</p>
+              <pre>No Semicolons Sonny
+MC Warning as Error
+Lint Trap Larry
+Too Much Lint
+Lint Eastwood</pre>
+            </section>
+            <section class="cli-example">
+              <h4><code>botnames --list-jobs</code></h4>
+              <p>One entry from the JSON catalog</p>
+              <pre>{
+  "cue": "lint",
+  "aliases": [],
+  "hints": []
+}</pre>
+            </section>
+          </div>
+        </div>
+        <nav class="docs-links" aria-label="Documentation sections">
           <div>
-            <dt><code>botnames</code></dt>
-            <dd>Roll five random Robotics names.</dd>
+            <h3>Use Bot Names</h3>
+            <ul>
+              <li><a href="guide.html#pick-a-theme">CLI command reference</a></li>
+              <li><a id="sdk-title" href="docs/SDK.html">Blood SDK reference</a></li>
+              <li><a href="guide.html#find-job-cues">Find job cues</a></li>
+            </ul>
           </div>
           <div>
-            <dt><code>botnames lint</code></dt>
-            <dd>Get names for a linting bot.</dd>
+            <h3>Project resources</h3>
+            <ul>
+              <li><a id="self-host-title" href="guide.html#run-the-web-bundle-locally">Run it locally</a></li>
+              <li><a href="docs/ARCHITECTURE.html">Architecture guide</a></li>
+              <li><a href="index.md">Markdown for agents</a></li>
+            </ul>
           </div>
-          <div>
-            <dt><code>botnames --list-jobs</code></dt>
-            <dd>List supported job cues as JSON.</dd>
-          </div>
-        </dl>
+        </nav>
       </div>
-      <nav class="docs-links" aria-label="Documentation sections">
-        <a id="cli-title" href="guide.html#get-the-cli">Install the CLI</a>
-        <a id="sdk-title" href="docs/SDK.html">SDK quickstart</a>
-        <a id="self-host-title" href="guide.html#run-the-web-bundle-locally">Run it locally</a>
-        <a href="guide.html#find-job-cues">Find job cues</a>
-        <a href="docs/ARCHITECTURE.html">Architecture guide</a>
-        <a href="index.md">Markdown for agents</a>
+      <nav class="cli-access" aria-label="Get the CLI">
+        <a class="cli-access-card cli-access-primary" id="cli-title" href="guide.html#get-the-cli" aria-labelledby="install-cli-label" aria-describedby="install-cli-detail">
+          <strong id="install-cli-label">Install the CLI</strong>
+          <span id="install-cli-detail">Linux installer and macOS source build</span>
+        </a>
+        <a class="cli-access-card" href="install-cli.sh" download aria-labelledby="download-cli-label" aria-describedby="download-cli-detail">
+          <strong id="download-cli-label">Download installer</strong>
+          <span id="download-cli-detail">Shell installer for Linux x86-64</span>
+        </a>
       </nav>
     </section>
   </div>
